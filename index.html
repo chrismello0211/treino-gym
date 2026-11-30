@@ -258,6 +258,14 @@ input[type="date"]::-webkit-date-and-time-value{text-align:center}
 .aviso-pub{color:var(--warn);margin:-8px 2px 14px;line-height:1.45}
 .cartao-naopub{border:1px solid var(--warn)}
 .duelo-pessoa{min-width:0}
+.rs-grade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.rs-tile{background:var(--surf2);border-radius:14px;padding:10px 12px}
+.rs-v{font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}
+.rs-d{font-size:12px;color:var(--tx3);margin-top:2px}
+.rs-d.on{color:var(--verde,#2ecc71)}
+.rs-dias{display:flex;gap:6px;justify-content:space-between;margin-top:12px}
+.rs-dia{flex:1;text-align:center;padding:8px 0;border-radius:10px;background:var(--surf2);color:var(--tx3);font-weight:700;font-size:13px}
+.rs-dia.on{background:rgba(255,106,0,.16);color:var(--brand)}
 .anterior.plano-alto{color:var(--brand);font-weight:700}
 /* as iniciais (quando a animacao nao carrega) tem o MESMO tamanho da miniatura em cada lugar: antes, no feed
    (44) e no reordenar (38) as iniciais tinham 52 e cada troca empurrava o cartao pra baixo */
@@ -756,7 +764,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.44.2';
+const APP_VER='11.45.0';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -1543,6 +1551,7 @@ const NET = {
           const nc=Object.assign({}, nuvem.app.cfg); delete nc.push; delete nc.pushTok;   // isso e' do aparelho
           // "ja vi as novidades" so sobe: os ajustes de outro aparelho nao fazem a janela voltar
           nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);
+          if((S.cfg.resumoVisto||'')>(nc.resumoVisto||'')) nc.resumoVisto=S.cfg.resumoVisto;
           S.cfg=nc; salva('cfg'); m=true;
         }
       }
@@ -3979,6 +3988,72 @@ const LEMB = {
     UI.folha('Lembretes', [corpo], null, atualizaAjustes);
   }
 };
+// Resumo da semana (v11.45): o que a notificacao de segunda mostra, aberto dentro do app. Calculado aqui, a
+// partir dos treinos (segunda a domingo). Abre: tocando na notificacao, sozinho UMA vez por semana (pra quem
+// ligou o resumo semanal) e a qualquer hora pelo Perfil, com setas pra ver semanas anteriores.
+const RESUMO = {
+  DIA: 86400000,
+  ultima(){ return inicioSemana(agora()) - 7*RESUMO.DIA; },          // segunda da semana passada
+  semana(ini){
+    const fim=ini+7*RESUMO.DIA;
+    const ts=Object.values(S.treinos||{}).filter(t=>t && !t.apagado && t.inicio>=ini && t.inicio<fim);
+    const dias=[0,0,0,0,0,0,0], porEx={};
+    let vol=0, rec=0, min=0;
+    ts.forEach(t=>{
+      vol+=Number(t.volume)||0; rec+=Number(t.recordes)||0;
+      const dur=Number(t.durFixa)||((t.fim && t.inicio)? t.fim-t.inicio : 0); if(dur>0 && dur<6*3600000) min+=dur/60000;
+      dias[(new Date(t.inicio).getDay()+6)%7]=1;
+      (t.ex||[]).forEach(e=>{ const v=(e.series||[]).filter(s=>s && s.ok!==false).reduce((a,s)=>a+(Number(s.kg)||0)*(Number(s.reps)||0),0); if(v>0) porEx[e.exId]=(porEx[e.exId]||0)+v; });
+    });
+    const top=Object.entries(porEx).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,v])=>({n:(BIB.ex(id)||{}).n||'Exercício', v}));
+    return {ini, n:ts.length, vol:Math.round(vol), rec, min:Math.round(min), dias, top};
+  },
+  delta(a, b){ if(!b) return null; if(a===b) return {txt:'igual à semana anterior', on:false}; const p=Math.round((a-b)/b*100);
+    return {txt:(p>0?'↑ ':'↓ ')+Math.abs(p)+'% vs semana anterior', on:p>0}; },
+  fmtMin(m){ return m>=60? Math.floor(m/60)+'h'+String(m%60).padStart(2,'0') : m+'min'; },
+  folha(ini){
+    ini=ini||RESUMO.ultima();
+    const corpo=h('div',{class:'rs'});
+    const desenha=(ini)=>{
+      corpo.innerHTML='';
+      const a=RESUMO.semana(ini), b=RESUMO.semana(ini-7*RESUMO.DIA), d=x=>new Date(x).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+      const podeAvancar = ini < RESUMO.ultima();
+      corpo.append(h('div',{class:'linha rs-nav'},
+        h('button',{class:'btn btn-mini','aria-label':'Semana anterior',style:'width:44px;min-height:44px',onclick:()=>desenha(ini-7*RESUMO.DIA)},'‹'),
+        h('div',{class:'esp b800',style:'text-align:center;font-size:15px'}, 'Semana de '+d(ini)+' a '+d(ini+6*RESUMO.DIA)),
+        h('button',{class:'btn btn-mini','aria-label':'Semana seguinte',style:'width:44px;min-height:44px',disabled:!podeAvancar,onclick:()=>{ if(podeAvancar) desenha(ini+7*RESUMO.DIA); }},'›')));
+      if(!a.n){ corpo.append(h('div',{class:'vazio',style:'margin-top:14px'},'Nenhum treino nessa semana.')); return; }
+      const tile=(k,v,dl)=>h('div',{class:'rs-tile'}, h('div',{class:'f12 mut'},k), h('div',{class:'b800 rs-v'},v), dl? h('div',{class:'rs-d'+(dl.on?' on':'')}, dl.txt) : null);
+      corpo.append(h('div',{class:'rs-grade'},
+        tile('Treinos', String(a.n), RESUMO.delta(a.n, b.n)),
+        tile('Volume', CORE.fmtKg(a.vol)+' kg', RESUMO.delta(a.vol, b.vol)),
+        tile('Tempo', RESUMO.fmtMin(a.min), RESUMO.delta(a.min, b.min)),
+        tile('Recordes', String(a.rec), null)));
+      corpo.append(h('div',{class:'rs-dias'}, ...['S','T','Q','Q','S','S','D'].map((l,i)=>h('span',{class:'rs-dia'+(a.dias[i]?' on':''),'aria-label':LEMB.NOMES[(i+1)%7]+(a.dias[i]?': treinou':'')}, l))));
+      const meta=S.cfg.metaSem||0;
+      if(meta) corpo.append(h('div',{class:'f13',style:'margin:10px 2px 0'}, (a.n>=meta?'🎯 Meta batida: ':'🎯 Meta: ')+a.n+' de '+meta+' treinos'));
+      if(a.top.length){
+        corpo.append(h('div',{class:'secao',style:'margin:14px 2px 6px'},'Destaques'));
+        a.top.forEach(x=>corpo.append(h('div',{class:'linha',style:'padding:6px 2px'}, h('div',{class:'esp',style:'min-width:0'}, x.n), h('div',{class:'b700 f13'}, CORE.fmtKg(Math.round(x.v))+' kg'))));
+      }
+    };
+    desenha(ini);
+    RESUMO.marca(LEMB.dia(RESUMO.ultima()));
+    UI.folha('Resumo da semana', [corpo]);
+  },
+  // sozinho UMA vez por semana (pra quem ligou o resumo semanal), na primeira abertura da semana nova
+  deveMostrar(){
+    try{ if(!LEMB.cfg().resumo.on) return false; }catch(e){ return false; }
+    const k=LEMB.dia(RESUMO.ultima());
+    if((S.cfg.resumoVisto||'')>=k) return false;
+    try{ if((localStorage.getItem('tg_resumoVisto')||'')>=k) return false; }catch(e){ errAnota(e,'resumo-local') }
+    return RESUMO.semana(RESUMO.ultima()).n>0;
+  },
+  marca(k){
+    if((S.cfg.resumoVisto||'')<k){ S.cfg.resumoVisto=k; S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg); }
+    try{ if((localStorage.getItem('tg_resumoVisto')||'')<k) localStorage.setItem('tg_resumoVisto', k); }catch(e){ errAnota(e,'resumo-local') }
+  }
+};
 function addAquecimento(e){
   const x=BIB.ex(e.exId);
   if(x.t!=='peso_reps'){ UI.toast('Aquecimento automático é só pra exercícios com carga'); return; }
@@ -6389,6 +6464,7 @@ document.addEventListener('visibilitychange', ()=>{
 });
 // tocou numa notificacao com o app aberto: o service worker avisa e o app busca os convites na hora
 try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', ev=>{
+  if(ev.data && ev.data.tipo==='notifClick' && ev.data.data && (ev.data.data.tipo==='resumo' || /#resumo$/.test(ev.data.data.url||''))){ try{ RESUMO.folha(); }catch(e){ errAnota(e,'resumo-notif') } }
   if(ev.data && ev.data.tipo==='notifClick'){ DUELO.verConvites(true); try{ if(S.ativo && S.ativo.duelo) DUELO.puxa(); }catch(_){ errAnota(_,'L6218') } }
 }); }catch(e){ errAnota(e,'L6219') }
 document.addEventListener('focusout', ()=>DUELO.aoSairDoCampo());
@@ -6556,6 +6632,7 @@ TELAS.perfil = function(){
     h('button',{class:'btn',onclick:()=>PICKER.abre(null,'consulta')},'Exercícios'),
     h('button',{class:'btn',onclick:()=>UI.vai('medidas')},'Medições'),
     h('button',{class:'btn',onclick:()=>UI.vai('calendario')},'Calendário'),
+    h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>RESUMO.folha()},'📊 Resumo da semana'),
     S.auth? h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>UI.vai('duelos')},'⚔️ Duelos') : null));
 
   m.appendChild(h('div',{class:'secao'},'Treinamentos'));
@@ -10366,7 +10443,7 @@ const CONTA = {
   wipeLocal(){
     // Dados da conta nunca atravessam uma troca de usuário. Mantemos apenas
     // identidade deste aparelho, preferências locais de push e o catálogo-base.
-    const manter=new Set(['tg_dev','tg_pushDev','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV']);
+    const manter=new Set(['tg_dev','tg_pushDev','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV','tg_resumoVisto']);
     Object.keys(localStorage).filter(k=>k.startsWith('tg_')&&!manter.has(k)).forEach(k=>localStorage.removeItem(k));
     const cfgAnt=S.cfg||{};
     S.perfil=null; S.rotinas={}; S.pastas={}; S.treinos={}; S.prs={}; S.custom={}; S.medidas={};
@@ -11130,6 +11207,17 @@ TELAS.boasVindas = function(){
   setTimeout(()=>{ try{
     if(TERMOS.aceitou() && NOVIDADES.deveMostrar()) NOVIDADES.folha();
   }catch(e){ errAnota(e,'L10901') } }, 2600);
+  // o endereco virou #resumo com o app aberto (ex.: notificacao abrindo esta mesma janela): abre o resumo
+  window.addEventListener('hashchange', ()=>{ if(location.hash==='#resumo'){ history.replaceState(null, '', location.pathname+location.search); try{ UI.fechaFolha(); RESUMO.folha(); }catch(e){ errAnota(e,'resumo-hash') } } });
+  // resumo da semana: veio da notificacao (#resumo) ou e' a primeira abertura da semana (uma vez so)
+  setTimeout(()=>{ try{
+    const pelaNotif = location.hash==='#resumo';
+    if(pelaNotif) history.replaceState(null, '', location.pathname+location.search);
+    if(!TERMOS.aceitou()) return;
+    if(pelaNotif){ UI.fechaFolha(); RESUMO.folha(); return; }
+    if($('#folha').classList.contains('on') || S.ativo || UI.telaAtual!=='inicio') return;   // nunca por cima de outra janela
+    if(RESUMO.deveMostrar()) RESUMO.folha();
+  }catch(e){ errAnota(e,'resumo-abertura') } }, 3600);
   // rede em segundo plano
   (async()=>{ try{ if(!S.auth && S.perfil) await NET.signup(); await NET.puxa(); try{ PRSPUB.publica(); }catch(e){ errAnota(e,'L10903') } await migraVisibilidadeFeed(); passo('migraAlias', ()=>migraAlias()); passo('migraCorrecoes', ()=>migraCorrecoes()); passo('migraZerarNoTreino', ()=>migraZerarNoTreino()); passo('despacha', ()=>NET.despacha()); passo('DUELO.boot', ()=>DUELO.boot()); passo('ROTPUB.syncTudo', ()=>ROTPUB.syncTudo()); passo('hidrataSocial', ()=>hidrataSocial()); passo('limpaCustomsDuplicados', ()=>limpaCustomsDuplicados()); passo('corrigeTiposCustoms', ()=>corrigeTiposCustoms()); passo('vinculaRidPorTitulo', ()=>vinculaRidPorTitulo()); passo('publicaCustomsIniciais', ()=>publicaCustomsIniciais()); passo('corrigePastasOrfas', ()=>corrigePastasOrfas()); passo('recuperaExsOrfaos', ()=>recuperaExsOrfaos()); passo('reconciliaRecordes', ()=>reconciliaRecordes()); passo('reparaPRsFantasma', ()=>reparaPRsFantasma()); passo('migraRecordeCarga', ()=>migraRecordeCarga()); passo('FOTOFIT.reparaFila', ()=>FOTOFIT.reparaFila()); passo('LEMB.agenda', ()=>LEMB.agenda()); setTimeout(()=>PUSH.renova(), 2500); setTimeout(()=>DESC.checaServidor(), 3000);
 setTimeout(()=>{ try{ FPROG.migra(); }catch(e){ errAnota(e,'L10904') } }, 6000); setTimeout(()=>autocuraNuvem(), 4000); }catch(e){ errAnota(e,'L10904') } })();

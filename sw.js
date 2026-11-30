@@ -3,7 +3,7 @@
    - estáticos (ícones/manifesto): cache primeiro
    - GIFs dos exercícios (g/*.webp): cache primeiro com preenchimento sob demanda (academia sem sinal feliz)
    - Firebase/externos: não intercepta */
-const CACHE='tg-v11.44.1', GCACHE='tg-gifs-v1';
+const CACHE='tg-v11.45.0', GCACHE='tg-gifs-v1';
 const CACHE_PREFIX='tg-';
 const SHELL=['./','./index.html','./exercicios.json','./manifest.webmanifest','./privacidade.html','./termos.html','./excluir-conta.html','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./logo-forgex.png','./logo-forgex-claro.png','./logo-word.png','./logo-word-claro.png'];
 
@@ -71,7 +71,7 @@ self.addEventListener('push', e=>{
       tag: ehDesc ? 'forgex-descanso' : (dd.tipo? (dd.tipo+':'+(dd.tid||dd.quem||'')) : undefined),
       renotify: ehDesc || undefined,
       vibrate: ehDesc ? [160,90,160,90,300] : undefined,
-      data:{ url: dd.url||'./' }
+      data:{ url: dd.url||'./', tipo: dd.tipo||'' }   // o tipo: o app sabe o que abrir (ex.: resumo da semana)
     });
     // avisa janelas abertas (app em primeiro plano)
     const cs=await clients.matchAll({type:'window', includeUncontrolled:true});

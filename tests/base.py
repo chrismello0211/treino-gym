@@ -175,12 +175,13 @@ class Ambiente:
         self.nav = pw.chromium.launch()
         self.paginas = []
 
-    def celular(self, seed, largura=393, altura=852, ua=None, tela=None, standalone=False, android_app=False, externo=None, local=None, antes=''):
+    def celular(self, seed, largura=393, altura=852, ua=None, tela=None, standalone=False, android_app=False, externo=None, local=None, antes='', ctx_extra=None):
         # antes: codigo que roda antes do app carregar (ex.: simular a area visivel da tela)
         # local(route, url): intercepta arquivos do proprio app (ex.: simular animacao que nao carrega)
         opts = dict(viewport={'width': largura, 'height': altura}, is_mobile=True, has_touch=True)
         if ua: opts['user_agent'] = ua
         if tela: opts['screen'] = {'width': tela[0], 'height': tela[1]}
+        if ctx_extra: opts.update(ctx_extra)      # ex.: localizacao simulada
         ctx = self.nav.new_context(**opts)
         base = self.srv.url
         def _rota(r):

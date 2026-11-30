@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.44.1';
+const EXPECTED_VERSION = '11.45.0';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -256,6 +256,8 @@ check(indexHtml.includes('_ancora(){') && indexHtml.includes("UI.vai(ant[0], ant
 check(indexHtml.includes('.feed-ex .thumb-ini{width:44px;height:44px') && indexHtml.includes('.reo-row .thumb-ini{width:38px;height:38px'), 'iniciais do mesmo tamanho da miniatura (o feed nao pula sem internet)', 'iniciais de 52 no lugar de miniatura de 44');
 check(indexHtml.includes('const LEMB = {') && indexHtml.includes("onclick:()=>LEMB.folha()") && indexHtml.includes("passo('LEMB.agenda', ()=>LEMB.agenda());") && (() => { try { return read('functions/lembretes.js').includes("schedule: 'every 15 minutes'") && read('functions/index.js').includes("require('./lembretes')"); } catch (e) { return false; } })(), 'lembrete de treino e resumo semanal (app + funcao agendada)', 'item Futuro do plano');
 check(indexHtml.includes('planoAlto(e, s){') && indexHtml.includes('const R0 = ATIVO.ref(e, si0);') && indexHtml.includes("if(!comFoco && sobra>60 && !rolando && Date.now()-tecladoEm < 6000){"), 'carga-alvo da ficha fora da realidade nao vira sugestao nem e gravada; a tela nao e puxada durante a rolagem (sem tremor)', 'Rafael: ficha com 160 kg sugerida e gravada; celular tremendo ao rolar');
+check(indexHtml.includes('const RESUMO = {') && indexHtml.includes("location.hash==='#resumo'") && indexHtml.includes("onclick:()=>RESUMO.folha()},'📊 Resumo da semana'") && swSource.includes("tipo: dd.tipo||''") && (() => { try { return read('functions/lembretes.js').includes("'./#resumo'"); } catch (e) { return false; } })(), 'resumo da semana dentro do app: pela notificacao, uma vez por semana sozinho e pelo Perfil', 'a notificacao do resumo abria o app e nada aparecia');
+check(indexHtml.includes('const rs=await algum(ACAD.ESPELHOS.map(tenta));') && indexHtml.includes('async porNome(lat, lon){') && indexHtml.includes("_guarda(k, lista){"), 'busca de academia: varios servidores ao mesmo tempo, busca por nome e busca salva quando o mapa cai', 'busca de academia falhando com os servidores do Overpass fora do ar');
 check(indexHtml.includes("nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);") && indexHtml.includes("localStorage.getItem('tg_novidV')") && (() => { try { return read('functions/index.js').includes('quer te seguir'); } catch (e) { return false; } })(), 'novidades aparecem uma vez so (nuvem nao faz voltar); aviso "quer te seguir" na conta privada', 'a janela de novidades ja repetiu antes');
 {
   let rg = null; try { rg = JSON.parse(read('regras-firebase.json')).rules; } catch (e) {}

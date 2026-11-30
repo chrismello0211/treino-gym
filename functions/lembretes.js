@@ -15,7 +15,7 @@ async function envia(uid, m) {
   if (!tokens.length) return;
   const res = await getMessaging().sendEachForMulticast({
     tokens,
-    data: { title: m.title, body: m.body, tipo: m.tipo, url: './' },     // data-only: o service worker monta a notificacao
+    data: { title: m.title, body: m.body, tipo: m.tipo, url: m.tipo === 'resumo' ? './#resumo' : './' },     // o resumo abre a janela do resumo no app
     webpush: { headers: { Urgency: 'normal', TTL: '21600' } }
   });
   const mortos = [];

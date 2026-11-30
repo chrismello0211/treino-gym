@@ -756,7 +756,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.44.1';
+const APP_VER='11.44.2';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -4122,9 +4122,12 @@ const PROJ={
    endpoint Overpass para a consulta e nunca gravada pelo ForgeX.
    =================================================================== */
 const ACAD = {
+  // servidores publicos do Overpass (instaveis: em nov/2026 o principal e o kumi pararam de responder)
   ESPELHOS:['https://overpass-api.de/api/interpreter',
-            'https://overpass.kumi.systems/api/interpreter',
-            'https://overpass.private.coffee/api/interpreter'],
+            'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+            'https://overpass.private.coffee/api/interpreter',
+            'https://z.overpass-api.de/api/interpreter',
+            'https://overpass.kumi.systems/api/interpreter'],
   RAIO: 4000,
   conhecidas(){
     const m=new Map();
@@ -4199,8 +4202,30 @@ const ACAD = {
     return Object.values(S.treinos||{}).filter(t=>!t.apagado && t.academia
       && (BIB.norm(t.academia.n)===k || (a.id && t.academia.id===a.id))).length;
   },
+  _lista(d, lat, lon){
+    const out=[];
+    (d.elements||[]).forEach(el=>{
+      const tg=el.tags||{};
+      const nome=(tg.name||tg['name:pt']||'').trim();
+      if(!nome) return;
+      const la=el.lat!=null? el.lat : (el.center&&el.center.lat);
+      const lo=el.lon!=null? el.lon : (el.center&&el.center.lon);
+      if(la==null) return;
+      const end=[tg['addr:street'], tg['addr:housenumber'], tg['addr:suburb']].filter(Boolean).join(', ');
+      out.push({ id:'osm:'+el.type+'/'+el.id, n:nome.slice(0,70), lat:la, lon:lo, end:end||'', km:ACAD.dist(lat,lon,la,lo) });
+    });
+    return ACAD._unicos(out);
+  },
+  _unicos(out){
+    const vistos=new Map();
+    out.forEach(a=>{ const k=BIB.norm(a.n); const ja=vistos.get(k); if(!ja || a.km<ja.km) vistos.set(k,a); });
+    return [...vistos.values()].sort((a,b)=>a.km-b.km).slice(0,25);
+  },
+  // Pergunta a TODOS os servidores ao mesmo tempo e fica com a primeira resposta com academias (antes: um por
+  // vez, ate 45 s esperando servidores fora do ar). Se nenhum responder: busca por nome (Nominatim) e, por
+  // ultimo, a busca guardada desta regiao.
   async porPerto(lat, lon){
-    const r=ACAD.RAIO, c=lat+','+lon;
+    const r=ACAD.RAIO, c=lat+','+lon, chave=ACAD._chave(lat, lon);
     const q='[out:json][timeout:20];('
       +'node["leisure"="fitness_centre"](around:'+r+','+c+');'
       +'way["leisure"="fitness_centre"](around:'+r+','+c+');'
@@ -4208,37 +4233,52 @@ const ACAD = {
       +'way["amenity"="gym"](around:'+r+','+c+');'
       +'node["sport"="fitness"](around:'+r+','+c+');'
       +');out center 60;';
-    let ultimo=null;
-    for(const url of ACAD.ESPELHOS){
-      try{
-        const ctrl=(typeof AbortController!=='undefined')? new AbortController() : null;
-        const tt=setTimeout(()=>{ try{ ctrl&&ctrl.abort(); }catch(e){ errAnota(e,'L4102') } }, 15000);
-        const rr=await fetch(url,{method:'POST',
-          headers:{'Content-Type':'application/x-www-form-urlencoded'},
-          body:'data='+encodeURIComponent(q), signal:ctrl?ctrl.signal:undefined});
-        clearTimeout(tt);
-        if(!rr.ok){ ultimo=new Error('http '+rr.status); continue; }
-        const d=await rr.json();
-        const out=[];
-        (d.elements||[]).forEach(el=>{
-          const tg=el.tags||{};
-          const nome=(tg.name||tg['name:pt']||'').trim();
-          if(!nome) return;
-          const la=el.lat!=null? el.lat : (el.center&&el.center.lat);
-          const lo=el.lon!=null? el.lon : (el.center&&el.center.lon);
-          if(la==null) return;
-          const end=[tg['addr:street'], tg['addr:housenumber'], tg['addr:suburb']].filter(Boolean).join(', ');
-          out.push({ id:'osm:'+el.type+'/'+el.id, n:nome.slice(0,70), lat:la, lon:lo,
-                     end:end||'', km:ACAD.dist(lat,lon,la,lo) });
-        });
-        const vistos=new Map();
-        out.forEach(a=>{ const k=BIB.norm(a.n); const ja=vistos.get(k);
-          if(!ja || a.km<ja.km) vistos.set(k,a); });
-        return [...vistos.values()].sort((a,b)=>a.km-b.km).slice(0,25);
-      }catch(e){ ultimo=e; }
+    const ctrls=ACAD.ESPELHOS.map(()=>(typeof AbortController!=='undefined')? new AbortController() : null);
+    let vazio=null;
+    const tenta=(url, i)=>new Promise((ok, falha)=>{
+      const tt=setTimeout(()=>{ try{ ctrls[i] && ctrls[i].abort(); }catch(e){ errAnota(e,'acad-abort') } }, 20000);
+      fetch(url,{method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:'data='+encodeURIComponent(q), signal:ctrls[i]? ctrls[i].signal : undefined})
+        .then(rr=>{ if(!rr.ok) throw new Error('http '+rr.status); return rr.json(); })
+        .then(d=>{ clearTimeout(tt); const l=ACAD._lista(d, lat, lon); if(l.length) ok(l); else { vazio=l; falha(new Error('vazio')); } })
+        .catch(e=>{ clearTimeout(tt); falha(e); });
+    });
+    const algum=ps=>new Promise((ok, falha)=>{ let n=ps.length, ult=null; ps.forEach(p=>p.then(ok, e=>{ ult=e; if(--n===0) falha(ult); })); });
+    try{
+      const rs=await algum(ACAD.ESPELHOS.map(tenta));
+      ctrls.forEach(k=>{ try{ k && k.abort(); }catch(e){ errAnota(e,'acad-abort') } });
+      ACAD._guarda(chave, rs);
+      return rs;
+    }catch(e){
+      if(vazio) return vazio;                                    // responderam, mas nao ha academia mapeada perto
+      const nom=await ACAD.porNome(lat, lon).catch(()=>[]);
+      if(nom.length){ ACAD._guarda(chave, nom); return nom; }
+      const salvo=ACAD._salvo(chave);
+      if(salvo){ const l=salvo.lista.slice(); l._salvoEm=salvo.t; return l; }
+      throw e;
     }
-    throw ultimo || new Error('falhou');
-  }
+  },
+  // rede de seguranca: busca por nome no Nominatim (rapido, mas acha menos que o Overpass)
+  async porNome(lat, lon){
+    const d=0.045, vb=[lon-d, lat+d, lon+d, lat-d].join(',');
+    // o Nominatim pede no maximo 1 consulta por segundo: duas, uma depois da outra
+    const res=[];
+    for(const tm of ['academia','fitness']){
+      if(res.length) await new Promise(r=>setTimeout(r, 1100));
+      res.push(await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=20&bounded=1&viewbox='+vb+'&q='+encodeURIComponent(tm))
+        .then(r=>r.ok? r.json() : []).catch(()=>[]));
+    }
+    const out=[];
+    res.forEach(lst=>(lst||[]).forEach(x=>{ const nome=String(x.name||'').trim(); if(!nome) return;
+      const la=Number(x.lat), lo=Number(x.lon); out.push({id:'osm:'+x.osm_type+'/'+x.osm_id, n:nome.slice(0,70), lat:la, lon:lo, end:'', km:ACAD.dist(lat,lon,la,lo)}); }));
+    return ACAD._unicos(out);
+  },
+  _chave(lat, lon){ return (Math.round(lat*50)/50).toFixed(2)+','+(Math.round(lon*50)/50).toFixed(2); },     // regiao de ~2 km
+  _guarda(k, lista){
+    try{ const cc=LS.get('acadCache',{})||{}; cc[k]={t:agora(), lista:lista.slice(0,25)};
+      Object.keys(cc).sort((a,b)=>cc[b].t-cc[a].t).slice(12).forEach(x=>delete cc[x]); LS.set('acadCache', cc); }catch(e){ errAnota(e,'acad-cache') }
+  },
+  _salvo(k){ try{ const cc=(LS.get('acadCache',{})||{})[k]; if(cc && agora()-cc.t < 60*86400000) return cc; }catch(e){ errAnota(e,'acad-cache') } return null; }
 };
 
 // folha de escolha. Nada de localizacao acontece sem a pessoa tocar no botao.
@@ -4293,6 +4333,8 @@ ACAD.folha = function(atual, aoEscolher, semFechar){
           'Nenhuma academia mapeada num raio de 4 km. Escrever o nome \u00e0 m\u00e3o funciona igual.'));
         return;
       }
+      if(rs._salvoEm) lista.append(h('div',{class:'f12 mut',style:'padding:4px 2px 8px;line-height:1.5'},
+        'O serviço de mapas não respondeu agora. Esta é a busca salva de '+new Date(rs._salvoEm).toLocaleDateString('pt-BR')+'.'));
       lista.append(h('div',{class:'rotpub-past'},
         h('span',{class:'rotpub-past-ico'},'📍'),
         h('span',{class:'rotpub-past-n'},'Perto de voc\u00ea'),
@@ -4306,9 +4348,10 @@ ACAD.folha = function(atual, aoEscolher, semFechar){
     }catch(e){
       btPerto.disabled=false; btPerto.textContent='📍 Tentar de novo';
       const neg = e && (e.code===1 || /denied|permission/i.test(e.message||''));
-      lista.append(h('div',{class:'f13 mut',style:'padding:10px 2px;line-height:1.6'},
+      pintaConhecidas();   // as academias que voce ja usou continuam ali, pra escolher com um toque
+      lista.insertBefore(h('div',{class:'f13 mut',style:'padding:10px 2px;line-height:1.6'},
         neg ? 'Voc\u00ea n\u00e3o permitiu a localiza\u00e7\u00e3o. Sem problema: escreva o nome da academia a\u00ed em cima.'
-            : 'N\u00e3o consegui buscar agora (sem conex\u00e3o ou servi\u00e7o fora do ar). Escrever o nome \u00e0 m\u00e3o funciona igual.'));
+            : 'N\u00e3o consegui buscar agora (sem conex\u00e3o ou servi\u00e7o fora do ar). Escrever o nome \u00e0 m\u00e3o funciona igual.'), lista.firstChild);
     }
   };
   pintaConhecidas();

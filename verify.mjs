@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.46.1';
+const EXPECTED_VERSION = '11.46.2';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];

@@ -769,7 +769,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.46.1';
+const APP_VER='11.46.2';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -6910,9 +6910,6 @@ TELAS.config = function(){
       h('button',{class:'menu-op',onclick:()=>LEMB.folha()},
         'Lembrete e resumo semanal', h('span',{class:'esp'}),
         h('span',{class:'chip'+((LEMB.cfg().treino.on||LEMB.cfg().resumo.on)?' on':'')}, LEMB.resumoTxt())),
-      h('button',{class:'menu-op',onclick:async function(){
-        await RESTAURA.tudo(this, {silencioso:false});
-      }},'Sincronizar agora', h('span',{class:'esp'}), h('span',{class:'f12 mut2'},'enviar tudo')),
       h('button',{class:'btn',style:'margin-bottom:8px',onclick:CONTA.sair},'Sair da conta'),
       h('button',{class:'menu-op perigo',onclick:()=>CONTA.apagar()},'Apagar minha conta'));
   if(S.perfil.user==='chris_mello'){
@@ -9439,6 +9436,11 @@ const EXSPUB = {
     Object.values(S.custom||{}).forEach(c=>{ if(c && c.custom && !c.oc) EXSPUB.publica(c); });
   }
 };
+// Reenvia os dados publicos (perfil, @usuario, feed, seguindo, rotinas publicas) a partir deste aparelho.
+// Desde a v11.46.2 so roda sozinho (autocura no boot, quando algum desses some da nuvem). O botao
+// "Sincronizar agora" saiu dos Ajustes: a fila de envio ja reenvia sozinha (a cada 25 s, ao voltar a
+// internet e a cada gravacao), e reescrever "seguindo" na mao podia recolocar a pessoa na lista de
+// seguidores de quem tinha recusado o pedido dela.
 const RESTAURA = {
   async tudo(btn, opts){
     opts=opts||{};
@@ -9482,11 +9484,6 @@ const RESTAURA = {
     }catch(e){ if(!opts.silencioso) UI.toast('Deu erro no meio. Rode de novo com internet estável.'); }
     if(btn){ btn.disabled=false; btn.textContent='Sincronizar agora'; }
     return n;
-  },
-  folha(){
-    UI.folha('Restaurar meus dados na nuvem',[
-      h('div',{class:'f13 mut',style:'margin-bottom:12px;line-height:1.7'},'Reenvia para a nuvem, a partir do que está neste aparelho: seu perfil, seus treinos no feed, suas fotos de progresso (medições) e a lista de quem você segue. Fotos de treino não ficam salvas no aparelho, então essas não voltam por aqui. Seguro: não apaga nada.'),
-      h('button',{class:'btn btn-p',onclick:function(){ RESTAURA.tudo(this); }},'Restaurar agora')]);
   }
 };
 

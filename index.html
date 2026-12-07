@@ -769,7 +769,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.46.0';
+const APP_VER='11.46.1';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -1002,7 +1002,7 @@ CORE.zeraRecordes = function(exId){
    catalogo (oculto): referencias de outras pessoas (feed, rotinas publicas, duelos) seguem
    com nome e GIF. Idempotente: depois de migrado, nao sobra nada para trocar.
    v11.46: +148 duplicados (comparados pelo nome e confirmados pela animacao). Quem tinha historico,
-   ficha ou recorde neles ve UMA vez o aviso "Exercicios repetidos juntados" (UNIFICA). */
+   ficha ou recorde neles ve o aviso "Exercicios repetidos juntados" (UNIFICA). */
 const EX_ALIAS = {"inferiores__agachamento-bulgaro-com-barra":"pernas__agachamento-bulgaro-com-barra","inferiores__agachamento-sumo-com-halteres":"pernas__agachamento-sumo-com-halteres","funcional__avanco-sem-peso-corporal":"calistenia__avanco-sem-peso-corporal","pernas__cadeira-extensora":"inferiores__cadeira-extensora","gluteos__elevacao-pelvica-com-banda-de-resistencia":"funcional__elevacao-pelvica-com-banda-de-resistencia","inferiores__elevacao-pelvica-com-barra":"gluteos__elevacao-pelvica-com-barra","trapezio__encolhimento-na-maquina":"trapezio__encolhimento-maquina","pernas__leg-press":"inferiores__leg-press","pernas__leg-press-horizontal":"inferiores__leg-press-horizontal","pernas__stiff-com-barra":"inferiores__stiff","peito__supino-inclinado-na-maquina":"peito__supino-incliado-maquina","abdomen__crunch-na-polia-cable-crunch":"abdomen__abdominal-com-carga","inferiores__agachamento-hack-machine":"pernas__agachamento-na-maquina-hack","pernas__agachamento-skater":"calistenia__agachamento-skater","pernas__agachamento-em-plie-com-halteres":"pernas__agachamento-sumo-com-halteres","inferiores__agachamento-sumo-peso-corporal":"calistenia__agachamento-sumo-sem-pesos","pernas__agachamento-sumo-sem-pesos":"calistenia__agachamento-sumo-sem-pesos","alongamento__alongamento-reverso-assistido-peito-e-ombro":"alongamento__alongamento-assistido-reverso-peitoral-e-ombro","alongamento__alongamento-2":"alongamento__alongamento-borboleta","alongamento__alongamento-13":"alongamento__alongamento-com-pvc-na-posicao-frontal-de-rack","alongamento__alongamento-17":"alongamento__alongamento-da-esfinge","alongamento__alongamento-16":"alongamento__alongamento-da-parte-superior-das-costas","alongamento__alongamento-3":"alongamento__alongamento-de-ombro-com-o-braco-cruzado","alongamento__alongamento-biceps-2":"alongamento__alongamento-de-ombro-reverso-em-pe","alongamento__alongamento-20":"alongamento__alongamento-de-panturrilha-em-posicao-estatica","alongamento__alongamento-23":"alongamento__alongamento-de-quadril-90-90","alongamento__alongamento-8":"alongamento__alongamento-de-quadriceps-ajoelhado","alongamento__alongamento-5":"alongamento__alongamento-de-rotacao-da-coluna-em-pe","alongamento__alongamento-dos-ombros-por-tras-das-costas":"alongamento__alongamento-do-ombro-com-toalha","alongamento__alongamento-4":"alongamento__alongamento-do-ombro-com-toalha","alongamento__alongamento-de-isquiotibiais-em-pe":"alongamento__alongamento-dos-isquiotibiais-em-pe","alongamento__alongamento-10":"alongamento__alongamento-dos-isquiotibiais-em-pe-com-a-perna-cruzada","alongamento__alongamento-7":"alongamento__alongamento-dos-isquiotibiais-sentado","alongamento__alongamento-de-triceps-em-pe":"alongamento__alongamento-triceps","antebraco__rosca-de-punho-com-barra":"antebraco__antebraco-barra-frente","antebraco__rosca-de-punho-pegada-neutra-com-anilhas":"antebraco__antebraco-com-anilhas","inferiores__retrocesso-com-halteres":"pernas__avanco-com-halteres-para-tras","pernas__avanco-sem-peso-corporal":"calistenia__avanco-sem-peso-corporal","crossfit__balancos-com-kettlebell":"crossfit__swing-de-kettlebell","calistenia__barra-fixa-para-o-braquial":"costas__enge-klimmzuege-obergriff","costas__pull-up":"costas__barra-livre-pegada-aberta-no-cross","calistenia__barra-fixa-com-pegada-fechada":"costas__barra-livre-pegada-fechada-pronada","costas__barra-no-graviton-em-pe":"costas__barra-no-gravitan","costas__barra-fixa-assistida":"costas__barra-no-gravitan","alongamento__alongamento-24":"alongamento__catavento-corporal","trapezio__voador-de-deltoides-posterior-com-cabo":"ombros__crucifixo-i-nvertido-polia-alta","ombros__crucifixo-inverso-no-cross-em-pe":"ombros__crucifixo-i-nvertido-polia-alta","ombros__voador-para-deltoides-posterior-com-cabo":"ombros__crucifixo-i-nvertido-polia-alta","peito__cross-over-polia-media":"peito__crucifixo-no-cross-em-pe","ombros__desenvolvimento-de-ombro-com-barra-sentado":"ombros__desenvolvimento-com-barra-sentado","ombros__desenvolmento-com-halteres":"ombros__desenvolvimento-com-halteres","ombros__desenvolvimento-cabo-cross":"ombros__desenvolvimento-de-ombro-com-cabo","ombros__desenvolvimento-de-ombro-na-maquina":"ombros__desenvolvimento-de-ombros-na-maquina","ombros__desenvolvimento-de-ombro-unilateral-com-halter":"ombros__desenvolvimento-unilateral","inferiores__panturrilha-maquina":"panturrilha__elevacao-de-panturrilha-em-maquina-em-pe","inferiores__panturrilha-em-pe":"panturrilha__elevacao-de-panturrilha-em-maquina-em-pe","panturrilha__elevacao-de-panturrilha-na-maquina":"panturrilha__elevacao-de-panturrilha-em-maquina-em-pe","inferiores__panturrinha-no-leg-press":"panturrilha__elevacao-de-panturrilha-no-leg-press","ombros__elevacao-frontal-crossover":"ombros__elevacao-frontal-com-cabo-duplo-no-cross","ombros__elevacao-frontal-com-halteres-1":"ombros__elevacao-frontal-com-halteres","ombros__maquina-de-elevacao-lateral":"ombros__elevacao-lateral-na-maquina","ombros__elevacao-lateral-com-tronco-inclinado":"trapezio__elevacao-lateral-tronco-inclinado","ombros__elevacao-unilateral":"ombros__elevacao-lateral-unilateral-com-halteres","ombros__elevacao-lateral-de-bracos-com-cabo":"ombros__elevacao-unilateral-no-cross","trapezio__encolhimento-pegada-fechada-barra-no-cross":"trapezio__encolhimento-com-cabo","trapezio__encolhimento-livre-com-halteres":"trapezio__encolhimento-com-halteres","trapezio__encolhimento-de-barra":"trapezio__encolhimento-na-barra-livre","trapezio__encolhimento-com-alavanca":"trapezio__encolhimento-maquina","cardio__esteira-inclinada-subida":"cardio__esteira-com-inclinacao","funcional__extensao-de-gluteo-em-pe":"inferiores__extensao-de-quadril-em-pe-com-joelhos-flexionados","gluteos__extensao-de-quadril-com-cabo":"inferiores__extensao-de-quadril-em-pe-na-polia","funcional__extensao-de-triceps-com-faixa-elastica":"funcional__extensao-de-triceps-com-faixas-elasticas","pernas__flexao-de-pernas-com-alavanca":"inferiores__flexora-em-pe-unilateral","calistenia__flexao-de-braco-com-bola-medicinal-com-apoio-em-um-braco":"crossfit__flexao-de-braco-com-bola-medicinal-em-um-braco","triceps__triceps-apoaiado-na-pareda":"calistenia__flexao-de-braco-na-parede-com-pegada-fechada","triceps__flex-de-cotovelo-fechado-livre":"calistenia__flexao-de-diamante-de-joelhos","triceps__flex-de-cotovelo-fechado":"calistenia__flexao-de-diamante-de-joelhos","calistenia__flexao-na-parede":"calistenia__flexao-de-parede","pernas__flexao-de-pernas-na-bola-de-estabilidade":"funcional__flexao-de-pernas-na-bola-de-estabilidade","antebraco__flexao-de-punho-com-halteres-1":"antebraco__flexao-de-punho-com-halteres","antebraco__antebraco-apoiado-no-banco":"antebraco__flexao-de-punho-reversa-com-barra-sobre-um-banco","peito__flex-de-cotovelo-declinado":"calistenia__flexao-declinada","calistenia__elevacao-de-panturrilha-em-pe":"inferiores__flexao-plantar-com-peso-corporal","calistenia__flexao-de-braco-com-aducao-da-escapula":"calistenia__flexao-plus","alongamento__alongamento-1":"lombar__hiperextensao-no-chao","lombar__hiperextensao-de-lombar-no-banco-plano":"costas__hiperextensoes-sem-dispositivo-banco","pernas__levantamento-terra":"costas__levantamento-terra","inferiores__levantamento-tarra-com-halteres":"pernas__levantamento-terra-com-halteres","pernas__levantamento-terra-romeno":"costas__levantamento-terra-romeno","triceps__mergulho-de-triceps":"calistenia__mergulho-de-triceps","cardio__maquina-de-caminhada-ondulatorio":"cardio__eliptico-transport","cardio__eliptico-com-bracos-cross-trainer":"cardio__maquina-eliptica","cardio__simulador-de-escadas-stair-climber":"cardio__maquina-simulador-escada","panturrilha__elevacao-de-panturrilhas":"inferiores__panturrilha-com-halteres","panturrilha__panturrilhas-em-pe":"inferiores__panturrilha-com-halteres","peito__peito-na-paralela":"peito__paralelas","calistenia__paralela":"peito__paralelas","inferiores__retrocesso-com-barra":"inferiores__passada-para-tras-com-barra","funcional__polichinelo-frontal":"funcional__polichinelos","cardio__polichinelo-jumping-jack":"funcional__polichinelos","trapezio__puxada-de-face-com-cabo-cruzado":"ombros__posterior-de-ombro-na-polia","alongamento__alongamento-6":"alongamento__postura-da-virilha-sentada","costas__puxada-na-polia-alta-com-pegada-fechada":"costas__pulley-frente-pegaga-fechda-pronada","peito__dumbbell-covers-com-halteres":"peito__pullover-com-haltere","costas__pulley-pegada-aberta":"costas__puxada-alta","costas__pulley-pegada-aberta-atras-da-nuca":"costas__puxada-alta-na-polia-nuca","costas__pulley-costa-unilateral":"costas__puxada-com-um-braco-com-cabo","calistenia__puxada-escapular-na-barra-fixa":"alongamento__puxada-escapular-na-barra-fixa","funcional__quadrupede-com-elevacao-de-braco-e-perna-contralateral":"alongamento__quadrupede-com-elevacao-de-braco-e-perna-contralateral","funcional__coice-de-burro":"gluteos__quatro-apoios","ombros__remada-alta-com-halteres":"trapezio__remada-alta-com-halteres-unilateral","trapezio__remada-alta-com-halter":"trapezio__remada-alta-com-halteres-unilateral","trapezio__remada-alta-com-cabo":"ombros__remada-alta-no-cross","costas__remanda-curvada-barra":"costas__remada-curvada-com-barra","costas__remada-livre-com-halteres":"costas__remada-curvada-com-halteres","costas__remada-cavalino-com-barra":"costas__remada-curvada-em-t","trapezio__remada-inclinada-a-45-graus":"ombros__remada-inclinada-a-45-graus","costas__remada-baixa-unilateral-no-cross":"costas__remada-unilateral-com-cabo","biceps__rosca-alternada-com-giro":"biceps__rosca-com-halteres","biceps__rosca-concentrada-1":"biceps__rosca-concentrada","biceps__rosca-concentrada-2":"calistenia__rosca-concentrada-com-perna","biceps__rosca-direta-com-barra-w":"biceps__rosca-direta-barra-w","biceps__rosca-direta-com-cabo-deitado":"biceps__rosca-direta-deitado-no-banco-reto-no-cross","biceps__rosca-direta-pegada-invertida-barra-w":"biceps__rosca-inversa-com-barra-w","biceps__rosca-no-scort":"biceps__rosca-scott-com-alavanca","biceps__rosca-martelo-com-halteres-no-banco-scott":"biceps__rosca-scott-com-halteres-martelo-no-banco","biceps__rosca-consentrada-unilateral-no-banco-declinado":"biceps__rosca-scott-unilateral-com-halteres","alongamento__alongamento-19":"alongamento__rotacao-espinhal-deitado","funcional__pulos-de-joelho-elevado":"funcional__saltos-com-joelhos-altos","costas__serrote":"costas__remada-serrote","inferiores__stiff-com-barra":"inferiores__stiff","pernas__stiff-com-halter":"inferiores__stiff-com-halteres","pernas__stiff-unilateral-com-halteres":"inferiores__stiff-unilateral","pernas__subida-no-step-com-elevacao-de-joelhos":"funcional__subida-no-step-com-elevacao-de-joelhos","lombar__superman":"alongamento__superman","costas__superman":"alongamento__superman","funcional__superman":"alongamento__superman","peito__supino-articulado-maquina":"peito__supino-com-alavanca","peito__supino-com-haltere-pegada-fechada":"peito__supino-com-halteres-com-pegada-fechada","peito__supino-com-pegada-aberta":"peito__supino-reto-pegada-aberta","peito__supino-com-barra-declinado":"peito__supino-declinado-barra","peito__supino-declinado-com-halteres-1":"peito__supino-declinado-com-halteres","peito__supino-inclinado-banco-cross":"peito__supino-inclinado-com-cabo","peito__supino-inclinado-com-halteres-1":"peito__supino-inclinado-com-halteres","peito__supino-horizontal-maquina":"peito__supino-na-maquina","peito__supino-com-pegada-fechada":"triceps__supino-pegada-fechada","peito__supino-com-halteres":"peito__supino-reto-com-halteres","alongamento__alongamento-12":"alongamento__toque-lateral-dos-dedos-dos-pes-em-pe","alongamento__toque-nos-dedos-dos-pes-em-pe":"alongamento__toques-de-dedos-em-pe","triceps__triceps-no-banco":"triceps__triceps-afundo-no-banco","triceps__kick-back":"triceps__triceps-coice-com-cabo","triceps__extensao-de-triceps-invertida-com-unilateral":"triceps__triceps-extencao-de-cotovelo-unilateral","triceps__triceps-frances-unilateral-no-corss":"triceps__triceps-frances-unilateral-no-cabo","triceps__triceps-barra-cross":"triceps__triceps-pulley-barra","triceps__triceps-no-cross-barra-triangulo":"triceps__triceps-pulley-barra-v","triceps__triceps-pulley-corda-2":"triceps__triceps-pulley-corda","triceps__extensao-de-triceps-com-pegada-invertida":"triceps__triceps-unilateral-pegada-supinada","peito__voador-no-pec-deck":"peito__voador-maquina","ombros__voador-invertido":"trapezio__voador-na-maquina-para-deltoides-posteriores"};
 // exercicios que ficaram com nome mais claro na v11.46 (id -> nome ANTIGO): a busca ainda acha pelo nome antigo
 const EX_RENOMEADOS = {"panturrilha__elevacao-de-panturrilha-em-maquina-em-pe": "Elevação de panturrilha em máquina em pé", "inferiores__panturrilha-com-halteres": "Panturrilha com halteres", "inferiores__stiff": "Stiff", "inferiores__stiff-unilateral": "Stiff unilateral", "abdomen__abdominal-com-carga": "Abdominal com carga", "ombros__elevacao-unilateral-no-cross": "Elevação unilateral no cross", "inferiores__passada-para-tras-com-barra": "Passada para tras com barra", "costas__remada-curvada-em-t": "Remada curvada em t", "peito__supino-declinado-barra": "Supino declinado barra"};
@@ -1578,6 +1578,7 @@ const NET = {
           nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);
           if((S.cfg.resumoVisto||'')>(nc.resumoVisto||'')) nc.resumoVisto=S.cfg.resumoVisto;
           nc.unifV=Math.max(Number(nc.unifV)||0, Number(S.cfg.unifV)||0);
+          nc.unifN=Math.max(Number(nc.unifN)||0, Number(S.cfg.unifN)||0);
           S.cfg=nc; salva('cfg'); m=true;
         }
       }
@@ -2159,6 +2160,7 @@ const UI = {
     if(estava && fn){ try{ fn(); }catch(e){ errAnota(e,'L2084') } }
     const foco=UI._focoAntes; UI._focoAntes=null;
     if(estava && foco && foco.isConnected) requestAnimationFrame(()=>{ try{ foco.focus({preventScroll:true}); }catch(e){ errAnota(e,'L2086') } });
+    if(estava) setTimeout(()=>{ try{ UNIFICA.aposFechar(); }catch(e){ errAnota(e,'unifica-apos') } }, 700);   // aviso coberto volta
     return estava;
   }
 };
@@ -4082,23 +4084,36 @@ const RESUMO = {
     try{ if((localStorage.getItem('tg_resumoVisto')||'')>=k) return false; }catch(e){ errAnota(e,'resumo-local') }
     return RESUMO.semana(RESUMO.ultima()).n>0;
   },
+  // o aviso dos exercicios juntados pegou o lugar na abertura: o resumo vem quando ele fechar
+  tentaDepois(){
+    if(S.ativo || UI.telaAtual!=='inicio' || $('#folha').classList.contains('on') || !TERMOS.aceitou()) return;
+    if(RESUMO.deveMostrar()) RESUMO.folha();
+  },
   marca(k){
     if((S.cfg.resumoVisto||'')<k){ S.cfg.resumoVisto=k; S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg); }
     try{ if((localStorage.getItem('tg_resumoVisto')||'')<k) localStorage.setItem('tg_resumoVisto', k); }catch(e){ errAnota(e,'resumo-local') }
   }
 };
-// Aviso UNICO (v11.46): exercicios repetidos juntados. Aparece so pra quem tinha historico, ficha ou recorde
-// num deles (ou usa um exercicio que ganhou nome mais claro), so quando o app esta no Inicio, e nunca de novo.
+// Aviso dos exercicios repetidos juntados (v11.46). Aparece so pra quem tinha historico, ficha ou recorde num
+// deles (ou usa um exercicio que ganhou nome mais claro), so no Inicio e fora do treino.
+// v11.46.1: o resumo da semana (segunda-feira) abria por cima e o aviso se perdia. Agora ele aparece de novo pra
+// todos os afetados, em ate 3 aberturas do app (ou ate tocar em "Entendi"), e nunca se perde pra outra janela:
+// se outra janela entra no lugar, ele volta quando ela fechar.
 const UNIFICA = {
-  V: 2,                       // subir quando houver um novo lote de exercicios juntados
+  LOTE: 2,                    // lote de exercicios juntados (v11.26 foi o 1o; a v11.46 o 2o)
+  V: 3,                       // versao do aviso: 2 = v11.46.0, 3 = v11.46.1 (mostra de novo)
+  MAX: 3,                     // aberturas do app em que o aviso pode aparecer
   pend(){ try{ return JSON.parse(localStorage.getItem('tg_unifPend')||'[]'); }catch(e){ return []; } },
-  // 1a abertura desta versao (antes da migracao): exercicios que ganharam nome novo e que a pessoa ja usava.
+  // 1a abertura com este lote (antes da migracao): exercicios que ganharam nome novo e que a pessoa ja usava.
   // Assim quem conhece "Stiff com barra" por esse nome (outro codigo, juntado) nao recebe "Stiff agora se chama...".
   iniRenomes(){
-    try{ if(localStorage.getItem('tg_unifIni')===String(UNIFICA.V)) return; }catch(e){ return; }
+    try{ if(localStorage.getItem('tg_unifIni')===String(UNIFICA.LOTE)) return; }catch(e){ return; }
+    // ja passou pela 11.46.0 em outro aparelho: os dados ja vieram juntados da nuvem (o nome antigo nao da mais
+    // pra saber daqui); o aviso mostra os grupos dos exercicios que usa
+    if(UNIFICA.num('unifV')>=2){ try{ localStorage.setItem('tg_unifIni', String(UNIFICA.LOTE)); }catch(e){ errAnota(e,'unifica-ini') } return; }
     const us=UNIFICA.usados();
     UNIFICA.anota(Object.keys(EX_RENOMEADOS).filter(id=>us.has(id)).map(id=>'ren:'+id));
-    try{ localStorage.setItem('tg_unifIni', String(UNIFICA.V)); }catch(e){ errAnota(e,'unifica-ini') }
+    try{ localStorage.setItem('tg_unifIni', String(UNIFICA.LOTE)); }catch(e){ errAnota(e,'unifica-ini') }
   },
   anota(ids){
     if(!ids || !ids.length) return;
@@ -4112,42 +4127,73 @@ const UNIFICA = {
     ((S.ativo||{}).ex||[]).forEach(e=>e && s.add(e.exId));
     return s;
   },
+  // o maior entre este aparelho e a nuvem (outro aparelho pode ter visto)
+  num(k){ let l=0; try{ l=Number(localStorage.getItem('tg_'+k)||0)||0; }catch(e){ errAnota(e,'unifica-local') } return Math.max(Number(S.cfg[k])||0, l); },
+  // vezes que a pessoa ja dispensou ESTA versao do aviso. Guardado como V*10+n (31, 32...) pra nuvem juntar pelo maior
+  vezes(){ const n=UNIFICA.num('unifN')-UNIFICA.V*10; return n>0? n : 0; },
+  feito(){ return UNIFICA.num('unifV')>=UNIFICA.V || UNIFICA.vezes()>=UNIFICA.MAX; },
+  // uma linha por exercicio que ficou: nomes antigos (riscados) -> nome atual
   linhas(){
-    // so acento ou maiuscula de diferenca ("tras" -> "trás") nao confunde ninguem: fica fora da lista
-    const out=[], vistos=new Set(), poe=(de,para,nomeNovo)=>{ const k=de+'>'+para; if(de && para && BIB.norm(de)!==BIB.norm(para) && !vistos.has(k)){ vistos.add(k); out.push({de, para, nomeNovo}); } };
-    UNIFICA.pend().forEach(id=>{
-      if(id.indexOf('ren:')===0){ const c=id.slice(4), velho=EX_RENOMEADOS[c]; if(velho) poe(velho, (BIB.porId[c]||{}).n, true); return; }
-      const c=EX_ALIAS[id]; if(!c) return; poe((BIB.porId[id]||{}).n, (BIB.porId[c]||{}).n, false);
-    });
-    return out.sort((a,b)=>String(a.para).localeCompare(String(b.para),'pt') || String(a.de).localeCompare(String(b.de),'pt'));
+    const nome=id=>(BIB.porId[id]||{}).n, grupos=new Map();
+    const poe=(c, de, soNome)=>{
+      const pn=nome(c); if(!pn || !de || BIB.norm(de)===BIB.norm(pn)) return;   // so acento/maiuscula: nao confunde
+      const g=grupos.get(c) || {para:pn, des:[], nomeNovo:!!soNome};
+      if(!g.des.some(x=>BIB.norm(x)===BIB.norm(de))) g.des.push(de);
+      if(!soNome) g.nomeNovo=false;
+      grupos.set(c, g);
+    };
+    const pend=UNIFICA.pend();
+    if(pend.length){
+      pend.forEach(id=>{
+        if(id.indexOf('ren:')===0){ const c=id.slice(4); if(EX_RENOMEADOS[c]) poe(c, EX_RENOMEADOS[c], true); return; }
+        if(EX_ALIAS[id]) poe(EX_ALIAS[id], nome(id), false);
+      });
+    } else if(UNIFICA.num('unifV')>=2){
+      // ja tinha visto (ou perdido) o aviso na 11.46.0, que nao guardou a lista: mostra os grupos dos exercicios que usa
+      const us=UNIFICA.usados();
+      Object.entries(EX_ALIAS).forEach(([d,c])=>{ if(us.has(c)) poe(c, nome(d), false); });
+      Object.entries(EX_RENOMEADOS).forEach(([c,velho])=>{ if(us.has(c)) poe(c, velho, true); });
+    }
+    return [...grupos.values()].sort((a,b)=>String(a.para).localeCompare(String(b.para),'pt'));
   },
-  deveMostrar(){
-    if((Number(S.cfg.unifV)||0) >= UNIFICA.V) return false;
-    try{ if(Number(localStorage.getItem('tg_unifV')||0) >= UNIFICA.V) return false; }catch(e){ errAnota(e,'unifica-local') }
-    return UNIFICA.linhas().length>0;
-  },
+  deveMostrar(){ return !UNIFICA.feito() && UNIFICA.linhas().length>0; },
+  // tocou em "Entendi" (ou ja apareceu 3 vezes): nao aparece mais
   marca(){
     S.cfg.unifV=Math.max(Number(S.cfg.unifV)||0, UNIFICA.V); S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg);
     try{ localStorage.setItem('tg_unifV', String(UNIFICA.V)); localStorage.removeItem('tg_unifPend'); }catch(e){ errAnota(e,'unifica-local') }
   },
-  // so no Inicio, sem outra janela aberta e fora do treino em andamento
+  // fechou sem "Entendi": conta uma vez; volta na proxima abertura do app, ate 3
+  conta(){
+    const v=UNIFICA.V*10+UNIFICA.vezes()+1;
+    S.cfg.unifN=Math.max(Number(S.cfg.unifN)||0, v); S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg);
+    try{ localStorage.setItem('tg_unifN', String(v)); }catch(e){ errAnota(e,'unifica-local') }
+    if(UNIFICA.vezes()>=UNIFICA.MAX) UNIFICA.marca();
+  },
+  // so no Inicio, sem outra janela aberta, fora do treino e no maximo uma vez por abertura do app
   tenta(){
-    if(UNIFICA._aberto || !BIB.lista.length || !TERMOS.aceitou() || S.ativo) return;
+    if(UNIFICA._aberto || UNIFICA._sessao || !BIB.lista.length || !TERMOS.aceitou() || S.ativo) return;
     if(UI.telaAtual!=='inicio' || $('#folha').classList.contains('on')) return;
     if(!UNIFICA.deveMostrar()) return;
     UNIFICA.folha();
   },
+  naTela(){ return $('#folha').classList.contains('on') && !!$('#folha-corpo .unif-lista'); },
+  // chamado depois que QUALQUER janela fecha: se o aviso tinha sido coberto por outra (ex.: resumo da semana
+  // aberto pela notificacao com o app aberto), ele volta agora
+  aposFechar(){
+    if(UNIFICA._aberto && !UNIFICA.naTela()) UNIFICA._aberto=false;
+    UNIFICA.tenta();
+  },
   folha(){
     const ls=UNIFICA.linhas(); if(!ls.length) return;
-    UNIFICA._aberto=true; UNIFICA._t0=Date.now(); UNIFICA._ok=false;
+    UNIFICA._aberto=true; UNIFICA._ok=false;
     const lista=h('div',{class:'unif-lista'}, ...ls.slice(0,14).map(l=>h('div',{class:'unif-l'},
-      h('div',{class:'unif-de'}, l.de), h('div',{class:'unif-para'}, (l.nomeNovo? 'agora se chama ' : '→ ')+l.para))));
-    if(ls.length>14) lista.append(h('div',{class:'f12 mut',style:'padding:6px 2px'}, 'e mais '+(ls.length-14)+'.'));
+      h('div',{class:'unif-de'}, l.des.join(' · ')), h('div',{class:'unif-para'}, (l.nomeNovo? 'agora se chama ' : '→ ')+l.para))));
+    if(ls.length>14) lista.append(h('div',{class:'f12 mut',style:'padding:8px 0'}, 'e mais '+(ls.length-14)+'.'));
     const soNome=ls.every(l=>l.nomeNovo);     // so troca de nome (nada juntado pra esta pessoa)
     UI.folha(soNome? 'Exercícios com nome novo' : 'Exercícios repetidos juntados', [
       h('div',{class:'f14',style:'line-height:1.5;margin-bottom:12px'}, soNome
         ? 'Alguns exercícios que você usa ganharam um nome mais claro. É o mesmo exercício, com o mesmo histórico e os mesmos recordes.'
-        : 'Alguns exercícios apareciam duas vezes no catálogo, com nomes quase iguais. Juntamos os que você usa: o histórico, os recordes e as fichas agora ficam num só.'),
+        : 'Alguns exercícios apareciam duas vezes no catálogo, com nomes quase iguais. Juntamos cada um num nome só: o histórico, os recordes e as fichas ficam todos juntos. Veja os que você usa:'),
       lista,
       h('div',{class:'f12 mut',style:'line-height:1.5;margin:12px 2px 14px'}, soNome
         ? 'Na busca, o nome antigo continua achando o exercício.'
@@ -4155,11 +4201,24 @@ const UNIFICA = {
       h('button',{class:'btn btn-p',onclick:()=>{ UNIFICA._ok=true; UI.fechaFolha(); }}, 'Entendi')
     ], null, ()=>{
       UNIFICA._aberto=false;
-      // fechada pelo proprio app logo ao abrir (ex.: notificacao tocada no mesmo instante): ninguem leu, mostra de novo depois
-      if(UNIFICA._ok || Date.now()-UNIFICA._t0>1200) UNIFICA.marca();
+      if(UNIFICA._ok){ UNIFICA._sessao=true; UNIFICA.marca(); setTimeout(()=>{ try{ RESUMO.tentaDepois(); }catch(e){ errAnota(e,'unifica-resumo') } }, 700); return; }
+      // decide um instante depois: se outra janela abriu no lugar (o resumo pela notificacao, um convite...) ou o app
+      // mudou de tela, ninguem dispensou o aviso: ele volta quando a outra fechar ou no proximo Inicio
+      setTimeout(()=>{ try{
+        if($('#folha').classList.contains('on') || UI.telaAtual!=='inicio') return;
+        UNIFICA._sessao=true; UNIFICA.conta();
+        setTimeout(()=>{ try{ RESUMO.tentaDepois(); }catch(e){ errAnota(e,'unifica-resumo') } }, 600);
+      }catch(e){ errAnota(e,'unifica-fecha') } }, 80);
     });
   }
 };
+// app voltou depois de 30 min ou mais em segundo plano (no iPhone o app instalado quase nunca reabre do zero):
+// conta como uma nova abertura pro aviso
+document.addEventListener('visibilitychange', ()=>{ try{
+  if(document.hidden){ UNIFICA._escondeu=Date.now(); return; }
+  const fora=UNIFICA._escondeu? Date.now()-UNIFICA._escondeu : 0; UNIFICA._escondeu=0;
+  if(fora>=30*60000){ UNIFICA._sessao=false; setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-volta') } }, 1800); }
+}catch(e){ errAnota(e,'unifica-vis') } });
 function addAquecimento(e){
   const x=BIB.ex(e.exId);
   if(x.t!=='peso_reps'){ UI.toast('Aquecimento automático é só pra exercícios com carga'); return; }
@@ -7855,7 +7914,7 @@ function cardSemana(semConvite){
 }
 
 TELAS.inicio = function(){
-  setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-inicio') } }, 900);   // aviso de exercicios juntados (uma vez)
+  setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-inicio') } }, 900);   // aviso de exercicios juntados
   UI.topo(h('div',{class:'topo-tit'},'Início'),
     h('button',{class:'btn btn-mini',style:'width:46px;height:44px;position:relative','aria-label':'Notificações',onclick:()=>NOTIF.folha(),
       html:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ntf-dot" id="ntf-dot"></span>'}),
@@ -10550,7 +10609,7 @@ const CONTA = {
   wipeLocal(){
     // Dados da conta nunca atravessam uma troca de usuário. Mantemos apenas
     // identidade deste aparelho, preferências locais de push e o catálogo-base.
-    const manter=new Set(['tg_dev','tg_pushDev','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV','tg_resumoVisto','tg_unifV','tg_unifPend','tg_unifIni']);
+    const manter=new Set(['tg_dev','tg_pushDev','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV','tg_resumoVisto','tg_unifV','tg_unifPend','tg_unifIni','tg_unifN']);
     Object.keys(localStorage).filter(k=>k.startsWith('tg_')&&!manter.has(k)).forEach(k=>localStorage.removeItem(k));
     const cfgAnt=S.cfg||{};
     S.perfil=null; S.rotinas={}; S.pastas={}; S.treinos={}; S.prs={}; S.custom={}; S.medidas={};

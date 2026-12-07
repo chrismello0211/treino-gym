@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Exercicios repetidos juntados (v11.46): historico, ficha e recordes vao pro exercicio que ficou;
-o treino em andamento deixa de ser "estreia"; o aviso aparece uma vez so, e so pra quem foi afetado."""
+o treino em andamento deixa de ser "estreia"; o aviso aparece so pra quem foi afetado ("Entendi" encerra)."""
 from base import Ambiente, semente, cfg_base, treino, serie, espera, toca, AGORA, DIA
 
 NOME = 'Exercicios repetidos juntados'
@@ -48,7 +48,7 @@ def rodar(pw, R):
         txt = p.evaluate(TEXTO)
         R.ok('...com o nome antigo e o que ficou', 'Agachamento hack na máquina' in txt and 'Agachamento na máquina hack' in txt, txt[:300])
         toca(p, "[...document.querySelectorAll('#folha button')].find(b=>b.textContent.trim()==='Entendi')", 900)
-        R.ok('"Entendi" fecha e marca como visto', not p.evaluate(AVISO) and p.evaluate("S.cfg.unifV") == 2)
+        R.ok('"Entendi" fecha e encerra o aviso', not p.evaluate(AVISO) and p.evaluate("S.cfg.unifV") == 3)
         R.ok('...tambem na nuvem (outro aparelho nao repete)', _nuvem_viu(A, 'LAIS', p))
         p.reload()
         R.ok('reabrir o app nao mostra de novo', not espera(p, AVISO, 5))
@@ -58,12 +58,12 @@ def rodar(pw, R):
     finally:
         A.fecha()
 
-    # outro aparelho da mesma pessoa, depois que o aviso ja foi visto: migra, mas nao avisa de novo
-    A = Ambiente(pw, {'usuarios': {'LAIS': {'app': {'cfg': cfg_base(unifV=2, atualizado=AGORA + 10 ** 7)}}}})
+    # outro aparelho da mesma pessoa, depois do "Entendi": migra, mas nao avisa de novo
+    A = Ambiente(pw, {'usuarios': {'LAIS': {'app': {'cfg': cfg_base(unifV=3, atualizado=AGORA + 10 ** 7)}}}})
     try:
         q = A.celular(semente('LAIS', 'lais', tg_cfg=cfg_base(unifV=0, prFantasma2=1), tg_treinos=_hist(VELHO, [(9, 100, 8)])))
         R.ok('outro aparelho: migra o que tinha la', espera(q, MIGROU % VELHO, 12))
-        R.ok('...e nao repete o aviso ja visto', q.evaluate("UI.telaAtual") == 'inicio' and not espera(q, AVISO, 4))
+        R.ok('...e nao repete o aviso ja encerrado', q.evaluate("UI.telaAtual") == 'inicio' and not espera(q, AVISO, 4))
     finally:
         A.fecha()
 
@@ -75,8 +75,8 @@ def rodar(pw, R):
         txt = s.evaluate(TEXTO)
         R.ok('..."Stiff" agora se chama "Stiff com barra"', 'Stiff' in txt and 'agora se chama Stiff com barra' in txt, txt[:300])
         R.ok('...e a busca pelo nome antigo acha o exercicio', s.evaluate("BIB.busca('stiff',{})[0].id") == STIFF and s.evaluate("BIB.busca('abdominal com carga',{})[0].id") == 'abdomen__abdominal-com-carga')
-        s.wait_for_timeout(1500); s.evaluate("UI.fechaFolha()")
-        R.ok('fechar depois de dar tempo de ler conta como visto', s.evaluate("S.cfg.unifV") == 2)
+        s.wait_for_timeout(1500); s.evaluate("UI.fechaFolha()"); s.wait_for_timeout(300)
+        R.ok('fechar sem "Entendi" conta 1 das 3 vezes', s.evaluate("[S.cfg.unifN, UNIFICA.vezes(), UNIFICA.feito()]") == [31, 1, False], s.evaluate("[S.cfg.unifN, S.cfg.unifV]"))
         # quem ja conhecia pelo nome que ficou ("Stiff com barra", de outro codigo): junta sem aviso nenhum
         u = A.celular(semente('MARI', 'mari', tg_cfg=cfg_base(unifV=0, prFantasma2=1), tg_treinos=_hist(STIFF_SAIU, [(3, 60, 10)])))
         R.ok('mesmo nome dos dois lados: junta o historico', espera(u, MIGROU % STIFF_SAIU, 12) and u.evaluate("S.treinos.t1.ex[0].exId") == STIFF)
@@ -99,7 +99,7 @@ def rodar(pw, R):
 def _nuvem_viu(A, uid, p):
     for _ in range(20):
         c = A.fb.get('/usuarios/%s/app/cfg' % uid) or {}
-        if c.get('unifV') == 2:
+        if c.get('unifV') == 3:
             return True
         p.wait_for_timeout(250)
     return False

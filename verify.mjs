@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.45.0';
+const EXPECTED_VERSION = '11.46.0';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -371,6 +371,15 @@ if (exercises !== null) {
       const semMapa = indexHtml.replace(aliasMatch[0], '');
       const citados = Object.keys(alias).filter(de => semMapa.includes('"' + de + '"') || semMapa.includes("'" + de + "'"));
       check(citados.length === 0, 'app nao cita codigo antigo de exercicio', citados.slice(0, 4).join(', '));
+    }
+    // EX_RENOMEADOS (aviso "agora se chama"): id visivel do catalogo -> nome ANTIGO (diferente do atual)
+    const renMatch = indexHtml.match(/const EX_RENOMEADOS = (\{.*?\});/);
+    check(!!renMatch, 'lista de exercicios renomeados presente', 'EX_RENOMEADOS nao encontrado no index.html');
+    if (renMatch) {
+      const porIdR = new Map(exercises.map(e => [e.id, e]));
+      let ren = {}; try { ren = JSON.parse(renMatch[1]); } catch (erro) { check(false, 'RENOMEADOS legivel', erro.message); }
+      const ruinsR = Object.entries(ren).filter(([id, velho]) => !porIdR.has(id) || porIdR.get(id).oc || porIdR.get(id).n === velho).map(([id]) => id);
+      check(ruinsR.length === 0, 'renomeados apontam para exercicio visivel com nome novo', ruinsR.slice(0, 4).join(', '));
     }
   }
 }

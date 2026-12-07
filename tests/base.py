@@ -126,7 +126,7 @@ class FirebaseFalso:
 
 # ---------------------------------------------------------------- dados de exemplo
 def cfg_base(**extra):
-    c = {'termos': 9, 'novid': 99, 'atualizado': 1, 'recRecalc3': 1, 'recKg1': 1}
+    c = {'termos': 9, 'novid': 99, 'unifV': 99, 'atualizado': 1, 'recRecalc3': 1, 'recKg1': 1}
     c.update(extra)
     return c
 

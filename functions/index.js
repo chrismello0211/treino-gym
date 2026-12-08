@@ -217,7 +217,10 @@ exports.pushDescanso = onValueWritten(
     await manda(uid, {
       tipo: 'descanso', tid: String(d.id),
       title: 'Descanso concluído 💪',
-      body: (d.ex ? String(d.ex).slice(0, 80) + ' — ' : '') + 'Bora pra próxima série!',
+      // v11.46.3: o app manda o texto pronto ("Próximo exercício: Leg press" depois da última série do
+      // aparelho). App antigo só manda "ex": mantém o texto de antes.
+      body: d.msg ? String(d.msg).slice(0, 120)
+        : (d.ex ? String(d.ex).slice(0, 80) + ' — ' : '') + 'Bora pra próxima série!',
       url: URL_APP
     }, { tokens: alvo, ttl: '60' });    // aviso velho não serve: expira em 1 min
 

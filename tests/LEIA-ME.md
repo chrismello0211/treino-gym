@@ -32,6 +32,17 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t08_recordes | Desempate do recorde de carga e comparacao com amigos |
 | t09_fila | Fila de envio: foto grande, recusa do banco, login vencido |
 | t10_proximo_treino | Proximo treino reconhece duelo com ficha de outra pessoa |
+| t11_novidades | Inicio mais leve, carga sugerida e diagnostico |
+| t12_placar_servidor | Placar do duelo calculado no servidor |
+| t13_lembretes | Lembrete de treino e resumo semanal |
+| t14_privado | Perfil privado (pedidos e aprovacao) |
+| t15_novidades | Janela de novidades (uma unica vez) |
+| t16_carga_tremor | Sugestao de carga plausivel e rolagem sem tremor |
+| t17_academia | Busca de academia (servidores instaveis) |
+| t18_resumo | Resumo da semana no app |
+| t19_juntados | Exercicios repetidos juntados |
+| t20_aviso_resumo | Aviso dos exercicios juntados e resumo da semana |
+| t21_descanso_proximo | Descanso chama o proximo exercicio depois da ultima serie |
 
 ## Ao mudar a versao
 

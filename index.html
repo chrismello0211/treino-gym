@@ -769,7 +769,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.46.2';
+const APP_VER='11.46.3';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -894,6 +894,23 @@ CORE.descansaApos = function(exList, ix){
   const ss=exList[ix] && exList[ix].ss;
   if(!ss) return true;
   return !exList.slice(ix+1).some(q=>q.ss===ss);
+};
+// Depois de concluir uma serie do exercicio ix, o que vem agora? (v11.46.3: o aviso do fim do descanso
+// chamava "proxima serie" mesmo depois da ultima serie do aparelho, quando a pessoa vai pra outro.)
+// {tipo:'serie', ex} = mais uma serie do mesmo exercicio; {tipo:'exercicio', ex} = outro exercicio;
+// null = nao sobrou serie nenhuma no treino.
+CORE.proximoPasso = function(exList, ix){
+  const lista=exList||[], e=lista[ix]; if(!e) return null;
+  const pend=q=>!!q && (q.series||[]).some(s=>s && !s.ok);
+  const mesmoGrupo=q=>!!(e.ss && q && q.ss===e.ss);
+  if(e.ss){
+    // superserie: o descanso vem depois do ultimo da dupla; a proxima rodada comeca pelo primeiro que tem serie
+    const q=lista.find(x=>mesmoGrupo(x) && pend(x));
+    if(q) return {tipo: q===e? 'serie' : 'exercicio', ex:q};
+  } else if(pend(e)) return {tipo:'serie', ex:e};
+  // outro exercicio com serie por fazer: primeiro os de baixo, depois algum que ficou pra tras
+  const q=lista.slice(ix+1).find(x=>pend(x) && !mesmoGrupo(x)) || lista.slice(0, ix).find(x=>pend(x) && !mesmoGrupo(x));
+  return q? {tipo:'exercicio', ex:q} : null;
 };
 // desfaz as marcas que estas series haviam gravado em S.prs
 CORE.reverteSeries = function(exId, series){
@@ -2390,7 +2407,7 @@ const VIB = {
   }
 };
 const DESC = {
-  fim:0, total:0, intervalo:null, exNome:'',
+  fim:0, total:0, intervalo:null, exNome:'', prox:null,
   // ---- aviso pelo servidor (Function pushDescanso) ----
   // O iPhone congela o app quando ele sai da tela, e o cronometro para junto.
   // Por isso o fim do descanso e' entregue ao servidor, que manda a
@@ -2405,21 +2422,36 @@ const DESC = {
     if(!DESC.remotoOn || !S.auth || !DESC.fim || !PUSHDEV.on()) return;
     if(typeof Notification==='undefined' || Notification.permission!=='granted') return;
     const id = uid(); DESC.rid = id;
-    const val = { fim: Math.round(DESC.fim), t0: agora(), id, ex: String(DESC.exNome||'').slice(0, 80) };
+    const val = DESC.payload(id);
     // o token e' o DESTE aparelho; sem ele, o servidor avisa todos os aparelhos da conta
     const tk = PUSHDEV.tok(); if(tk) val.tok = String(tk).slice(0, 400);
     NET.putD('/descansos/'+S.auth.uid, val)
       .then(()=>{ if(DESC.rid===id) DESC.agendado=true; })
       .catch(()=>{ if(DESC.rid===id) DESC.agendado=false; });   // falhou: o aviso local assume
   },
+  // texto do aviso: mais uma serie do mesmo exercicio, ou o proximo aparelho
+  msg(){
+    const p=DESC.prox;
+    if(p && p.tipo==='exercicio') return p.nome? 'Próximo exercício: '+p.nome : 'Bora pro próximo exercício!';
+    return (DESC.exNome? DESC.exNome+' — ' : '')+'Bora pra próxima série!';
+  },
+  // o que vai pro servidor (Function pushDescanso). "msg" e' o texto pronto (servidor desde a v11.46.3);
+  // "ex" continua pro servidor antigo, que monta "<ex> — Bora pra próxima série!"
+  payload(id){
+    const p=DESC.prox, outro=!!(p && p.tipo==='exercicio' && p.nome);
+    return { fim: Math.round(DESC.fim), t0: agora(), id,
+      ex: String(outro? 'Próximo: '+p.nome : (DESC.exNome||'')).slice(0, 80),
+      msg: String(DESC.msg()).slice(0, 120) };
+  },
   desagenda(){
     clearTimeout(DESC._deb);
     const tinha = DESC.rid; DESC.rid=null; DESC.agendado=false;
     if(tinha && S.auth) NET.putD('/descansos/'+S.auth.uid, null).catch(()=>{});
   },
-  inicia(seg, exNome){
+  inicia(seg, exNome, prox){
     if(seg<=0) return;
     DESC.total=seg; DESC.fim=agora()+seg*1000; DESC.exNome=exNome||'';
+    DESC.prox = prox? {tipo:prox.tipo, nome:((prox.ex && BIB.porId[prox.ex.exId])||{}).n || ''} : null;
     $('#timerbar').classList.add('on'); DESC.tic();
     clearInterval(DESC.intervalo); DESC.intervalo=setInterval(DESC.tic, 250);
     clearTimeout(DESC._deb); DESC.agenda();
@@ -2445,7 +2477,7 @@ const DESC = {
       const antigas = await reg.getNotifications({tag:'forgex-descanso'});
       antigas.forEach(n=>n.close());
       reg.showNotification('Descanso concluído 💪', {
-        body: (DESC.exNome? DESC.exNome+' — ' : '')+'Bora pra próxima série!',
+        body: DESC.msg(),
         icon:'icon-192.png', badge:'icon-192.png', tag:'forgex-descanso',
         vibrate:[160,90,160,90,300], renotify:true, silent:false, data:{ url:'./' }
       });
@@ -2467,7 +2499,9 @@ const DESC = {
     const resta=(DESC.fim-agora())/1000;
     if(resta<=0){
       const atraso=-resta; DESC.para(false);
-      if(atraso<=5){ SOM.fimDescanso(); UI.toast('Descanso concluído · bora pra próxima'); }
+      if(atraso<=5){ SOM.fimDescanso();
+        const p=DESC.prox;
+        UI.toast(p && p.tipo==='exercicio' && p.nome? 'Descanso concluído · próximo: '+p.nome : 'Descanso concluído · bora pra próxima série'); }
       else UI.toast('Seu descanso acabou há '+(atraso<90? Math.round(atraso)+'s' : Math.round(atraso/60)+' min'));
       return;
     }
@@ -3346,7 +3380,16 @@ const ATIVO = {
         SOM.pr(); VIB.v([40,60,40]);
       }
       const ixE=S.ativo.ex.indexOf(e);
-      if(e.descanso>0 && CORE.descansaApos(S.ativo.ex, ixE)) DESC.inicia(e.descanso, x.n);
+      if(e.descanso>0 && CORE.descansaApos(S.ativo.ex, ixE)){
+        const prox=CORE.proximoPasso(S.ativo.ex, ixE);
+        if(prox) DESC.inicia(e.descanso, x.n, prox);
+        else {
+          // nao sobrou serie no treino: descanso nao chama pra nada. Espera os avisos de recorde passarem.
+          DESC.para();
+          const atr = (prs.length && !estreia)? (prs.length-1)*1400+2600 : (prs.length? 3400 : 350);
+          setTimeout(()=>{ if(S.ativo && !CORE.proximoPasso(S.ativo.ex, S.ativo.ex.indexOf(e)) && S.ativo.ex.includes(e)) UI.toast('Última série do treino ✓ É só finalizar', true); }, atr);
+        }
+      }
       else if(e.ss && !CORE.descansaApos(S.ativo.ex, ixE)) UI.toast('Superssérie: próximo exercício');
     } else {
       s.ok=false;

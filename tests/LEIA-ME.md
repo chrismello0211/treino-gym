@@ -42,6 +42,7 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t18_resumo | Resumo da semana no app |
 | t19_juntados | Exercicios repetidos juntados |
 | t20_aviso_resumo | Aviso dos exercicios juntados e resumo da semana |
+| t21_descanso_proximo | Descanso chama o proximo exercicio depois da ultima serie |
 
 ## Ao mudar a versao
 

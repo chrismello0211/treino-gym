@@ -769,7 +769,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.46.4';
+const APP_VER='11.46.5';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -3261,7 +3261,7 @@ TELAS.rotinaEditor = function(){
       ix<r.ex.length-1 ? h('button',{class:'menu-op',onclick:()=>{ SS.liga(r.ex,ix); UI.fechaFolha(); UI.refaz(); }},'Superssérie com o próximo') : null,
       e.ss ? h('button',{class:'menu-op',onclick:()=>{ SS.solta(r.ex,ix); UI.fechaFolha(); UI.refaz(); }},'Remover da superssérie') : null,
       h('button',{class:'menu-op',onclick:()=>{ UI.fechaFolha(); reordenar(r.ex, null); }},'Reordenar exercícios'),
-      h('button',{class:'menu-op',onclick:()=>{ const de=e.exId; UI.fechaFolha(); PICKER.abre(id=>{ if(id===de) return; PICKER.registraTroca(de, id); const novo=Object.assign({},e,{exId:id}); NOTATROCA.troca(e, id, novo); r.ex[ix]=novo; UI.refaz(); }, 'escolher', de); }},'Substituir exercício'),
+      h('button',{class:'menu-op',onclick:()=>{ const de=e.exId; UI.fechaFolha(); PICKER.abre(id=>{ if(id===de) return; PICKER.registraTroca(de, id); r.ex[ix]=TROCAFICHA.troca(e, id); UI.refaz(); }, 'escolher', de); }},'Substituir exercício'),
       h('button',{class:'menu-op perigo',onclick:()=>{ r.ex.splice(ix,1); UI.fechaFolha(); UI.refaz(); }},'Remover da rotina')
     ]);
   }
@@ -3919,6 +3919,29 @@ const NOTATROCA = {
     a.notas=(novoId && m[novoId]) || '';
     NOTATROCA._m.set(a, m);
     return a.notas;
+  }
+};
+// v11.46.5: trocar exercicio na ficha (editor). Saem a nota e a carga alvo, que sao do exercicio que saiu (100 kg
+// no leg press nao servem pra cadeira extensora). Ficam a quantidade de series, o tipo de cada uma (aquecimento,
+// drop...), as repeticoes e o descanso. Se a medida muda (carga e reps -> tempo, por exemplo), as repeticoes saem
+// tambem. Voltou pro exercicio de antes (antes de salvar): a nota, a carga e a unidade dele voltam.
+const TROCAFICHA = {
+  _m: new WeakMap(),
+  troca(e, novoId){
+    const tipo=id=>(BIB.ex(id)||{}).t||'peso_reps';
+    const novo=Object.assign({}, e, {exId:novoId});
+    NOTATROCA.troca(e, novoId, novo);
+    const mem=Object.assign({}, TROCAFICHA._m.get(e)||{});
+    mem[e.exId]={t:tipo(e.exId), un:e.un||null, series:(e.series||[]).map(s=>({kg:(s&&s.kg!=null)? s.kg : '', reps:(s&&s.reps!=null)? s.reps : ''}))};
+    const tA=tipo(e.exId), tN=tipo(novoId), volta=mem[novoId];
+    novo.series=(e.series||[]).map((s,i)=>{
+      const v=volta && volta.series[i];
+      const reps = tA===tN ? s.reps : ((v && volta.t===tN)? v.reps : (tN==='tempo'? '40' : ''));
+      return Object.assign({}, s, {kg: v? v.kg : '', reps});
+    });
+    if(volta && volta.un) novo.un=volta.un; else delete novo.un;
+    TROCAFICHA._m.set(novo, mem);
+    return novo;
   }
 };
 function substituiExAtivo(e, novoId){

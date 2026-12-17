@@ -3,7 +3,9 @@
 exercicio novo, que muitas vezes nao tinha nada a ver com ela). Vale no treino em andamento, no editor da
 ficha e no duelo. Voltou pro exercicio de antes? A nota dele volta."""
 import json
-from base import Ambiente, semente, cfg_base, ex_de_peso, toca, espera
+from base import Ambiente, semente, cfg_base, ex_de_peso, toca, espera, CATALOGO
+
+TEMPO = next(x['id'] for x in CATALOGO if x.get('t') == 'tempo')
 
 NOME = 'Trocar exercicio tira a nota do que saiu'
 NOTA = '6–8 reps · 2 aquecimentos antes · pegada fechada'
@@ -78,24 +80,39 @@ def rodar(pw, R):
     finally:
         A.fecha()
 
-    # ---------- editor da ficha
+    # ---------- editor da ficha: sai a nota e a carga alvo; ficam series, tipos, reps e descanso
     A = Ambiente(pw)
     try:
-        p = A.celular(semente('LAIS', 'lais', tg_cfg=cfg_base(prFantasma2=1), tg_rotinas=_rotina(a, c), tg_pastas=pastas))
-        na, nb = p.evaluate("(ids)=>ids.map(i=>BIB.porId[i].n)", [a, b])
+        rot = _rotina(a, c)
+        rot['r1']['ex'][0]['series'] = [{'tipo': 'W', 'kg': '20', 'reps': '12'}, {'tipo': 'N', 'kg': '60', 'reps': '10'}, {'tipo': 'D', 'kg': '50', 'reps': '8'}]
+        rot['r1']['ex'][0]['un'] = 'lb'
+        p = A.celular(semente('LAIS', 'lais', tg_cfg=cfg_base(prFantasma2=1), tg_rotinas=rot, tg_pastas=pastas))
+        na, nb, nt = p.evaluate("(ids)=>ids.map(i=>BIB.porId[i].n)", [a, b, TEMPO])
+        SER = "ROT.rasc.ex[0].series.map(s=>[s.tipo, String(s.kg), String(s.reps)])"
         p.evaluate("ROT.editor('r1')"); p.wait_for_timeout(800)
         R.ok('editor da ficha mostra a nota do exercicio', _nota_na_tela(p, na) == NOTA, _nota_na_tela(p, na))
         _troca(p, na, nb)
         R.ok('substituiu na ficha: o novo vem sem a nota do outro', p.evaluate("ROT.rasc.ex[0].exId===%s && ROT.rasc.ex[0].notas===''" % json.dumps(b)) and _nota_na_tela(p, nb) == '', _nota_na_tela(p, nb))
-        R.ok('...e mantem series e descanso da ficha', p.evaluate("ROT.rasc.ex[0].series.length===3 && ROT.rasc.ex[0].descanso===90"))
+        st = p.evaluate(SER)
+        R.ok('...sem a carga alvo do outro, mantendo series, tipos (aquecimento, drop) e repeticoes', st == [['W', '', '12'], ['N', '', '10'], ['D', '', '8']], st)
+        R.ok('...e mantem o descanso, sem a unidade (lb) do outro aparelho', p.evaluate("ROT.rasc.ex[0].descanso===90 && !ROT.rasc.ex[0].un"))
         _troca(p, nb, na)
         R.ok('trocou de volta antes de salvar: a nota volta', p.evaluate("ROT.rasc.ex[0].exId===%s && ROT.rasc.ex[0].notas===%s" % (json.dumps(a), json.dumps(NOTA))) and _nota_na_tela(p, na) == NOTA)
+        st = p.evaluate(SER)
+        R.ok('...e a carga e a unidade dele tambem', st == [['W', '20', '12'], ['N', '60', '10'], ['D', '50', '8']] and p.evaluate("ROT.rasc.ex[0].un==='lb'"), st)
+        _troca(p, na, nt)
+        st = p.evaluate(SER)
+        R.ok('trocou por exercicio de tempo: as repeticoes viram o tempo padrao (10 reps nao viram 10 segundos)', st == [['W', '', '40'], ['N', '', '40'], ['D', '', '40']], st)
+        _troca(p, nt, na)
+        st = p.evaluate(SER)
+        R.ok('...e voltando, as repeticoes e a carga de antes voltam', st == [['W', '20', '12'], ['N', '60', '10'], ['D', '50', '8']], st)
         _troca(p, na, nb)
         toca(p, "[...document.querySelectorAll('#topo-in button')].find(b=>b.textContent.trim()==='Salvar')", 900)
-        R.ok('ficha salva com o exercicio novo, sem a nota', p.evaluate("S.rotinas.r1.ex[0].exId===%s && S.rotinas.r1.ex[0].notas===''" % json.dumps(b)))
+        R.ok('ficha salva com o exercicio novo, sem a nota e sem a carga do outro', p.evaluate("S.rotinas.r1.ex[0].exId===%s && S.rotinas.r1.ex[0].notas==='' && S.rotinas.r1.ex[0].series.every(s=>s.kg==='') && S.rotinas.r1.ex[0].series.map(s=>s.reps).join()==='12,10,8'" % json.dumps(b)))
         espera(p, "!(S.fila||[]).some(f=>/rotinas\\/r1/.test(f.path))", 6)
         nuvem = A.fb.get('/usuarios/LAIS/rotinas/r1') or {}
-        R.ok('...e a nuvem recebe a ficha sem a nota antiga', (nuvem.get('ex') or [{}])[0].get('notas', '') == '' and (nuvem.get('ex') or [{}])[0].get('exId') == b, (nuvem.get('ex') or [None])[0])
+        e0 = (nuvem.get('ex') or [{}])[0]
+        R.ok('...e a nuvem recebe a ficha assim', e0.get('notas', '') == '' and e0.get('exId') == b and all(x.get('kg', '') == '' for x in e0.get('series', [])), e0)
         R.ok('a outra nota da ficha continua la', p.evaluate("S.rotinas.r1.ex[1].notas===%s" % json.dumps(NOTA_C)))
         R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])
     finally:

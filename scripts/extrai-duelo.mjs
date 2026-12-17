@@ -29,7 +29,7 @@ const core = `// GERADO por scripts/extrai-duelo.mjs a partir do index.html. NAO
 module.exports = function criaDuelo(BIB, agora) {
   // o modulo do duelo tambem tem partes de tela e de rede, que o calculo nao usa: aqui elas viram "nada"
   const nada = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : nada), apply: () => nada, construct: () => nada });
-  const S = nada, UI = nada, NET = nada, h = nada, LS = nada, CORE = nada, FEED = nada, ATIVO = nada, PRSPUB = nada, APP_VER = 'servidor';
+  const S = nada, UI = nada, NET = nada, h = nada, LS = nada, CORE = nada, FEED = nada, ATIVO = nada, PRSPUB = nada, NOTATROCA = nada, APP_VER = 'servidor';
   const salva = () => {}, errAnota = () => {}, $ = () => nada;
 ${bloco}
   return DUELO;

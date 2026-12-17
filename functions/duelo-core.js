@@ -1,10 +1,10 @@
 // GERADO por scripts/extrai-duelo.mjs a partir do index.html. NAO EDITAR A MAO.
-// impressao do calculo: 24f728c163ca09a5
+// impressao do calculo: e481d470dd194d1f
 'use strict';
 module.exports = function criaDuelo(BIB, agora) {
   // o modulo do duelo tambem tem partes de tela e de rede, que o calculo nao usa: aqui elas viram "nada"
   const nada = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : nada), apply: () => nada, construct: () => nada });
-  const S = nada, UI = nada, NET = nada, h = nada, LS = nada, CORE = nada, FEED = nada, ATIVO = nada, PRSPUB = nada, APP_VER = 'servidor';
+  const S = nada, UI = nada, NET = nada, h = nada, LS = nada, CORE = nada, FEED = nada, ATIVO = nada, PRSPUB = nada, NOTATROCA = nada, APP_VER = 'servidor';
   const salva = () => {}, errAnota = () => {}, $ = () => nada;
 const DUELO = {
   MODOS:{
@@ -287,9 +287,10 @@ const DUELO = {
     amigos=(amigos||[]).filter(a=>a && a.uid && a.uid!==S.auth.uid).slice(0, DUELO.tres? DUELO.MAX-1 : 1);
     if(!amigos.length) return;
     const r=rotinaId? S.rotinas[rotinaId] : null, t0=agora(), id='d'+uid(), ex={};
-    const notasK={};
-    (r? r.ex : []).forEach((e,i)=>{ const x=BIB.ex(e.exId)||{}, k='k'+uid(); ex[k]=DUELO.exSala(x, e.exId, i, e.series, (e.descanso!=null? e.descanso : S.cfg.descanso)); if(e.notas) notasK[k]=e.notas; });
-    DUELO.guardaNotas(id, notasK);
+    const notasK={}, notasX={};
+    (r? r.ex : []).forEach((e,i)=>{ const x=BIB.ex(e.exId)||{}, k='k'+uid(); ex[k]=DUELO.exSala(x, e.exId, i, e.series, (e.descanso!=null? e.descanso : S.cfg.descanso)); if(e.notas){ notasK[k]=e.notas; notasX[k]=e.exId; } });
+    // junto, de que exercicio e' cada nota: se trocarem um exercicio na sala antes de eu comecar, a nota nao vai pro outro
+    DUELO.guardaNotas(id, notasK, notasX);
     const nomes={[S.auth.uid]:{user:S.perfil?.user||'', nome:(S.perfil?.nome||'').slice(0,40)}};
     amigos.forEach(a=>nomes[a.uid]={user:a.user||'', nome:(a.nome||'').slice(0,40)});
     const d={id, a:S.auth.uid, b:amigos[0].uid, por:S.auth.uid, modo:(modo==='mano'?'mano':'superacao'),
@@ -356,7 +357,11 @@ const DUELO = {
     // as notas da ficha voltam so pra quem e dona dela (a sala nunca leva as notas)
     try{
       const nt=DUELO.notasDoDono(d);
-      if(nt.porChave) S.ativo.ex.forEach(e=>{ if(nt.porChave[e._dk]) e.notas=nt.porChave[e._dk]; });
+      // a nota e' do exercicio da ficha: se alguem ja trocou esse exercicio na sala, ela nao vai pro substituto
+      // (duelo criado antes da v11.46.4 nao sabe de que exercicio era a nota: vale se ninguem trocou)
+      if(nt.porChave) S.ativo.ex.forEach(e=>{ const v=nt.porChave[e._dk]; if(!v || typeof v!=='string') return;
+        const dele = nt.exPorChave && nt.exPorChave[e._dk];
+        if(dele? dele===e.exId : !((d.ex||{})[e._dk]||{}).trPor) e.notas=v; });
       else if(nt.porEx){ const usados=new Set(); S.ativo.ex.forEach(e=>{ const i=nt.porEx.findIndex((q,ix)=>!usados.has(ix) && q && q.exId===e.exId && q.notas); if(i>=0){ usados.add(i); e.notas=nt.porEx[i].notas; } }); }
     }catch(_){ errAnota(_,'L5500') }
     CORE.marcaEstreias(S.ativo); salva('ativo'); try{ SYNCATIVO.sobeJa(); }catch(e){ errAnota(e,'L5501') }
@@ -366,10 +371,10 @@ const DUELO = {
     return true;
   },
   // notas da ficha: ficam SO no aparelho de quem criou o duelo (a dona da ficha)
-  guardaNotas(id, m){
+  guardaNotas(id, m, mx){
     try{
       const tb=LS.get('dueloNotas', {}) || {};
-      if(Object.keys(m||{}).length) tb[id]={m, ts:agora()};
+      if(Object.keys(m||{}).length) tb[id]={m, mx:mx||{}, ts:agora()};
       Object.keys(tb).sort((a,b)=>(tb[b].ts||0)-(tb[a].ts||0)).slice(20).forEach(x=>delete tb[x]);
       LS.set('dueloNotas', tb);
     }catch(e){ errAnota(e,'L5514') }
@@ -377,7 +382,7 @@ const DUELO = {
   notasDoDono(d){
     if(!d || d.por!==DUELO.meu()) return {};
     const tb=LS.get('dueloNotas', {}) || {};
-    if(tb[d.id] && tb[d.id].m) return {porChave:tb[d.id].m};
+    if(tb[d.id] && tb[d.id].m) return {porChave:tb[d.id].m, exPorChave:tb[d.id].mx||null};
     // duelo criado antes desta versao (ou em outro aparelho): acha a ficha pelo titulo e casa pelo exercicio
     const r=Object.values(S.rotinas||{}).find(x=>x && !x.apagada && x.titulo===d.titulo);
     return r? {porEx:r.ex||[]} : {};
@@ -455,7 +460,7 @@ const DUELO = {
       if(visto===undefined){ A._exSala[k]=q.exId; return; }
       if(q.exId!==visto && e.exId===visto){
         if(!fiz){
-          DUELO.garanteEx(q.exId, q.cx, q.trPor||q.por||d.por); e.exId=q.exId; mudou=true;
+          DUELO.garanteEx(q.exId, q.cx, q.trPor||q.por||d.por); NOTATROCA.troca(e, q.exId); e.exId=q.exId; mudou=true;
           DUELO._avisos.push((q.trPor && q.trPor!==eu? nomeDe(q.trPor)+' trocou um exercício por ' : 'Exercício trocado por ')+((BIB.porId[q.exId]||{}).n||q.nm||'outro'));
         }
         A._exSala[k]=q.exId; return;
@@ -463,7 +468,7 @@ const DUELO = {
       if(e.exId!==q.exId && e.exId!==visto && q.exId===visto && !q.troca && !fiz && !ninguemFez(k)){
         // troquei, mas outra pessoa ja fez series nele: o original fica (pra todos) e o novo entra logo
         // depois, tambem pra todos (antes virava uma troca so minha, e as fichas ficavam diferentes)
-        const orig={exId:q.exId, _dk:k, descanso:e.descanso, notas:'', series:(e.series||[]).map(s=>({tipo:(s&&s.tipo)||'N', kg:'', reps:'', ok:false}))};
+        const orig={exId:q.exId, _dk:k, descanso:e.descanso, notas:NOTATROCA.mapa(e)[q.exId]||'', series:(e.series||[]).map(s=>({tipo:(s&&s.tipo)||'N', kg:'', reps:'', ok:false}))};
         A.ex.splice(A.ex.indexOf(e), 0, orig);
         delete e._dk; e._dkDe=k; locais.add(k); mudou=true;
         return;

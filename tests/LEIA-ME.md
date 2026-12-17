@@ -43,6 +43,8 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t19_juntados | Exercicios repetidos juntados |
 | t20_aviso_resumo | Aviso dos exercicios juntados e resumo da semana |
 | t21_descanso_proximo | Descanso chama o proximo exercicio depois da ultima serie |
+| t22_nota_troca | Trocar exercicio tira a nota do que saiu (treino, ficha e duelo) e devolve se voltar |
+| t23_lembrete_ja_treinou | Lembrete nao toca em quem ja treinou no dia (vale desde o comeco do treino) |
 
 ## Ao mudar a versao
 

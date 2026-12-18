@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.46.5';
+const EXPECTED_VERSION = '11.46.6';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -287,6 +287,8 @@ check(indexHtml.includes("nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.no
 }
 check(indexHtml.includes('const NOTATROCA = {') && indexHtml.includes('NOTATROCA.troca(e, novoId);') && indexHtml.includes('NOTATROCA.troca(e, novoId, novo);') && indexHtml.includes('const TROCAFICHA = {') && indexHtml.includes('r.ex[ix]=TROCAFICHA.troca(e, id);') && indexHtml.includes('NOTATROCA.troca(e, q.exId); e.exId=q.exId;') && indexHtml.includes('if(dele? dele===e.exId : !((d.ex||{})[e._dk]||{}).trPor) e.notas=v;'), 'trocar exercicio tira a nota (treino, ficha e duelo) e, na ficha, a carga alvo; devolve se voltar', 'Lais: a nota do exercicio antigo ficava no novo');
 check(indexHtml.includes("if(campo==='ativo') setTimeout(()=>{ try{ LEMB.ativoMudou(); }") && indexHtml.includes("LEMB.sobe(['ultimoDia']);") && indexHtml.includes('if(S.ativo && S.ativo.inicio) inis.push(') && indexHtml.includes("try{ LEMB.sobe(); }catch(e){ errAnota(e,'LEMB.concluir') }") && indexHtml.includes("f.path.indexOf('/lembretes/')===0 && !f.tent"), 'lembrete: "ja treinou hoje" vale desde o comeco do treino e vai na frente da fila', 'Mari: concluiu as 9h35, fechou o app e o lembrete das 15h tocou');
+check(indexHtml.includes('"panturrilha__elevacao-de-panturrilha-em-maquina-em-pe":"inferiores__panturrilha-em-pe"') && !indexHtml.includes('"inferiores__panturrilha-em-pe":"'), 'panturrilha em pe: fica a de antes (apoio no ombro); a da maquina vira apelido dela', 'Chris pediu o inverso da juntada da v11.46');
+check(indexHtml.includes('const tira=()=>{ const k=S.fila.indexOf(it); if(k<0) return false; S.fila.splice(k,1); return true; };') && indexHtml.includes('if(r && r.ok){ tira(); seguidas=0;') && !indexHtml.includes('if(r && r.ok){ S.fila.shift();') && indexHtml.includes('if(estava) S.fila.push(it);'), 'fila: valor novo do mesmo caminho durante o envio nao se perde', 'o shift() depois do envio tirava o item novo, que nunca subia');
 check(indexHtml.includes("A FICHA E' UMA SO pra todo mundo do duelo") && indexHtml.includes("d.ex[k].rm={por:eu, t:agora()}") && indexHtml.includes("q.trPor=eu") && indexHtml.includes("if(e._dkDe) q.de=e._dkDe;") && indexHtml.includes("DUELO.caminho('/v'), APP_VER") && indexHtml.includes('marcaVolta(d, k){'), 'duelo: ficha igual pra todos (trocar, remover, adicionar e ordem valem pra todos; aviso de versao antiga)', 'com 3 pessoas cada um ficava com uma ficha diferente');
 check(indexHtml.includes("$('#folha').style.zIndex= sobre? '80' : ''") && indexHtml.includes("ev.data.tipo==='notifClick'") && swSource.includes("tipo:'notifClick'"), 'escolher exercicio por cima da edicao de treino; convite aparece na hora pela notificacao', 'a escolha de exercicio ficava atras da folha; convite demorava');
 check(!/\(\?<[=!]/.test(indexHtml), 'sem regex lookbehind', 'Safari < 16.4 nao abre o app inteiro');

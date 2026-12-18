@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Fila de envio: foto grande e recomprimida; recusa de regra sai da fila; login vencido continua."""
+"""Fila de envio: foto grande e recomprimida; recusa de regra sai da fila; login vencido continua; valor novo
+do mesmo caminho durante o envio nao se perde."""
+import time
 from base import Ambiente, semente
 
 NOME = 'Fila de envio (fotos e recusas do banco)'
@@ -34,5 +36,24 @@ def rodar(pw, R):
         for _ in range(4): p.evaluate("NET.despacha()"); p.wait_for_timeout(600)
         R.ok('login vencido (401 de token) continua na fila', p.evaluate("(S.fila||[]).some(f=>f.path==='/perfis/CHRIS/token')"))
         R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])
+    finally:
+        A.fecha()
+
+    # o mesmo caminho ganha valor novo ENQUANTO o antigo esta subindo (o banco demora): o novo nao pode sumir da fila
+    # quando o antigo termina (v11.46.6: a juntada de exercicios na abertura ficava com o codigo antigo na nuvem)
+    A = Ambiente(pw)
+    def lento(metodo, caminho, texto):
+        if 'teste/corrida' in caminho and texto == '1': time.sleep(0.5)
+        return None
+    A.fb.recusar = lento
+    try:
+        p = A.celular(semente('CHRIS'))
+        p.evaluate("(()=>{ NET.agenda('teste/corrida', 1); setTimeout(()=>NET.agenda('teste/corrida', 2), 80); })()")
+        for _ in range(12):
+            p.wait_for_timeout(300)
+            if A.fb.get('/usuarios/CHRIS/teste/corrida') == 2 and p.evaluate("!(S.fila||[]).some(f=>/corrida/.test(f.path))"): break
+        R.ok('valor novo de um caminho que estava subindo nao se perde (sobe logo depois do antigo)',
+             A.fb.get('/usuarios/CHRIS/teste/corrida') == 2, [g for g in A.fb.gravacoes if 'corrida' in g[1]])
+        R.ok('sem erros de JavaScript (corrida da fila)', not p.erros, p.erros[:2])
     finally:
         A.fecha()

@@ -30,7 +30,7 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t06_imagens | Imagem que nao carrega mostra substituto, nunca o icone quebrado |
 | t07_duelo | Duelo com 3 celulares, convites e regra do placar |
 | t08_recordes | Desempate do recorde de carga e comparacao com amigos |
-| t09_fila | Fila de envio: foto grande, recusa do banco, login vencido |
+| t09_fila | Fila de envio: foto grande, recusa do banco, login vencido, valor novo durante o envio |
 | t10_proximo_treino | Proximo treino reconhece duelo com ficha de outra pessoa |
 | t11_novidades | Inicio mais leve, carga sugerida e diagnostico |
 | t12_placar_servidor | Placar do duelo calculado no servidor |
@@ -45,6 +45,7 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t21_descanso_proximo | Descanso chama o proximo exercicio depois da ultima serie |
 | t22_nota_troca | Trocar exercicio tira a nota do que saiu (treino, ficha e duelo) e devolve se voltar |
 | t23_lembrete_ja_treinou | Lembrete nao toca em quem ja treinou no dia (vale desde o comeco do treino) |
+| t24_panturrilha_em_pe | Panturrilha em pe de volta (a da maquina vira apelido dela, sem perder historico) |
 
 ## Ao mudar a versao
 

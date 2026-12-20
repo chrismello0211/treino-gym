@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.46.6';
+const EXPECTED_VERSION = '11.47.0';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -322,22 +322,64 @@ if (exercises !== null) {
     check(duplicateIds.length === 0, 'IDs unicos do catalogo', duplicateIds.slice(0, 8).map(item => item.id + ' nas linhas ' + item.rows.join(',')).join('; '));
     if (!invalidEntries.length && !duplicateIds.length) ok(exercises.length + ' exercicios validados');
 
-    // o assistente de fichas sorteia direto das listas fixas: todo id citado precisa existir e estar visivel
-    const poolsMatch = indexHtml.match(/const ASSIST_POOLS = (\{.*\});/);
-    const cardioMatch = indexHtml.match(/const ASSIST_CARDIO = (\{.*\});/);
-    if (poolsMatch && cardioMatch) {
-      const porId = new Map(exercises.map(e => [e.id, e]));
-      // desde a v11.26 os duplicados apontam para o canonico (EX_ALIAS): nenhum escondido e' permitido
-      const PERMITIDOS = new Set();
-      const citados = new Set();
+    // ASSISTENTE DE FICHA (v11.47): roda o motor fora do navegador e confere a base de exercicios, os estudos citados
+    // e um lote de fichas de exemplo (todo id visivel, aquecimento so no 1o, cardio no fim, nada que carregue a lesao...)
+    const blocoAssist = (indexHtml.match(/\/\* =+\s*\n\s*ASSISTENTE DE FICHA[\s\S]*?(?=TELAS\.explorar = function)/) || [])[0];
+    check(!!blocoAssist, 'assistente de fichas presente', 'bloco do ASSIST nao encontrado no index.html');
+    if (blocoAssist) {
+      const porIdA = {}; exercises.forEach(e => { porIdA[e.id] = e; });
+      const A = { BIB: { porId: porIdA, ex: id => porIdA[id] || { id, n: 'Exercício removido', g: 'corpo-inteiro', e: 'outro', t: 'peso_reps' } },
+        S: { treinos: {}, rotinas: {}, pastas: {}, cfg: {} }, salva() {}, agora: () => Date.now(), errAnota(e) { throw e; },
+        UI: {}, NET: { agenda() {} }, TELAS: {}, uid: () => Math.random().toString(36).slice(2) };
+      let carregou = false;
       try {
-        Object.values(JSON.parse(poolsMatch[1])).forEach(loc => Object.values(loc).forEach(l => l.forEach(id => citados.add(id))));
-        Object.values(JSON.parse(cardioMatch[1])).forEach(l => l.forEach(id => citados.add(id)));
-      } catch (erro) { check(false, 'listas do assistente legiveis', erro.message); }
-      const inexistentes = [...citados].filter(id => !porId.has(id));
-      const escondidos = [...citados].filter(id => porId.has(id) && porId.get(id).oc && !PERMITIDOS.has(id));
-      check(inexistentes.length === 0, 'assistente so cita exercicios que existem', inexistentes.slice(0, 6).join(', '));
-      check(escondidos.length === 0, 'assistente nao cita exercicios escondidos', escondidos.slice(0, 6).join(', ') + ' (esconder tira do seletor mas o assistente ainda sorteia)');
+        vm.createContext(A);
+        vm.runInContext(blocoAssist.replace(/^const (\w+) *=/mg, 'var $1 ='), A, { filename: 'assistente.js' });
+        carregou = !!(A.ASSIST && A.ASSIST_KB);
+      } catch (erro) { check(false, 'assistente carrega fora do navegador', erro.message); }
+      if (carregou) {
+        const papeis = Object.keys(A.ASSIST_PAPEL), ruinsKB = [];
+        A.ASSIST_KB.forEach(k => { const x = porIdA[k[0]];
+          if (!x) ruinsKB.push(k[0] + ' nao existe'); else if (x.oc) ruinsKB.push(k[0] + ' escondido'); else if (x.t === 'tempo') ruinsKB.push(k[0] + ' e de tempo');
+          if (!papeis.includes(k[1])) ruinsKB.push(k[0] + ' papel ' + k[1]);
+          if (!/^[ABCP]+$/.test(k[2])) ruinsKB.push(k[0] + ' locais ' + k[2]);
+          if (!/^[autOJLojl]*$/.test(k[3])) ruinsKB.push(k[0] + ' marcas ' + k[3]);
+          if (!k[4]) ruinsKB.push(k[0] + ' sem dica'); });
+        const idsKB = A.ASSIST_KB.map(k => k[0]);
+        check(new Set(idsKB).size === idsKB.length, 'base do assistente sem exercicio repetido');
+        check(ruinsKB.length === 0, 'base do assistente so cita exercicios visiveis e validos', ruinsKB.slice(0, 5).join('; '));
+        const ruinsC = Object.values(A.ASSIST_CARDIO).filter(c => !porIdA[c.id] || porIdA[c.id].oc || porIdA[c.id].t !== 'tempo').map(c => c.id);
+        check(ruinsC.length === 0, 'cardio do assistente so cita exercicios de tempo visiveis', ruinsC.join(', '));
+        const faltaAB = []; for (const p of papeis) for (const L of ['A', 'B']) if (!A.ASSIST_KB.some(k => k[1] === p && k[2].includes(L))) faltaAB.push(p + '@' + L);
+        check(faltaAB.length === 0, 'todo papel do assistente tem exercicio na academia', faltaAB.join(', '));
+        const citadas = new Set(); Object.values(A.ASSIST_PQ).forEach(q => q.refs.forEach(r => citadas.add(r)));
+        const semRef = [...citadas].filter(k => !A.ASSIST_REFS[k]);
+        const semDoi = Object.entries(A.ASSIST_REFS).filter(([, r]) => !/^https:\/\/doi\.org\/10\./.test(r.url) || !r.a || !r.ano || !r.t || !r.r || !r.ach).map(([k]) => k);
+        check(semRef.length === 0 && semDoi.length === 0, 'estudos do assistente completos e com link de DOI', semRef.concat(semDoi).join(', '));
+        const papelDiv = []; Object.values(A.ASSIST_DIVISOES).forEach(d => d.dias.forEach(dia => dia.s.forEach(([p]) => { if (!papeis.includes(p)) papelDiv.push(p); })));
+        check(papelDiv.length === 0, 'divisoes do assistente so usam papeis conhecidos', papelDiv.join(', '));
+        const ruinsF = []; let n = 0;
+        for (const dias of [2, 3, 4, 5, 6]) for (const local of ['academia', 'basica', 'casa', 'corpo']) for (const nivel of ['iniciante', 'intermediario', 'avancado']) {
+          const r = { objetivo: ['hipertrofia', 'gordura', 'forca', 'manter'][n % 4], nivel, dias, duracao: [30, 45, 60, 75][(n >> 1) % 4], local,
+            prioridades: [[], ['gluteos'], ['bracos', 'ombros'], ['pernas']][n % 4], lesoes: [[], ['ombro'], ['joelho', 'lombar']][n % 3], cardio: n % 2 === 0, cardioAp: 'variar', cardioMin: 15 };
+          n++; A.ASSIST.semente(n); let f;
+          try { f = A.ASSIST.monta(r); } catch (erro) { ruinsF.push(JSON.stringify(r) + ' -> ' + erro.message); continue; }
+          if (f.rotinas.length !== dias) ruinsF.push(dias + ' dias geraram ' + f.rotinas.length + ' treinos');
+          if (!f.nome || /undefined|null|NaN/.test(f.nome)) ruinsF.push('pasta sem nome');
+          f.rotinas.forEach(rot => {
+            if (rot.ex.filter(e => !e.cardio).length < 3) ruinsF.push(rot.titulo + ' com menos de 3 exercicios');
+            if (new Set(rot.ex.map(e => e.exId)).size !== rot.ex.length) ruinsF.push(rot.titulo + ' repete exercicio');
+            rot.ex.forEach((e, i) => { const x = porIdA[e.exId];
+              if (!x || x.oc) ruinsF.push(e.exId + ' invisivel');
+              if (!e.notas || /undefined|null|NaN/.test(e.notas + rot.titulo)) ruinsF.push('texto ruim: ' + rot.titulo + ' / ' + e.notas);
+              A.ASSIST.series(e).forEach((q, j) => { if (q.tipo === 'W' && (i !== 0 || j !== 0)) ruinsF.push(rot.titulo + ': aquecimento fora do 1o exercicio'); });
+              if (e.cardio && (i !== rot.ex.length - 1 || !x || x.t !== 'tempo')) ruinsF.push(rot.titulo + ': cardio fora do fim');
+              if (r.lesoes.some(l => (e.fl || '').includes(A.ASSIST_LES[l].evita))) ruinsF.push(e.exId + ' carrega ' + r.lesoes.join('/')); });
+          });
+          A.ASSIST.checa(f).filter(c => ['teto', 'aquec', 'repetido', 'tempo', 'lesao'].includes(c.k) && !c.ok).forEach(c => ruinsF.push(JSON.stringify(r) + ' -> ' + c.txt));
+        }
+        check(ruinsF.length === 0, n + ' fichas de exemplo do assistente sem erro', ruinsF.slice(0, 4).join(' | '));
+      }
     }
     // CORRECOES_TREINO: cada correcao pontual de historico precisa apontar para exercicios que existem e aparecem
     const corrMatch = indexHtml.match(/const CORRECOES_TREINO = (\[[\s\S]*?\]);/);

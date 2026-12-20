@@ -55,7 +55,7 @@ def rodar(pw, R):
         R.ok('...e ela aparece no filtro de maquina', p.evaluate("BIB.busca('panturrilha',{e:'maquina'}).some(x=>x.id===%r)" % FICA))
         p.evaluate("UI.vai('exercicio',{id:%r})" % SAI); p.wait_for_timeout(500)
         R.ok('abrir o codigo antigo (link de amigo, feed) mostra a de antes', 'Panturrilha em pé' == p.evaluate("(document.querySelector('#topo-in .topo-tit')||{}).textContent"))
-        R.ok('o assistente de fichas sorteia a de antes', p.evaluate("Object.values(ASSIST_POOLS).some(l=>(l.panturrilha||[]).includes(%r)) && !JSON.stringify(ASSIST_POOLS).includes(%r)" % (FICA, SAI)))
+        R.ok('o assistente de fichas sorteia a de antes', p.evaluate("ASSIST_KB.some(k=>k[0]===%r && k[1]==='pant') && !JSON.stringify(ASSIST_KB).includes(%r)" % (FICA, SAI)))
         p.evaluate("UI.pilha=[]; UI.vai('inicio')")
         R.ok('quem ja viu o aviso da juntada nao recebe outro', not espera(p, AVISO, 4))
         R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])

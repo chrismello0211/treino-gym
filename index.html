@@ -769,7 +769,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.46.6';
+const APP_VER='11.47.0';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -4362,7 +4362,7 @@ function addAquecimento(e){
 function trocaRapida(e){
   const x=BIB.ex(e.exId);
   const noTreino=new Set((S.ativo?S.ativo.ex:[]).map(q=>q.exId));
-  const cls=new Set(); if(typeof ASSIST_POOLS!=='undefined') Object.values(ASSIST_POOLS).forEach(tier=>{ (tier[x.g]||[]).forEach(id=>cls.add(id)); });
+  const cls=new Set(); if(typeof ASSIST_KB!=='undefined') ASSIST_KB.forEach(k=>cls.add(k[0]));
   const cand=BIB.lista.filter(q=>q.g===x.g && q.t===x.t && q.id!==e.exId && !noTreino.has(q.id) && !q.oc);
   cand.sort((a,b)=>{
     const ca=cls.has(a.id)?0:1, cb=cls.has(b.id)?0:1; if(ca!==cb) return ca-cb;
@@ -5033,8 +5033,9 @@ const PROGSUG={
         h('div',{style:'text-align:left'},h('div',{class:'b700'},'＋1 série no exercício principal'),h('div',{class:'f12 mut',style:'margin-top:2px'},'De cada treino da ficha. Simples e eficaz.'))),
       h('button',{class:'menu-op',onclick:()=>{
         UI.fechaFolha(); PROGSUG.snooze(a.pid);
-        if(ar && ar.objetivo){ const up={iniciante:'intermediario',intermediario:'avancado',avancado:'avancado'};
-          ASSIST.reset(); Object.assign(ASSIST.resp, ar, {nivel:up[ar.nivel||'iniciante']||'intermediario'});
+        const arN=ASSIST.normaliza(ar);
+        if(ASSIST.completa(arN)){ const up={iniciante:'intermediario',intermediario:'avancado',avancado:'avancado'};
+          ASSIST.reset(); ASSIST.resp=Object.assign(arN, {nivel:up[arN.nivel]||'intermediario'});
           UI.vai('assistente'); ASSIST.iniciarGeracao(); }
         else ASSIST.abre();
       }}, h('div',{style:'text-align:left'},h('div',{class:'b700'},'Gerar ficha nova no assistente'),h('div',{class:'f12 mut',style:'margin-top:2px'}, ar? 'Com suas respostas, um nível acima.':'Monta do zero com o assistente.'))),
@@ -10267,215 +10268,912 @@ function montaRotinaPack(mod, pastaId){
 }
 
 /* ============================================================
-   ASSISTENTE DE FICHA  (v8.5) — gera ficha personalizada
+   ASSISTENTE DE FICHA  (v11.47) — monta a ficha com o método das fichas feitas à mão,
+   explica cada decisão com os estudos e revisa tudo antes de mostrar
    ============================================================ */
-// Regra: so ids VISIVEIS no catalogo (sem "oc"). Duplicados apontam para o canonico via EX_ALIAS (v11.26).
-const ASSIST_POOLS = {"academia":{"peito":["peito__supino","peito__supino-inclinado-com-halteres","peito__supino-na-maquina","peito__voador-maquina","peito__crossover-na-alavanca"],"costas":["costas__puxada-alta","costas__remada-curvada-com-barra","costas__remada-sentada-com-cabo","costas__puxada-maquina","costas__pulldown-com-corda"],"ombros":["ombros__desenvolvimento-com-halteres","ombros__desenvolvimento-de-ombros-na-maquina","ombros__elevacao-lateral-de-bracos-com-halteres","ombros__elevacao-lateral-na-maquina","ombros__elevacao-frontal-com-halteres"],"triceps":["triceps__triceps-pulley-corda","triceps__triceps-testa-com-barra","triceps__extensao-de-triceps-no-cabo-alto","calistenia__mergulho-de-triceps","triceps__triceps-pulley-barra"],"biceps":["biceps__rosca-direta-com-barra","biceps__rosca-alternada-com-barra","biceps__rosca-martelo","biceps__rosca-scott-com-barra-w","biceps__rosca-concentrada"],"quadriceps":["pernas__agachamento-no-smith","inferiores__leg-press","pernas__agachamento-na-maquina-hack","inferiores__cadeira-extensora"],"posteriores":["pernas__mesa-flexora","pernas__cadeira-flexora","inferiores__stiff","inferiores__stiff-com-halteres"],"gluteos":["gluteos__elevacao-pelvica-com-barra","gluteos__agachamento-na-maquina-abdutora","pernas__agachamento-sumo-com-barra","gluteos__gluteo-coice-na-maquina"],"panturrilha":["inferiores__panturrilha-em-pe","panturrilha__elevacao-de-panturrilha-sentado-com-alavanca"],"abdomen":["abdomen__abdominal-maquina","abdomen__abdominal-supra","abdomen__prancha","abdomen__elevacao-de-pernas-no-banco"],"trapezio":["trapezio__encolhimento-com-halteres","trapezio__encolhimento-com-cabo","ombros__crucifixo-inverso-no-banco-inclinado","trapezio__voador-na-maquina-para-deltoides-posteriores"]},"basica":{"peito":["peito__supino","peito__supino-inclinado-com-halteres","peito__supino-na-maquina","peito__voador-maquina","peito__supino-reto-com-halteres"],"costas":["costas__puxada-alta","costas__remada-curvada-com-barra","costas__remada-sentada-com-cabo","costas__puxada-maquina","costas__pulldown-com-corda"],"ombros":["ombros__desenvolvimento-com-halteres","ombros__desenvolvimento-militar-com-barra","ombros__elevacao-lateral-de-bracos-com-halteres","ombros__elevacao-frontal-com-halteres"],"triceps":["triceps__triceps-pulley-corda","triceps__triceps-testa-com-barra","triceps__extensao-de-triceps-no-cabo-alto","calistenia__mergulho-de-triceps","triceps__triceps-pulley-barra"],"biceps":["biceps__rosca-direta-com-barra","biceps__rosca-alternada-com-barra","biceps__rosca-martelo","biceps__rosca-scott-com-barra-w","biceps__rosca-concentrada"],"quadriceps":["pernas__agachamento-no-smith","inferiores__leg-press","pernas__agachamento-na-maquina-hack","inferiores__cadeira-extensora"],"posteriores":["pernas__mesa-flexora","pernas__cadeira-flexora","inferiores__stiff","inferiores__stiff-com-halteres"],"gluteos":["gluteos__elevacao-pelvica-com-barra","gluteos__agachamento-na-maquina-abdutora","pernas__agachamento-sumo-com-barra","gluteos__gluteo-coice-na-maquina"],"panturrilha":["inferiores__panturrilha-em-pe","panturrilha__elevacao-de-panturrilha-sentado-com-alavanca"],"abdomen":["abdomen__abdominal-maquina","abdomen__abdominal-supra","abdomen__prancha","abdomen__elevacao-de-pernas-no-banco"],"trapezio":["trapezio__encolhimento-com-halteres","trapezio__encolhimento-com-cabo","ombros__crucifixo-inverso-no-banco-inclinado","trapezio__voador-na-maquina-para-deltoides-posteriores"]},"casa":{"peito":["peito__supino-reto-com-halteres","peito__supino-alternado-com-halteres","peito__supino-crucifixo-com-halteres","peito__supino-declinado-com-halteres","peito__supino-inclinado-com-halteres"],"costas":["costas__remada-curvada-com-halteres","funcional__remada-sentada-com-faixa","funcional__remada-unilateral-com-gymstick","costas__remada-renegada-com-halteres","costas__remada-com-halteres-em-posicao-prancha"],"ombros":["ombros__desenvolvimento-com-halteres","ombros__elevacao-lateral-com-halteres-sentado","ombros__elevacao-frontal-com-halteres","ombros__crucifixo-inverso-no-banco-inclinado","trapezio__remada-alta-com-halteres-unilateral"],"triceps":["triceps__triceps-testa-com-halteres","triceps__triceps-frances-com-halteres","triceps__triceps-coice-com-halteres","calistenia__mergulho-de-triceps","calistenia__mergulhos-para-triceps-no-chao","triceps__triceps-tresta-com-halteres"],"biceps":["biceps__rosca-direta-no-banco-scort","biceps__rosca-direta-deitado-no-banco-reto-no-cross","biceps__rosca-alternada-com-halteres-sentado","biceps__rosca-martelo-com-halter-no-colete-scott","biceps__rosca-scott-com-halteres","biceps__rosca-scott-unil-com-halteres"],"quadriceps":["pernas__agachamento-sumo-com-halteres","pernas__agachamento-goblet-com-haltere","pernas__agachamento-bulgaro-com-halteres"],"posteriores":["inferiores__stiff-com-halteres","inferiores__stiff-unilateral","funcional__stiff-com-elastico-de-resistencia","pernas__levantamento-terra-romeno-com-halteres"],"gluteos":["funcional__elevacao-pelvica-com-banda-de-resistencia","funcional__gluteos-coice-com-faixa-elastica","funcional__gluteo-coice-em-pe-com-faixa-elastica","funcional__gluteo-coice-com-pernas-flexionada-com-faixa","gluteos__quatro-apoios","funcional__coice-com-perna-flexionada"],"panturrilha":["inferiores__flexao-plantar-com-peso-corporal","calistenia__agachamento-com-sustentacao-e-elevacao-de-panturrilhas","panturrilha__levantamento-de-panturrilha-com-apoio-de-banco"],"abdomen":["abdomen__abdominal-supra","abdomen__elevacao-de-pernas-no-banco","abdomen__prancha","abdomen__prancha-alta-high-plank","abdomen__hollow-body-hold-prancha-oca","abdomen__abdominal-com-carga"],"trapezio":["trapezio__encolhimento-com-halteres","ombros__crucifixo-inverso-no-banco-inclinado"]},"corpo":{"peito":["funcional__supino-em-pe-com-faixa-elastica","calistenia__crucifixo-com-trx","calistenia__flexao","calistenia__flexao-plus","funcional__flexao-cobra","calistenia__flexao-em-pivo"],"costas":["costas__remada-curvada-com-pegada-invertida-na-barra","funcional__remada-sentada-com-faixa","funcional__remada-unilateral-com-gymstick","calistenia__remada-invertida-na-mesa","calistenia__remada-com-o-peso-do-corpo-na-porta","funcional__remada-afastada-com-banda-de-resistencia"],"ombros":["ombros__desenvolvimento-na-barra","funcional__elevacao-lateral-de-bracos","funcional__elevacao-frontal-lateral-com-elastico"],"triceps":["funcional__triceps-testa-com-faixa-elastica","funcional__triceps-frances-em-pe-com-gymstick","calistenia__mergulho-de-triceps","calistenia__mergulhos-para-triceps-no-chao","calistenia__extensao-de-triceps","triceps__triceps-na-paralela-maquiba"],"biceps":["funcional__rosca-martelo-com-garrafa-de-agua","calistenia__rosca-concentrada-com-perna","funcional__rosca-biceps-com-faixa-elastica","funcional__rosca-de-biceps-unilateral-com-faixa-de-resistencia"],"quadriceps":["calistenia__agachamento","calistenia__agachamento-skater","calistenia__agachamento-camarao","funcional__agachamento-cossaco","calistenia__agachamento-pistola","calistenia__agachamento-havaiano"],"posteriores":["funcional__stiff-com-elastico-de-resistencia"],"gluteos":["calistenia__elevacao-pelvica-declinado","gluteos__quatro-apoios","funcional__gluteo-coice-com-gymstick","funcional__coice-com-perna-flexionada","funcional__gluteos-coice-com-faixa-elastica","funcional__gluteo-coice-em-pe-com-faixa-elastica"],"panturrilha":["inferiores__flexao-plantar-com-peso-corporal","calistenia__agachamento-com-sustentacao-e-elevacao-de-panturrilhas"],"abdomen":["abdomen__abdominal-supra","abdomen__elevacao-de-pernas-no-banco","abdomen__prancha","abdomen__prancha-alta-high-plank","abdomen__hollow-body-hold-prancha-oca","abdomen__abdominal-bicicleta-bicycle-crunch"],"trapezio":["funcional__remada-afastada-com-banda-de-resistencia","trapezio__elevacoes-de-ombros-na-paralela"]}};
-const ASSIST_CARDIO = {"academia":["cardio__esteira-ergometrica","cardio__bike","cardio__eliptico-transport"],"basica":["cardio__esteira-ergometrica","cardio__bike","cardio__eliptico-transport"],"casa":["funcional__corrida-com-joelhos-altos","funcional__polichinelos","funcional__caminhada-rapida"],"corpo":["funcional__corrida-com-joelhos-altos","funcional__polichinelos","crossfit__burpees"]};
+// Regra: so ids VISIVEIS no catalogo (sem "oc") e nunca uma origem do EX_ALIAS (o verify.mjs confere).
+const ASSIST_KB = [
+  ["peito__supino-na-maquina","peito_h","A","o","desça controlando (2 s), costas coladas no banco",{"f":"maq"}],
+  ["peito__supino-vertical-pegada-neutra-maquina","peito_h","A","","pegada neutra, cotovelos a ~45° do corpo",{"f":"maq"}],
+  ["peito__supino-reto-com-halteres","peito_h","ABC","ao","desça os halteres até a linha do peito, alongando bem",{"f":"hal"}],
+  ["peito__supino","peito_h","AB","tO","barra na linha do mamilo, escápulas fechadas, pés firmes",{"f":"barra"}],
+  ["calistenia__flexao","peito_h","CP","o","corpo reto como prancha, peito quase no chão",{"f":"flex"}],
+  ["calistenia__flexao-de-joelhos","peito_h","CP","o","joelhos no chão, quadril alinhado com o tronco",{"f":"flex"}],
+  ["peito__supino-inclinado-com-halteres","peito_inc","ABC","ao","banco a ~30°, desça até sentir o peito alongar",{"f":"hal"}],
+  ["peito__supino-inclinado-aparelho-articulado","peito_inc","A","o","desça controlando (2–3 s)",{"f":"maq"}],
+  ["peito__supino-incliado-maquina","peito_inc","A","o","desça controlando, sem bater no fim",{"f":"maq"}],
+  ["peito__supino-inclinado-no-smith","peito_inc","A","o","banco a ~30°, barra desce no alto do peito",{"f":"barra"}],
+  ["peito__supino-inclinado-com-barra","peito_inc","AB","tO","banco a ~30°, escápulas fechadas",{"f":"barra"}],
+  ["calistenia__flexao-declinada","peito_inc","CP","to","pés no sofá ou cadeira, desça devagar",{"f":"flex"}],
+  ["peito__voador-maquina","peito_iso","A","a","abra até sentir o peito alongar, feche sem bater as mãos"],
+  ["peito__crucifixo-no-cross-em-pe","peito_iso","AB","a","polias na altura do ombro, braços levemente dobrados, abra bem"],
+  ["peito__cross-over-polia-baixa","peito_iso","AB","","de baixo pra cima, mãos se encontram na altura do queixo"],
+  ["peito__crucifixo-com-halteres","peito_iso","ABC","aO","cotovelos levemente dobrados, abra até alongar sem dor"],
+  ["costas__puxada-alta","costas_v","AB","","pegada aberta, puxe até o queixo com o peito aberto"],
+  ["costas__puxada-alta-com-triangulo","costas_v","AB","","pegada neutra, cotovelos pra baixo e pra trás"],
+  ["costas__puxada-maquina","costas_v","A","","puxe com os cotovelos, sem balançar o tronco"],
+  ["costas__barra-fixa","costas_v","AB","t","desça até esticar os braços, suba até o queixo passar a barra"],
+  ["funcional__puxada-com-faixa-elastica","costas_v","C","","elástico preso no alto (porta), puxe os cotovelos até a cintura"],
+  ["costas__remada-beixa-no-pulley-triangulo","costas_h","AB","","leve o triângulo até o umbigo, peito aberto",{"f":"cabo"}],
+  ["costas__remada-sentada-com-cabo","costas_h","AB","","puxe com os cotovelos, segure 1 s com as escápulas juntas",{"f":"cabo"}],
+  ["costas__remada-maquina-pronada","costas_h","A","","peito apoiado; segure 1 s com as escápulas juntas",{"f":"maq"}],
+  ["costas__remada-articulada","costas_h","A","","segure 1 s com as escápulas fechadas",{"f":"maq"}],
+  ["costas__remada-curvada-com-barra","costas_h","AB","tL","tronco inclinado ~45°, coluna neutra, barra até o umbigo",{"f":"barra"}],
+  ["costas__remada-com-banco-inclinado-com-haltres","costas_h","ABC","","peito apoiado no banco inclinado, puxe os cotovelos pra trás",{"f":"hal"}],
+  ["costas__remanda-unil-com-apoio-banco","costas_h","ABC","u","mão e joelho no banco, puxe o halter até o quadril",{"f":"hal"}],
+  ["costas__remada-curvada-com-halteres","costas_h","ABC","l","tronco inclinado, coluna neutra, halteres até o quadril",{"f":"hal"}],
+  ["funcional__remada-sentada-com-faixa","costas_h","C","","elástico preso nos pés, puxe até o abdômen",{"f":"elas"}],
+  ["calistenia__remada-invertida-na-mesa","costas_h","P","","deite sob uma mesa firme e puxe o peito até a borda",{"f":"corpo"}],
+  ["calistenia__remada-com-o-peso-do-corpo-na-porta","costas_h","P","","segure a toalha presa na maçaneta e puxe o corpo",{"f":"corpo"}],
+  ["costas__pulldown-com-corda","costas_iso","AB","a","braços quase esticados, leve a corda até a coxa; deixe o dorsal alongar em cima"],
+  ["costas__pullover-na-maquina-de-alavanca","costas_iso","A","a","dorsal no alongamento, sem dobrar o cotovelo"],
+  ["costas__pullover-com-cabo","costas_iso","AB","a","braços quase esticados, arco amplo"],
+  ["peito__pullover-com-haltere","costas_iso","ABC","aO","braços quase esticados, desça até alongar o dorsal",{"m":{"costas":1,"peito":0.5}}],
+  ["ombros__desenvolvimento-de-ombros-na-maquina","ombro_comp","A","O","não trave os cotovelos em cima"],
+  ["ombros__desenvolvimento-com-halteres","ombro_comp","ABC","O","desça até a altura das orelhas, suba sem bater os halteres"],
+  ["ombros__desenvolvimento-sentado-com-halteres","ombro_comp","ABC","O","costas apoiadas, desça até a altura das orelhas"],
+  ["ombros__desenvolvimento-militar-com-barra","ombro_comp","AB","tOl","glúteo e abdômen firmes, a barra sobe rente ao rosto"],
+  ["calistenia__flexao-em-pivo","ombro_comp","CP","O","quadril alto (V invertido), desça a cabeça entre as mãos",{"m":{"ombro_ant":1,"triceps":0.5}}],
+  ["ombros__elevacao-lateral-de-bracos-com-halteres","ombro_lat","ABC","o","suba até a linha do ombro, cotovelos levemente dobrados"],
+  ["ombros__elevacao-lateral-na-maquina","ombro_lat","A","o","suba até a linha do ombro e desça controlando"],
+  ["ombros__elevacao-unilateral-no-cross","ombro_lat","AB","auo","cabo passando por trás do corpo (alongamento)"],
+  ["ombros__elevacao-lateral-com-halteres-sentado","ombro_lat","ABC","o","sentado, sem balançar o tronco"],
+  ["funcional__elevacao-lateral-de-bracos","ombro_lat","P","o","use garrafas d'água como carga; suba até a linha do ombro"],
+  ["trapezio__voador-na-maquina-para-deltoides-posteriores","ombro_post","A","","abra os braços sem jogar o tronco"],
+  ["trapezio__face-pull","ombro_post","AB","","puxe a corda até a testa abrindo os cotovelos"],
+  ["ombros__crucifixo-i-nvertido-polia-alta","ombro_post","AB","","cabos cruzados, abra os braços na altura do ombro"],
+  ["ombros__crucifixo-inverso-no-banco-inclinado","ombro_post","ABC","","peito apoiado no banco, abra os braços sem subir os ombros"],
+  ["funcional__remada-afastada-com-banda-de-resistencia","ombro_post","C","","cotovelos altos, abra o elástico na altura do peito",{"m":{"ombro_post":1,"costas":0.5}}],
+  ["triceps__triceps-frances-na-polia-com-corda","triceps_over","AB","aO","de costas pra polia, cotovelos altos; alongue bem embaixo"],
+  ["triceps__triceps-frances-com-halteres","triceps_over","ABC","aO","halter atrás da cabeça, cotovelos apontando pra cima"],
+  ["funcional__triceps-frances-com-faixa-elastica-acima-da-cabeca","triceps_over","C","aO","elástico preso embaixo, estenda acima da cabeça"],
+  ["triceps__triceps-pulley-corda","triceps_push","AB","","cotovelos colados ao corpo, abra a corda embaixo"],
+  ["triceps__triceps-pulley-barra-v","triceps_push","AB","","cotovelos colados ao corpo"],
+  ["triceps__triceps-testa-com-barra","triceps_push","AB","a","desça a barra atrás da cabeça (alongamento)"],
+  ["triceps__triceps-testa-com-halteres","triceps_push","ABC","a","desça os halteres ao lado da cabeça"],
+  ["triceps__extensao-de-triceps-na-maquina","triceps_push","A","","cotovelos fixos, estenda até o fim"],
+  ["calistenia__mergulho-de-triceps","triceps_push","CP","O","mãos na borda de uma cadeira firme, desça até 90°",{"m":{"triceps":1,"peito":0.5,"ombro_ant":0.5}}],
+  ["calistenia__flexao-diamante","triceps_push","CP","to","mãos juntas sob o peito, cotovelos rentes ao corpo",{"m":{"triceps":1,"peito":0.5}}],
+  ["calistenia__extensao-de-triceps","triceps_push","P","","mãos numa mesa firme, dobre os cotovelos e estenda"],
+  ["biceps__rosca-direta-com-barra","biceps","AB","","sem balançar o tronco, desça até esticar o braço",{"f":"sup"}],
+  ["biceps__rosca-direta-barra-w","biceps","AB","","sem balançar o tronco, cotovelos parados",{"f":"sup"}],
+  ["biceps__rosca-scott-com-alavanca","biceps","A","a","desça até quase esticar o braço",{"f":"scott"}],
+  ["biceps__rosca-scott-com-barra-w","biceps","AB","a","desça até quase esticar o braço, sem tirar o braço do apoio",{"f":"scott"}],
+  ["biceps__rosca-banco-inclinado","biceps","ABC","a","braços atrás do tronco (bíceps alongado), suba sem mexer o ombro",{"f":"incl"}],
+  ["biceps__rosca-martelo","biceps","ABC","","pegada neutra, cotovelos parados",{"f":"mart"}],
+  ["biceps__rosca-martelo-com-corda","biceps","AB","","pegada neutra, cotovelos colados ao corpo",{"f":"mart"}],
+  ["biceps__rosca-alternada-com-halteres-sentado","biceps","ABC","","gire a palma pra cima enquanto sobe",{"f":"sup"}],
+  ["biceps__rosca-no-cabo","biceps","AB","","tensão constante, cotovelos fixos",{"f":"cabo"}],
+  ["funcional__rosca-biceps-com-faixa-elastica","biceps","C","","elástico sob os pés, cotovelos parados",{"f":"elas"}],
+  ["funcional__rosca-martelo-com-garrafa-de-agua","biceps","P","","garrafas ou galões d'água como carga, cotovelos parados",{"f":"mart"}],
+  ["calistenia__rosca-concentrada-com-perna","biceps","P","","puxe a própria perna como resistência, devagar",{"f":"corpo"}],
+  ["pernas__agachamento-na-maquina-hack","quad_comp","A","J","desça fundo com controle, joelhos na direção dos pés",{"f":"agach"}],
+  ["inferiores__leg-press","quad_comp","AB","jl","pés no meio da plataforma, desça fundo sem tirar o quadril do banco",{"f":"leg"}],
+  ["pernas__agachamento-no-smith","quad_comp","AB","Jl","pés um pouco à frente, desça até a coxa passar da linha do joelho",{"f":"agach"}],
+  ["inferiores__agachamento-livre-com-barra","quad_comp","AB","tJL","coluna neutra, desça até onde mantiver a postura",{"f":"agach"}],
+  ["pernas__agachamento-goblet-com-haltere","quad_comp","ABC","J","halter junto ao peito, desça entre as pernas",{"f":"agach"}],
+  ["pernas__agachamento-bulgaro-com-halteres","quad_comp","ABC","Jua","pé de trás no banco, desça reto e fundo",{"f":"uni","m":{"quad":1,"gluteo":1}}],
+  ["calistenia__agachamento","quad_comp","P","J","desça até a coxa ficar paralela, peso nos calcanhares",{"f":"agach"}],
+  ["calistenia__agachamento-bulgaro-com-peso-corporal","quad_comp","P","Jua","pé de trás no sofá ou cadeira, desça reto",{"f":"uni","m":{"quad":1,"gluteo":1}}],
+  ["calistenia__afundo","quad_comp","P","Ju","passo largo, joelho de trás quase no chão",{"f":"uni"}],
+  ["inferiores__cadeira-extensora","quad_iso","AB","j","1 s contraído em cima, desça controlando"],
+  ["inferiores__stiff","post_hinge","AB","tL","quadril pra trás, barra rente às pernas, coluna neutra"],
+  ["inferiores__stiff-com-halteres","post_hinge","ABC","L","quadril pra trás, halteres rentes às pernas, coluna neutra"],
+  ["pernas__levantamento-terra-romeno-com-halteres","post_hinge","ABC","L","joelhos levemente dobrados, desça até alongar o posterior"],
+  ["funcional__stiff-com-elastico-de-resistencia","post_hinge","C","l","elástico sob os pés, quadril pra trás"],
+  ["calistenia__levantamento-terra-unilateral","post_hinge","P","ul","equilíbrio numa perna, quadril pra trás, costas retas"],
+  ["pernas__cadeira-flexora","post_curl","AB","a","tronco levemente à frente (alonga mais o posterior)"],
+  ["pernas__mesa-flexora","post_curl","AB","","quadril colado no banco, desça controlando"],
+  ["inferiores__flexora-em-pe-unilateral","post_curl","A","u","quadril parado, suba o calcanhar até o glúteo"],
+  ["gluteos__elevacao-pelvica-na-maquina","gluteo_comp","A","","queixo pra dentro, suba até alinhar o quadril e segure 1 s"],
+  ["gluteos__elevacao-pelvica-com-barra","gluteo_comp","AB","l","costas no banco, empurre com os calcanhares, segure 1 s em cima"],
+  ["gluteos__elevacao-pelvica-na-maquina-smith","gluteo_comp","A","l","costas no banco, segure 1 s em cima"],
+  ["inferiores__elevacao-pelvica-com-halter","gluteo_comp","ABC","","halter sobre o quadril, segure 1 s em cima"],
+  ["pernas__agachamento-hack-invertido","gluteo_comp","A","J","quadril pra trás, desça fundo · foco no glúteo",{"m":{"gluteo":1,"quad":1}}],
+  ["funcional__ponte-de-gluteos","gluteo_comp","P","","suba o quadril e segure 2 s em cima"],
+  ["funcional__ponte-unilateral-no-banco","gluteo_comp","CP","u","costas no sofá ou banco, uma perna de cada vez"],
+  ["inferiores__cadeira-abdutora","gluteo_abd","A","","tronco levemente à frente, abra e segure 1 s"],
+  ["inferiores__cadeira-abdutora-em-pe","gluteo_abd","A","","quadril parado, abra devagar"],
+  ["gluteos__abducao-de-quadril-com-cabo","gluteo_abd","AB","u","caneleira na polia baixa, leve a perna pro lado"],
+  ["funcional__abducao-de-quadril-sentado-com-faixa-elastica","gluteo_abd","C","","mini band acima dos joelhos, abra e segure"],
+  ["funcional__abducao-de-quadril-lateral","gluteo_abd","P","u","deitado de lado, suba a perna sem girar o quadril"],
+  ["gluteos__gluteo-coice-na-maquina","gluteo_iso","A","","empurre com o calcanhar, sem arquear a lombar"],
+  ["gluteos__gluteos-coice-nilateral-polia-baixa","gluteo_iso","AB","u","caneleira na polia baixa, leve a perna pra trás sem arquear"],
+  ["funcional__gluteos-coice-com-faixa-elastica","gluteo_iso","C","u","quatro apoios, empurre o elástico com o calcanhar"],
+  ["funcional__coice-com-perna-flexionada","gluteo_iso","P","u","quatro apoios, suba o calcanhar em direção ao teto"],
+  ["inferiores__cadeira-adutora","adutor","A","","abra bem no alongamento e volte controlando"],
+  ["inferiores__aducao-na-polia","adutor","AB","u","caneleira na polia baixa, traga a perna pra dentro"],
+  ["inferiores__panturrilha-em-pe","pant","A","a","2 s parado embaixo, no alongamento"],
+  ["panturrilha__elevacao-de-panturrilha-no-leg-press","pant","AB","a","desça o calcanhar até alongar, 2 s parado"],
+  ["inferiores__panturrilha-sentado","pant","A","","sentado, pausa embaixo"],
+  ["inferiores__panturrilha-com-halteres","pant","ABC","a","ponta do pé num degrau, desça até alongar"],
+  ["calistenia__elevacao-de-panturrilha-em-uma-perna","pant","P","ua","num degrau, uma perna de cada vez, desça até alongar"],
+  ["abdomen__abdominal-maquina","abd","A","","solte o ar enrolando o tronco"],
+  ["abdomen__abdominal-com-carga","abd","AB","","ajoelhado na polia, enrole o tronco (sem puxar com os braços)"],
+  ["abdomen__elevacao-de-pernas-no-banco","abd","ABC","l","lombar colada no banco, desça as pernas devagar"],
+  ["abdomen__abdominal-supra","abd","ABCP","","tire só as escápulas do chão, solte o ar subindo"],
+  ["abdomen__reverse-crunch-abdominal-invertido","abd","ABCP","","enrole o quadril em direção ao peito, sem embalo"]
+];
+/* ---------- assistente de ficha: dados (v11.47) ----------
+   A ficha sai do mesmo método das fichas montadas à mão: volume semanal por músculo conforme o nível
+   (+ até 2 prioridades), no máximo ~11 séries fracionadas por músculo em cada treino, cada músculo 2x
+   por semana, compostos antes de isolados, 1 aquecimento no primeiro exercício, última série dos
+   isolados até a falha ou drop set, descanso pelo tipo de exercício, nota com faixa de reps e dica,
+   cardio no fim no aparelho que combina com o dia. Cada decisão cita o estudo de onde veio (ASSIST_REFS).
+   ASSIST_KB: [id, papel, locais (A academia completa, B básica, C casa, P peso do corpo),
+   marcas (a = ênfase no alongamento, u = unilateral, t = técnico; O/J/L = evitar com lesão no ombro/joelho/lombar,
+   o/j/l = pode, com cuidado), dica, extra {m: músculos se diferentes do papel, f: família p/ variar}]. */
 
-/* modelos de dia (7 slots; grupo repetido = exercícios diferentes do mesmo grupo).
-   Limites respeitados p/ pools finos: posteriores máx 1/dia, ombros máx 2, peito/costas máx 3, quad máx 2. */
-const ASSIST_DIAS = {
-  fullbody:[
-    {n:'Treino A', g:['quadriceps','peito','costas','ombros','abdomen','biceps','triceps']},
-    {n:'Treino B', g:['posteriores','costas','peito','ombros','abdomen','quadriceps','biceps']},
-    {n:'Treino C', g:['gluteos','quadriceps','costas','ombros','panturrilha','peito','abdomen']}],
-  upperlower:[
-    {n:'Upper A · Superior', g:['peito','costas','ombros','triceps','biceps','peito','costas']},
-    {n:'Lower A · Inferior', g:['quadriceps','posteriores','gluteos','panturrilha','abdomen','quadriceps','gluteos']},
-    {n:'Upper B · Superior', g:['costas','peito','ombros','biceps','triceps','costas','peito']},
-    {n:'Lower B · Inferior', g:['quadriceps','posteriores','gluteos','panturrilha','abdomen','gluteos','quadriceps']}],
-  abc:[
-    {n:'A · Peito e tríceps', g:['peito','peito','ombros','triceps','triceps','peito','ombros']},
-    {n:'B · Costas e bíceps', g:['costas','costas','biceps','biceps','trapezio','costas','biceps']},
-    {n:'C · Pernas e ombros', g:['quadriceps','posteriores','gluteos','panturrilha','quadriceps','gluteos','ombros']}],
-  ppl:[
-    {n:'Push · Empurrar', g:['peito','peito','ombros','ombros','triceps','peito','triceps']},
-    {n:'Pull · Puxar', g:['costas','costas','biceps','biceps','trapezio','costas','biceps']},
-    {n:'Legs · Pernas', g:['quadriceps','posteriores','gluteos','panturrilha','quadriceps','gluteos','abdomen']}]
+// papel: [nome, composto, classe de ordem (0 composto, 1 isolado grande, 2 isolado pequeno, 3 abdômen), músculos {grupo: peso}, papéis de reserva]
+const ASSIST_PAPEL = {
+  peito_h:     ['Supino', 1, 0, {peito:1, triceps:.5, ombro_ant:.5}, ['peito_inc']],
+  peito_inc:   ['Supino inclinado', 1, 0, {peito:1, ombro_ant:.5, triceps:.5}, ['peito_h']],
+  peito_iso:   ['Crucifixo / voador', 0, 1, {peito:1}, ['peito_inc','peito_h']],
+  costas_v:    ['Puxada', 1, 0, {costas:1, biceps:.5}, ['costas_iso','costas_h']],
+  costas_h:    ['Remada', 1, 0, {costas:1, biceps:.5, ombro_post:.5}, ['costas_v']],
+  costas_iso:  ['Pulldown / pullover', 0, 1, {costas:1}, ['costas_h','costas_v']],
+  ombro_comp:  ['Desenvolvimento', 1, 0, {ombro_ant:1, ombro_lat:.5, triceps:.5}, ['ombro_lat']],
+  ombro_lat:   ['Elevação lateral', 0, 2, {ombro_lat:1}, []],
+  ombro_post:  ['Posterior de ombro', 0, 2, {ombro_post:1}, ['costas_h']],
+  triceps_over:['Tríceps acima da cabeça', 0, 2, {triceps:1}, ['triceps_push']],
+  triceps_push:['Tríceps', 0, 2, {triceps:1}, ['triceps_over']],
+  biceps:      ['Rosca', 0, 2, {biceps:1}, []],
+  quad_comp:   ['Agachamento / leg press', 1, 0, {quad:1, gluteo:.5, adutor:.5}, []],
+  quad_iso:    ['Cadeira extensora', 0, 1, {quad:1}, ['quad_comp']],
+  post_hinge:  ['Stiff / terra romeno', 1, 0, {posterior:1, gluteo:1}, ['post_curl','gluteo_comp']],
+  post_curl:   ['Flexora', 0, 1, {posterior:1}, ['post_hinge']],
+  gluteo_comp: ['Elevação pélvica', 1, 0, {gluteo:1, posterior:.5}, []],
+  gluteo_abd:  ['Abdução de quadril', 0, 2, {abdutor:1, gluteo:.5}, []],
+  gluteo_iso:  ['Coice', 0, 1, {gluteo:1}, ['gluteo_abd']],
+  adutor:      ['Adutora', 0, 2, {adutor:1}, []],
+  pant:        ['Panturrilha', 0, 2, {panturrilha:1}, []],
+  abd:         ['Abdômen', 0, 3, {abdomen:1}, []]
 };
-const ASSIST_ESQUEMA = {
-  manter:      {comp:[3,12], iso:[3,12], desc:60},
-  hipertrofia: {comp:[4,9],  iso:[3,12], desc:90},
-  gordura:     {comp:[3,15], iso:[3,15], desc:45},
-  forca:       {comp:[5,5],  iso:[3,8],  desc:120}
+// grupos do catálogo que podem ocupar cada papel (vale pros exercícios do histórico, que não estão na base)
+const ASSIST_PAPEL_G = {
+  peito_h:['peito'], peito_inc:['peito'], peito_iso:['peito'], costas_v:['costas'], costas_h:['costas','trapezio'],
+  costas_iso:['costas','peito'], ombro_comp:['ombros'], ombro_lat:['ombros','trapezio'], ombro_post:['ombros','trapezio','costas'],
+  triceps_over:['triceps'], triceps_push:['triceps','peito'], biceps:['biceps'], quad_comp:['quadriceps','gluteos'],
+  quad_iso:['quadriceps'], post_hinge:['posteriores','costas','quadriceps'], post_curl:['posteriores','quadriceps'],
+  gluteo_comp:['gluteos','quadriceps'], gluteo_abd:['abdutores','gluteos'], gluteo_iso:['gluteos'], adutor:['adutores'],
+  pant:['panturrilha'], abd:['abdomen']
+};
+// nome normalizado (minúsculo, sem acento) -> papel; vale a 1ª regra cujo grupo do catálogo combina
+const ASSIST_REGRAS = [
+  [/remada alta|encolhimento|pescoco|cervical/, null],
+  [/elevacao lateral|lateral raise/, 'ombro_lat'],
+  [/posterior de ombro|deltoides? posterior|crucifixo invers|crucifixo invertido|voador invertido|face pull|puxada para o rosto/, 'ombro_post'],
+  [/desenvolvimento|militar|shoulder press|arnold/, 'ombro_comp'],
+  [/frances|acima da cabeca|sobre a cabeca|overhead/, 'triceps_over'],
+  [/triceps|mergulho|paralela/, 'triceps_push'],
+  [/rosca|biceps/, 'biceps'],
+  [/supino inclinado|inclinado/, 'peito_inc'],
+  [/supino|chest press|flexao/, 'peito_h'],
+  [/crucifixo|voador|crossover|cross over|peck|fly/, 'peito_iso'],
+  [/pulldown|pullover|pull over|braco estendido|bracos estendidos/, 'costas_iso'],
+  [/puxada|barra fixa|graviton|pulley costas|pulley frente|pulley pegada/, 'costas_v'],
+  [/remada|remo\b/, 'costas_h'],
+  [/extensora|extensao de perna/, 'quad_iso'],
+  [/hack invertido/, 'gluteo_comp'],
+  [/agachamento|leg press|hack|afundo|passada|bulgaro|avanco/, 'quad_comp'],
+  [/stiff|romeno|bom dia|good morning|levantamento terra/, 'post_hinge'],
+  [/flexora|nordica|flexao de joelho|flex de joelho/, 'post_curl'],
+  [/elevacao pelvica|hip thrust|ponte|pelvica/, 'gluteo_comp'],
+  [/abducao|abdutora|abdutor/, 'gluteo_abd'],
+  [/aducao|adutora|adutor/, 'adutor'],
+  [/coice|kickback|extensao de quadril/, 'gluteo_iso'],
+  [/panturrilha|gemeos|flexao plantar/, 'pant'],
+  [/abdominal|abdomen|crunch|elevacao de pernas|elevacao de joelhos|infra|supra/, 'abd']
+];
+const ASSIST_REGRAS_LES = [
+  [/desenvolvimento|militar|mergulho|paralela|frances|acima da cabeca|sobre a cabeca|atras da cabeca|nuca|pullover|pull over|arnold/, 'O'],
+  [/supino|crucifixo|voador|elevacao lateral|flexao/, 'o'],
+  [/agachamento|hack|afundo|passada|bulgaro|avanco|sissy|pistol|salto/, 'J'],
+  [/leg press|extensora/, 'j'],
+  [/stiff|terra|bom dia|good morning|remada curvada|agachamento livre|agachamento com barra|militar/, 'L'],
+  [/leg press|elevacao pelvica|remada/, 'l']
+];
+const ASSIST_CUIDADO = {ombro:'ombro: só até onde não doer, carga moderada', joelho:'joelho: amplitude sem dor, sem travar o joelho', lombar:'lombar: coluna neutra, sem arquear'};
+const ASSIST_LES = {ombro:{n:'Ombro', ic:'🦾', evita:'O', cuida:'o', tira:'desenvolvimentos, mergulhos, supino com barra e extensões acima da cabeça'},
+  joelho:{n:'Joelho', ic:'🦵', evita:'J', cuida:'j', tira:'agachamentos, hack, afundos e búlgaro'},
+  lombar:{n:'Lombar', ic:'🧍', evita:'L', cuida:'l', tira:'stiff, terra, remada curvada e agachamento livre com barra'}};
+
+// músculo: [nome, classe] M = grande, m = pequeno (já recebe trabalho indireto), r = posterior de ombro (pequeno, muito trabalho nas remadas), o = opcional, i = só indireto
+const ASSIST_MUSC = {peito:['Peito','M'], costas:['Costas','M'], ombro_lat:['Ombro lateral','M'], ombro_post:['Ombro posterior','r'],
+  ombro_ant:['Ombro frontal','i'], triceps:['Tríceps','m'], biceps:['Bíceps','m'], quad:['Quadríceps','M'], posterior:['Posterior de coxa','M'],
+  gluteo:['Glúteos','M'], abdutor:['Abdutores','o'], adutor:['Adutores','o'], panturrilha:['Panturrilha','o'], abdomen:['Abdômen','o']};
+// séries por semana [mín, máx], contadas como em Pelland 2024: 1 série pro músculo que faz o movimento e meia pros que
+// ajudam (ex.: a remada vale meia série de bíceps). Dose-resposta com retorno decrescente (Schoenfeld 2017, Pelland 2024)
+const ASSIST_ALVO = {
+  M: {iniciante:[8,12], intermediario:[10,16], avancado:[12,20]},
+  m: {iniciante:[4,10], intermediario:[7,14], avancado:[9,16]},
+  r: {iniciante:[3,8], intermediario:[5,12], avancado:[6,14]},
+  o: {iniciante:[0,10], intermediario:[0,12], avancado:[0,14]},
+  P: {iniciante:[10,14], intermediario:[14,20], avancado:[16,24]},
+  Pm:{iniciante:[8,12], intermediario:[11,16], avancado:[13,20]}
+};
+// teto por músculo em um treino, em séries fracionadas (Remmert 2025: ~11 p/ hipertrofia)
+const ASSIST_TETO = {iniciante:10, intermediario:11, avancado:11};
+const ASSIST_MUSC_PAPEIS = {peito:['peito_iso','peito_h','peito_inc'], costas:['costas_h','costas_v','costas_iso'], ombro_lat:['ombro_lat'],
+  ombro_post:['ombro_post'], triceps:['triceps_push','triceps_over'], biceps:['biceps'], quad:['quad_iso','quad_comp'],
+  posterior:['post_curl','post_hinge'], gluteo:['gluteo_comp','gluteo_iso'], abdutor:['gluteo_abd'], adutor:['adutor'],
+  panturrilha:['pant'], abdomen:['abd']};
+
+const ASSIST_PRIO = {
+  peito:  {n:'Peito', m:['peito'], img:'peito.webp', ic:'🎽', sup:1, extra:['peito_iso','peito_inc','peito_h']},
+  costas: {n:'Costas', m:['costas'], img:'costas.webp', ic:'🔺', sup:1, extra:['costas_iso','costas_h','costas_v']},
+  ombros: {n:'Ombros', m:['ombro_lat','ombro_post'], img:'ombros.webp', ic:'🏐', sup:1, extra:['ombro_lat','ombro_post']},
+  bracos: {n:'Braços', sub:'Bíceps e tríceps', m:['biceps','triceps'], img:'bracos.webp', ic:'💪', sup:1, extra:['biceps','triceps_over','triceps_push']},
+  pernas: {n:'Coxas', sub:'Quadríceps e posterior', m:['quad','posterior'], img:'pernas.webp', ic:'🦵', sup:0, extra:['quad_iso','post_curl','quad_comp']},
+  gluteos:{n:'Glúteos', m:['gluteo'], img:'gluteos.webp', ic:'🍑', sup:0, extra:['gluteo_abd','gluteo_iso','gluteo_comp']}
+};
+// que papéis cabem em cada tipo de dia
+const ASSIST_TIPO = {
+  sup:['peito_h','peito_inc','peito_iso','costas_v','costas_h','costas_iso','ombro_comp','ombro_lat','ombro_post','triceps_over','triceps_push','biceps','abd'],
+  push:['peito_h','peito_inc','peito_iso','ombro_comp','ombro_lat','triceps_over','triceps_push','abd'],
+  pull:['costas_v','costas_h','costas_iso','ombro_post','ombro_lat','biceps','abd'],
+  inf:['quad_comp','quad_iso','post_hinge','post_curl','gluteo_comp','gluteo_abd','gluteo_iso','adutor','pant','abd','ombro_lat','ombro_post'],   // ombro pequeno também cabe no dia de perna
+  full:Object.keys(ASSIST_PAPEL)
+};
+// divisões: dias com [papel, importância] (1 = nunca sai; o tempo corta primeiro o 4, depois o 3...)
+const ASSIST_DIVISOES = {
+  full2:{n:'Full Body 2x', dias:[
+    {t:'Full Body A', tipo:'full', s:[['quad_comp',1],['peito_h',1],['costas_v',1],['post_curl',2],['ombro_lat',2],['costas_h',3],['triceps_push',3],['biceps',3],['abd',3],['pant',4],['peito_iso',4]]},
+    {t:'Full Body B', tipo:'full', s:[['post_hinge',1],['costas_h',1],['peito_inc',1],['quad_comp',2],['gluteo_comp',2],['ombro_lat',3],['ombro_post',3],['triceps_over',3],['biceps',3],['abd',3],['costas_iso',4]]}]},
+  full3:{n:'Full Body 3x', dias:[
+    {t:'Full Body A', tipo:'full', s:[['quad_comp',1],['peito_h',1],['costas_v',1],['post_curl',2],['ombro_lat',2],['triceps_push',3],['biceps',3],['abd',3],['pant',4]]},
+    {t:'Full Body B', tipo:'full', s:[['post_hinge',1],['peito_inc',1],['costas_h',1],['quad_comp',2],['ombro_post',2],['ombro_lat',3],['triceps_over',3],['abd',4],['gluteo_abd',4]]},
+    {t:'Full Body C', tipo:'full', s:[['quad_comp',1],['costas_v',1],['peito_h',1],['gluteo_comp',2],['ombro_lat',2],['post_curl',3],['biceps',3],['ombro_post',3],['abd',3],['pant',4]]}]},
+  ul4:{n:'Upper/Lower 4x', dias:[
+    {t:'Superior A', tipo:'sup', s:[['peito_h',1],['costas_v',1],['costas_h',1],['peito_iso',2],['ombro_lat',2],['triceps_push',3],['biceps',3],['ombro_post',3],['abd',4]]},
+    {t:'Inferior A', tipo:'inf', s:[['quad_comp',1],['post_curl',1],['quad_comp',2],['quad_iso',2],['gluteo_abd',3],['pant',3],['abd',3],['adutor',4]]},
+    {t:'Superior B', tipo:'sup', s:[['costas_h',1],['peito_inc',1],['costas_v',2],['ombro_lat',2],['triceps_over',2],['biceps',2],['ombro_comp',3],['costas_iso',4],['abd',4]]},
+    {t:'Inferior B', tipo:'inf', s:[['post_hinge',1],['gluteo_comp',1],['quad_comp',2],['post_curl',2],['gluteo_abd',3],['pant',3],['abd',3]]}]},
+  ul5s:{n:'Upper/Lower 5x', foco:'Foco Superior', dias:[
+    {t:'Superior A', tipo:'sup', s:[['costas_v',1],['costas_h',1],['costas_iso',2],['ombro_post',2],['ombro_lat',2],['biceps',2],['abd',3],['biceps',4]]},
+    {t:'Inferior A', tipo:'inf', s:[['quad_comp',1],['post_curl',1],['quad_comp',2],['quad_iso',2],['gluteo_abd',3],['adutor',3],['pant',4]]},
+    {t:'Superior B', tipo:'sup', s:[['costas_h',1],['peito_h',1],['costas_v',2],['ombro_lat',2],['biceps',2],['triceps_push',2],['abd',3]]},
+    {t:'Inferior B', tipo:'inf', s:[['post_hinge',1],['gluteo_comp',1],['quad_comp',2],['post_curl',2],['gluteo_abd',3],['pant',3]]},
+    {t:'Superior C', tipo:'sup', s:[['peito_inc',1],['ombro_comp',1],['peito_iso',2],['ombro_lat',2],['triceps_push',2],['triceps_over',2],['abd',3]]}]},
+  ul5i:{n:'Upper/Lower 5x', foco:'Foco Inferior', dias:[
+    {t:'Inferior A', tipo:'inf', s:[['quad_comp',1],['quad_iso',1],['quad_comp',2],['post_curl',2],['gluteo_abd',3],['pant',3],['adutor',4]]},
+    {t:'Superior A', tipo:'sup', s:[['peito_h',1],['costas_v',1],['costas_h',1],['ombro_lat',2],['triceps_push',3],['biceps',3],['abd',3],['ombro_post',4]]},
+    {t:'Inferior B', tipo:'inf', s:[['gluteo_comp',1],['post_hinge',1],['gluteo_abd',2],['gluteo_iso',2],['post_curl',3],['abd',3],['adutor',4]]},
+    {t:'Superior B', tipo:'sup', s:[['peito_inc',1],['costas_h',1],['costas_v',2],['ombro_lat',2],['ombro_comp',3],['triceps_over',3],['biceps',3],['abd',4]]},
+    {t:'Inferior C', tipo:'inf', s:[['quad_comp',1],['post_curl',1],['gluteo_comp',2],['quad_iso',2],['gluteo_abd',3],['pant',3]]}]},
+  ppl6:{n:'Push Pull Legs 2x', dias:[
+    {t:'Push A', tipo:'push', s:[['peito_h',1],['ombro_comp',1],['peito_iso',2],['ombro_lat',2],['triceps_push',2],['triceps_over',3],['abd',4]]},
+    {t:'Pull A', tipo:'pull', s:[['costas_v',1],['costas_h',1],['costas_iso',2],['ombro_post',2],['biceps',2],['biceps',3],['abd',4]]},
+    {t:'Legs A', tipo:'inf', s:[['quad_comp',1],['post_curl',1],['quad_iso',2],['gluteo_comp',2],['gluteo_abd',3],['pant',3],['abd',4]]},
+    {t:'Push B', tipo:'push', s:[['peito_inc',1],['ombro_lat',1],['peito_h',2],['triceps_over',2],['peito_iso',3],['triceps_push',3],['abd',4]]},
+    {t:'Pull B', tipo:'pull', s:[['costas_h',1],['costas_v',1],['ombro_post',2],['biceps',2],['costas_iso',3],['biceps',3],['abd',4]]},
+    {t:'Legs B', tipo:'inf', s:[['post_hinge',1],['gluteo_comp',1],['quad_comp',2],['post_curl',2],['gluteo_abd',3],['pant',3]]}]}
+};
+// cardio: aparelho -> exercício, onde existe e como fazer
+const ASSIST_CARDIO = {
+  bike:     {id:'cardio__corrida-na-bicicleta-ergometrica', n:'Bike', loc:'AB', nota:'leve a moderado, cadência constante · pouco impacto, atrapalha menos as pernas'},
+  esteira:  {id:'cardio__esteira-com-inclinacao', n:'Esteira', loc:'AB', nota:'caminhada rápida na inclinação (8–12%) · ritmo em que dá pra falar frases curtas'},
+  escada:   {id:'cardio__maquina-simulador-escada', n:'Escada', loc:'A', nota:'ritmo moderado e constante · mão de leve no corrimão, sem apoiar o peso'},
+  eliptico: {id:'cardio__eliptico-transport', n:'Elíptico', loc:'A', nota:'ritmo moderado e constante'},
+  caminhada:{id:'funcional__caminhada-rapida', n:'Caminhada', loc:'CP', nota:'caminhada rápida, pode ser na rua · ritmo em que dá pra falar frases curtas'},
+  corrida:  {id:'funcional__corrida', n:'Corrida', loc:'CP', nota:'corrida leve, no ritmo de conversa'},
+  corda:    {id:'cardio__pular-corda', n:'Pular corda', loc:'C', nota:'blocos de 1 min pulando e 30 s parado'}
+};
+const ASSIST_REFS = {
+  pelland:{a:'Pelland et al.', ano:2024, t:'The Resistance Training Dose-Response: meta-regressions exploring the effects of weekly volume and frequency on muscle hypertrophy and strength gain', r:'SportRχiv (pré-publicação)', url:'https://doi.org/10.51224/SRXIV.460',
+    ach:'Mais séries por semana deram mais músculo, mas cada série a mais rendeu menos que a anterior. Com o mesmo volume, treinar mais vezes na semana mudou pouco a hipertrofia (mais a força).'},
+  remmert:{a:'Remmert et al.', ano:2025, t:'Is There Too Much of a Good Thing? Meta-regressions of the effect of per-session volume on hypertrophy and strength', r:'SportRχiv (pré-publicação)', url:'https://doi.org/10.51224/SRXIV.537',
+    ach:'Dentro do mesmo treino, o ganho de músculo deixou de aumentar de forma detectável por volta de 11 séries por músculo (contando meia série pros músculos que só ajudam).'},
+  schoenfeld17:{a:'Schoenfeld, Ogborn e Krieger', ano:2017, t:'Dose-response relationship between weekly resistance training volume and increases in muscle mass: a systematic review and meta-analysis', r:'Journal of Sports Sciences 35(11):1073–1082', url:'https://doi.org/10.1080/02640414.2016.1210197',
+    ach:'Mais séries semanais por músculo levaram a mais hipertrofia: há uma relação de dose e resposta.'},
+  schoenfeld16:{a:'Schoenfeld, Ogborn e Krieger', ano:2016, t:'Effects of resistance training frequency on measures of muscle hypertrophy: a systematic review and meta-analysis', r:'Sports Medicine 46(11):1689–1697', url:'https://doi.org/10.1007/s40279-016-0543-8',
+    ach:'Com o mesmo volume, treinar cada músculo 2x por semana deu mais hipertrofia que 1x.'},
+  carga:{a:'Schoenfeld, Grgic, Ogborn e Krieger', ano:2017, t:'Strength and hypertrophy adaptations between low- vs. high-load resistance training: a systematic review and meta-analysis', r:'Journal of Strength and Conditioning Research 31(12):3508–3523', url:'https://doi.org/10.1519/JSC.0000000000002200',
+    ach:'A força máxima respondeu melhor a cargas altas; a hipertrofia veio parecida numa faixa ampla de cargas.'},
+  robinson:{a:'Robinson et al.', ano:2024, t:'Exploring the dose-response relationship between estimated resistance training proximity to failure, strength gain, and muscle hypertrophy', r:'Sports Medicine 54(9)', url:'https://doi.org/10.1007/s40279-024-02069-2',
+    ach:'Quanto mais perto da falha, mais hipertrofia; a força quase não mudou com a proximidade da falha.'},
+  refalo:{a:'Refalo et al.', ano:2023, t:'Influence of resistance training proximity-to-failure on skeletal muscle hypertrophy: a systematic review with meta-analysis', r:'Sports Medicine 53(3):649–665', url:'https://doi.org/10.1007/s40279-022-01784-y',
+    ach:'Ir até a falha deu só uma vantagem pequena sobre parar um pouco antes: não precisa falhar em toda série.'},
+  singer:{a:'Singer et al.', ano:2024, t:'Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy', r:'Frontiers in Sports and Active Living 6:1429789', url:'https://doi.org/10.3389/fspor.2024.1429789',
+    ach:'Descansar mais de 60 s entre as séries teve uma pequena vantagem para a hipertrofia.'},
+  nunes:{a:'Nunes et al.', ano:2021, t:'What influence does resistance exercise order have on muscular strength gains and muscle hypertrophy?', r:'European Journal of Sport Science 21(2):149–157', url:'https://doi.org/10.1080/17461391.2020.1733672',
+    ach:'O exercício feito primeiro ganhou mais força; para hipertrofia, a ordem pesou pouco.'},
+  maeo:{a:'Maeo et al.', ano:2023, t:'Triceps brachii hypertrophy is substantially greater after elbow extension training performed in the overhead versus neutral arm position', r:'European Journal of Sport Science 23(7):1240–1250', url:'https://doi.org/10.1080/17461391.2022.2100279',
+    ach:'O tríceps cresceu bem mais com a extensão acima da cabeça (músculo alongado) do que com o braço ao lado do corpo.'},
+  wolf:{a:'Wolf et al.', ano:2023, t:'Partial vs full range of motion resistance training: a systematic review and meta-analysis', r:'International Journal of Strength and Conditioning 3(1)', url:'https://doi.org/10.47206/ijsc.v3i1.182',
+    ach:'A amplitude completa tendeu a ser melhor; em parciais, a parte com o músculo alongado pareceu render mais.'},
+  plotkin:{a:'Plotkin et al.', ano:2022, t:'Progressive overload without progressing load? The effects of load or repetition progression on muscular adaptations', r:'PeerJ 10:e14142', url:'https://doi.org/10.7717/peerj.14142',
+    ach:'Subir a carga ou subir as repetições deu hipertrofia parecida: os dois jeitos de progredir funcionam.'},
+  wilson:{a:'Wilson et al.', ano:2012, t:'Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises', r:'Journal of Strength and Conditioning Research 26(8):2293–2307', url:'https://doi.org/10.1519/JSC.0b013e31823a3e2d',
+    ach:'Somar corrida à musculação reduziu os ganhos de músculo e força; somar bicicleta, não.'},
+  eddens:{a:'Eddens, van Someren e Howatson', ano:2018, t:'The role of intra-session exercise sequence in the interference effect: a systematic review with meta-analysis', r:'Sports Medicine 48(1):177–188', url:'https://doi.org/10.1007/s40279-017-0784-1',
+    ach:'Fazer a musculação antes do aeróbico foi melhor para a força de pernas do que a ordem inversa.'},
+  schumann:{a:'Schumann et al.', ano:2022, t:'Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: an updated systematic review and meta-analysis', r:'Sports Medicine 52(3):601–612', url:'https://doi.org/10.1007/s40279-021-01587-7',
+    ach:'No geral, somar aeróbico à musculação não atrapalhou a hipertrofia nem a força máxima, fosse bike ou corrida.'}
+};
+// "por que isso importa" de cada pergunta
+const ASSIST_PQ = {
+  objetivo:{txt:'O objetivo muda as repetições, o descanso e o cardio. Pra ganhar músculo, várias faixas de carga funcionam desde que a série seja puxada; pra força máxima, cargas altas rendem mais.', refs:['carga']},
+  nivel:{txt:'Mais séries por semana dão mais resultado, mas cada série a mais rende menos que a anterior. Quem está começando cresce com menos volume; quem treina há anos precisa de mais estímulo.', refs:['schoenfeld17','pelland']},
+  dias:{txt:'Treinar cada músculo 2x por semana rendeu mais que 1x. Com o mesmo volume, ir mais dias muda pouco: o que pesa é o total de séries. Mais dias servem pra espalhar esse total e não lotar nenhum treino.', refs:['schoenfeld16','pelland']},
+  duracao:{txt:'O tempo define quantos exercícios cabem. Descansar mais de 1 minuto entre as séries ajudou um pouco a hipertrofia, então a ficha prefere menos exercícios bem descansados a muitos corridos.', refs:['singer']},
+  prioridades:{txt:'Músculo que recebe mais séries cresce mais. As prioridades ganham séries a mais e vêm primeiro no treino. Até 2: priorizar tudo é o mesmo que não priorizar nada.', refs:['schoenfeld17','nunes']},
+  local:{txt:'Só entram exercícios que existem no seu espaço, com preferência pelos que alongam o músculo sob carga, como o tríceps acima da cabeça.', refs:['maeo','wolf']},
+  lesoes:{txt:'Os exercícios que mais carregam a região saem e entram opções que poupam a articulação. Isso não substitui avaliação: se a dor é forte ou recente, procure um fisioterapeuta ou médico antes.', refs:[]},
+  cardio:{txt:'Cardio depois da musculação preserva melhor a força das pernas. No geral ele não atrapalha a hipertrofia; a bike tende a interferir menos que a corrida, por isso entra nos dias de perna.', refs:['eddens','schumann','wilson']}
 };
 const ASSIST_OBJ = {
-  manter:      {t:'Começar / me manter ativo', sub:'Frequência sem complicar a cabeça', ic:'🌱'},
-  hipertrofia: {t:'Ganhar músculo', sub:'Hipertrofia com volume progressivo', ic:'💪'},
-  gordura:     {t:'Perder gordura / trincar', sub:'Mais volume e cardio no fim', ic:'🔥'},
-  forca:       {t:'Ganhar força', sub:'Cargas altas, menos repetição', ic:'🏋️'}
+  hipertrofia:{t:'Ganhar músculo', c:'Ganhar músculo', sub:'Hipertrofia, volume na medida do seu nível', ic:'💪'},
+  gordura:{t:'Perder gordura mantendo músculo', c:'Perder gordura', sub:'Musculação puxada + cardio no fim', ic:'🔥'},
+  forca:{t:'Ganhar força', c:'Ganhar força', sub:'Cargas altas nos exercícios principais', ic:'🏋️'},
+  manter:{t:'Começar / me manter ativo', c:'Me manter ativo', sub:'Treino simples e sem falha', ic:'🌱'}
 };
 const ASSIST_LOCAL = {
-  academia: {t:'Academia completa', sub:'Máquinas, cabos, barras e halteres', ic:'🏢'},
-  basica:   {t:'Academia básica', sub:'Barras, halteres e algumas máquinas', ic:'🏬'},
-  casa:     {t:'Em casa (com halteres)', sub:'Halteres, banco e elásticos', ic:'🏠'},
-  corpo:    {t:'Só peso do corpo', sub:'Sem equipamento, calistenia', ic:'🤸'}
+  academia:{t:'Academia completa', sub:'Máquinas, cabos, barras e halteres', ic:'🏢', k:'A'},
+  basica:{t:'Academia básica', sub:'Barras, halteres, polia e poucas máquinas', ic:'🏬', k:'B'},
+  casa:{t:'Em casa (com halteres)', sub:'Halteres, banco e elásticos', ic:'🏠', k:'C'},
+  corpo:{t:'Só peso do corpo', sub:'Sem equipamento', ic:'🤸', k:'P'}
 };
-const SPLIT_NOME = {fullbody:'Full Body', upperlower:'Upper / Lower', abc:'ABC', ppl:'Push Pull Legs'};
 const NIVEL_NOME = {iniciante:'Iniciante', intermediario:'Intermediário', avancado:'Avançado'};
-const FOCO_NOME  = {equilibrado:'Equilibrado', peito:'Peito', costas:'Costas', ombros:'Ombros', biceps:'Braços', quadriceps:'Pernas', gluteos:'Glúteos'};
-const GRUPO_NOME = {peito:'Peito', costas:'Costas', ombros:'Ombros', triceps:'Tríceps', biceps:'Bíceps', quadriceps:'Quadríceps', posteriores:'Posteriores', gluteos:'Glúteos', panturrilha:'Panturrilha', abdomen:'Abdômen', trapezio:'Trapézio', cardio:'Cardio'};
 
 const ASSIST = {
-  premium:false, passo:0, resp:null, ficha:null, gerando:false, _genTimers:[],
-  passos:['intro','objetivo','frequencia','foco','cardio','local','duracao','nivel','resultado'],
+  premium:false, passo:0, resp:null, ficha:null, gerando:false, _genTimers:[], _rnd:null,
+  passos:['intro','objetivo','nivel','dias','prioridades','duracao','local','lesoes','cardio','resultado'],
 
   _limpaTimers(){ (ASSIST._genTimers||[]).forEach(clearTimeout); ASSIST._genTimers=[]; },
-  reset(){ ASSIST._limpaTimers(); ASSIST.passo=0; ASSIST.ficha=null; ASSIST.gerando=false;
-    ASSIST.resp={objetivo:null, dias:null, foco:'equilibrado', cardio:null, local:null, duracao:null, nivel:'iniciante'}; },
+  respPadrao(){ return {objetivo:null, nivel:null, dias:null, duracao:null, prioridades:[], local:null, lesoes:[], cardio:null, cardioAp:'variar', cardioMin:15, hist:true}; },
+  reset(){ ASSIST._limpaTimers(); ASSIST.passo=0; ASSIST.ficha=null; ASSIST.gerando=false; ASSIST.resp=ASSIST.respPadrao(); },
+  // respostas salvas (S.cfg.assistResp) -> formato atual; aceita o formato de antes da v11.47 (foco, cardio 'fim'/'nao', dias 2|4|5)
+  normaliza(ar){
+    const r=ASSIST.respPadrao(); if(!ar || typeof ar!=='object') return r;
+    if(ASSIST_OBJ[ar.objetivo]) r.objetivo=ar.objetivo;
+    if(NIVEL_NOME[ar.nivel]) r.nivel=ar.nivel;
+    if(ASSIST_LOCAL[ar.local]) r.local=ar.local;
+    const antigo=('foco' in ar) || typeof ar.cardio==='string';
+    const d=Number(ar.dias); if(d>=2 && d<=6) r.dias=(antigo && d===2)? 3 : Math.round(d);
+    const du=Number(ar.duracao); if([30,45,60,75].indexOf(du)>=0) r.duracao=du;
+    let pr=Array.isArray(ar.prioridades)? ar.prioridades.slice() : [];
+    if(antigo && ar.foco){ const mapa={peito:'peito', costas:'costas', ombros:'ombros', biceps:'bracos', quadriceps:'pernas', gluteos:'gluteos'}; if(mapa[ar.foco]) pr=[mapa[ar.foco]]; }
+    r.prioridades=pr.filter((p,i)=>ASSIST_PRIO[p] && pr.indexOf(p)===i).slice(0,2);
+    r.lesoes=(Array.isArray(ar.lesoes)? ar.lesoes : []).filter((l,i,a)=>ASSIST_LES[l] && a.indexOf(l)===i);
+    if(typeof ar.cardio==='boolean') r.cardio=ar.cardio; else if(ar.cardio==='fim') r.cardio=true; else if(ar.cardio==='nao') r.cardio=false;
+    if(antigo && ar.objetivo==='gordura') r.cardio=true;
+    if(ar.cardioAp==='variar' || ASSIST_CARDIO[ar.cardioAp]) r.cardioAp=ar.cardioAp;
+    if([10,15,20,30].indexOf(Number(ar.cardioMin))>=0) r.cardioMin=Number(ar.cardioMin);
+    r.hist=ar.hist!==false;
+    return r;
+  },
+  completa(r){ return !!(r && r.objetivo && r.nivel && r.dias && r.duracao && r.local && typeof r.cardio==='boolean'); },
   abre(){ ASSIST.reset(); UI.vai('assistente'); },
   prox(){ const at=ASSIST.passos[ASSIST.passo];
-    if(at==='nivel'){ ASSIST.iniciarGeracao(); return; }
+    if(at==='cardio'){ ASSIST.iniciarGeracao(); return; }
     if(ASSIST.passo<ASSIST.passos.length-1){ ASSIST.passo++; UI.refaz(); window.scrollTo(0,0); } },
   iniciarGeracao(){ ASSIST.gera(); ASSIST.passo=ASSIST.passos.indexOf('resultado'); ASSIST.gerando=true; UI.refaz(); window.scrollTo(0,0); },
   volta(){ ASSIST._limpaTimers();
-    if(ASSIST.gerando){ ASSIST.gerando=false; ASSIST.passo=ASSIST.passos.indexOf('nivel'); UI.refaz(); window.scrollTo(0,0); return; }
+    if(ASSIST.gerando){ ASSIST.gerando=false; ASSIST.passo=ASSIST.passos.indexOf('cardio'); UI.refaz(); window.scrollTo(0,0); return; }
     if(ASSIST.passo>0){ ASSIST.passo--; UI.refaz(); window.scrollTo(0,0); } else UI.volta(); },
 
-  split(){ const r=ASSIST.resp;
-    if(r.dias<=3) return 'fullbody';
-    if(r.dias===4) return 'upperlower';
-    return r.objetivo==='manter' ? 'abc' : 'ppl'; },
-
-  _reps(grupo, comp, tipo, obj){
-    const esq=ASSIST_ESQUEMA[obj]||ASSIST_ESQUEMA.hipertrofia;
-    let ser=(comp?esq.comp:esq.iso)[0], val=(comp?esq.comp:esq.iso)[1];
-    if(grupo==='panturrilha'||grupo==='abdomen'){ ser=3; if(tipo!=='tempo') val=15; }
-    if(tipo==='tempo') val=(obj==='forca'?30:40);
-    return {ser, val, desc:esq.desc};
+  gera(){
+    const r=ASSIST.resp=ASSIST.normaliza(ASSIST.resp);
+    ASSIST.ficha=ASSIST.monta(r);
+    try{ S.cfg.assistResp=JSON.parse(JSON.stringify(r)); S.cfg.atualizado=agora(); salva('cfg'); }catch(e){ errAnota(e,'ASSIST.gera') }
   },
 
-  gera(){
-    const r=ASSIST.resp;
-    const pool=ASSIST_POOLS[r.local]||ASSIST_POOLS.academia;
-    const split=ASSIST.split();
-    const nDur={30:4, 45:5, 60:6}[r.duracao] || ({iniciante:5, intermediario:6, avancado:7}[r.nivel]||5);
-    const nBase=nDur + (r.nivel==='avancado'?1:0);
-    const modelos=ASSIST_DIAS[split].map(m=>({n:m.n, g:m.g.slice()}));
-    const usarModelos = split==='fullbody' ? modelos : modelos;
-    const cardioFim=(r.cardio==='fim')||r.objetivo==='gordura';
-    const rnd=a=>a[Math.floor(Math.random()*a.length)];
-    const escolhe=(g,usados)=>{
-      let c=(pool[g]||[]).filter(id=>!usados.has(id));
-      if(!c.length) c=(pool[g]||[]).slice();
-      if(!c.length) c=[].concat.apply([],Object.values(pool)).filter(id=>!usados.has(id));
-      const vies = r.nivel==='iniciante'?2.6 : r.nivel==='intermediario'?1.8 : 1.3; // favorece exercícios clássicos (frente do pool)
-      return c[Math.floor(Math.pow(Math.random(), vies)*c.length)] || c[0];
-    };
-    const rotinas=usarModelos.map(mod=>{
-      let grupos=mod.g.slice(0,nBase);
-      if(r.foco!=='equilibrado' && grupos.includes(r.foco)) grupos.push(r.foco); // reforço = +1 exercício, sem derrubar grupo
-      const usados=new Set();
-      const ex=grupos.map((g,idx)=>{
-        const id=escolhe(g,usados); usados.add(id);
-        const x=BIB.ex(id);
-        const rr=ASSIST._reps(g, idx<2, x.t, r.objetivo);
-        return {exId:id, grupo:g, descanso:rr.desc, notas:'',
-          series:Array.from({length:rr.ser},()=>({tipo:'N', kg:'', reps:String(rr.val)}))};
-      });
-      if(cardioFim){
-        const cid=rnd(ASSIST_CARDIO[r.local]||ASSIST_CARDIO.academia); const cx=BIB.ex(cid);
-        ex.push({exId:cid, grupo:'cardio', descanso:0, notas:'Finalizador',
-          series:[{tipo:'N', kg:'', reps: cx.t==='tempo'? String(r.objetivo==='gordura'?900:600) : '15'}]});
-      }
-      return {titulo:mod.n, ex};
+  /* ---------- montagem ---------- */
+  _norm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); },
+  _rand(){ return ASSIST._rnd? ASSIST._rnd() : Math.random(); },
+  semente(n){ // sorteio repetível (testes); semente(null) volta ao aleatório
+    if(n==null){ ASSIST._rnd=null; return; }
+    let a=n>>>0; ASSIST._rnd=()=>{ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; },
+  divisao(r){ const d=Number(r.dias)||3;
+    if(d<=2) return 'full2'; if(d===3) return 'full3'; if(d===4) return 'ul4'; if(d>=6) return 'ppl6';
+    const ps=(r.prioridades||[]).filter(p=>ASSIST_PRIO[p]), inf=ps.filter(p=>!ASSIST_PRIO[p].sup).length;
+    return (inf>ps.length-inf || (inf && inf===ps.length-inf && !ASSIST_PRIO[ps[0]].sup))? 'ul5i' : 'ul5s'; },
+  prioM(r){ const s=new Set(); (r.prioridades||[]).forEach(p=>{ const q=ASSIST_PRIO[p]; if(q) q.m.forEach(m=>s.add(m)); }); return s; },
+  // faixa de volume: "manter" usa a do iniciante (dose mínima); força fica um nível abaixo (mais carga e descanso, menos séries)
+  nivelAlvo(r){ const n=NIVEL_NOME[r.nivel]? r.nivel : 'intermediario';
+    if(r.objetivo==='manter') return 'iniciante';
+    if(r.objetivo==='forca') return n==='avancado'? 'intermediario' : 'iniciante';
+    return n; },
+  alvo(m, r){ const c=(ASSIST_MUSC[m]||[])[1]; if(!c || c==='i') return null;
+    const niv=ASSIST.nivelAlvo(r), pm=ASSIST.prioM(r);
+    if(pm.has(m)) return ASSIST_ALVO[c==='M'?'P':'Pm'][niv];
+    const a=ASSIST_ALVO[c][niv];
+    return pm.size? [Math.round(a[0]*0.7), a[1]] : a; },   // com prioridade, os outros podem ficar um pouco abaixo da faixa cheia
+  maxEx(r){ return Math.min(({iniciante:6, intermediario:7, avancado:8}[r.nivel]||7)+((r.prioridades||[]).length? 1 : 0)+(Number(r.duracao)>=75? 1 : 0), r.objetivo==='manter'?6:9); },
+  _historico(){
+    const lim=Date.now()-120*864e5, uso={}, naFicha=new Set();
+    Object.values((typeof S!=='undefined' && S.treinos)||{}).forEach(t=>{ if(!t || t.apagado || (Number(t.inicio)||0)<lim) return; const v=new Set();
+      (t.ex||[]).forEach(e=>{ if(!e || !e.exId || v.has(e.exId) || !(e.series||[]).some(s=>s && s.ok)) return; v.add(e.exId); uso[e.exId]=(uso[e.exId]||0)+1; }); });
+    Object.values((typeof S!=='undefined' && S.rotinas)||{}).forEach(r=>{ if(!r || r.apagada) return; (r.ex||[]).forEach(e=>{ if(e && e.exId) naFicha.add(e.exId); }); });
+    return {uso, naFicha};
+  },
+  _evita(fl, les){ return (les||[]).some(l=>ASSIST_LES[l] && (fl||'').indexOf(ASSIST_LES[l].evita)>=0); },
+  cuidados(c, les){ return (les||[]).filter(l=>ASSIST_LES[l] && (c.fl||'').indexOf(ASSIST_LES[l].cuida)>=0); },
+  // exercícios possíveis por papel: base (ASSIST_KB) + o que a pessoa já faz (personalizados e catálogo), filtrados por local e lesão
+  candidatos(r){
+    const loc=(ASSIST_LOCAL[r.local]||ASSIST_LOCAL.academia).k, les=r.lesoes||[];
+    const hi=r.hist!==false? ASSIST._historico() : {uso:{}, naFicha:new Set()};
+    const por={}, naBase=new Set(), pos={};
+    ASSIST_KB.forEach(k=>{ const id=k[0], papel=k[1], locs=k[2], fl=k[3], ex=k[5]; naBase.add(id);
+      const i=(pos[papel]=(pos[papel]||0)+1)-1;
+      const x=BIB.porId[id]; if(!x || x.oc || !ASSIST_PAPEL[papel]) return;
+      if(locs.indexOf(loc)<0 || ASSIST._evita(fl, les)) return;
+      (por[papel]=por[papel]||[]).push({id, papel, fl, dica:k[4], m:(ex && ex.m)||ASSIST_PAPEL[papel][3], f:(ex && ex.f)||'', uni:fl.indexOf('u')>=0,
+        idx:i, uso:hi.uso[id]||0, naFicha:hi.naFicha.has(id), kb:1});
     });
-    ASSIST.ficha={split, rotinas, resumo:{objetivo:r.objetivo, dias:r.dias, nivel:r.nivel, foco:r.foco, cardio:cardioFim, local:r.local}};
-    try{ S.cfg.assistResp={objetivo:r.objetivo,dias:r.dias,foco:r.foco,cardio:r.cardio,local:r.local,duracao:r.duracao,nivel:r.nivel}; S.cfg.atualizado=agora(); salva('cfg'); }catch(e){ errAnota(e,'L9817') }
+    if(r.hist!==false){
+      const ids=new Set(Object.keys(hi.uso)); hi.naFicha.forEach(id=>ids.add(id));
+      ids.forEach(id=>{ if(naBase.has(id)) return; const c=ASSIST._classifica(id, loc, les, hi); if(c) (por[c.papel]=por[c.papel]||[]).push(c); });
+    }
+    return por;
+  },
+  // exercício do histórico que não está na base: o papel vem do nome (e do grupo do catálogo, que tem que combinar)
+  _classifica(id, loc, les, hi){
+    const x=BIB.porId[id]; if(!x || x.oc || x.apagado || x.t==='tempo' || !x.n) return null;
+    const n=ASSIST._norm(x.n); let papel=null;
+    for(const [re,p] of ASSIST_REGRAS){ if(!re.test(n)) continue; if(!p) return null; if((ASSIST_PAPEL_G[p]||[]).indexOf(x.g)>=0){ papel=p; break; } }
+    if(!papel) return null;
+    const e=x.e||'outro';
+    if(loc==='C' && ['halter','banco','elastico','peso-corporal','kettlebell','anilha','bola','corda'].indexOf(e)<0) return null;
+    if(loc==='P' && e!=='peso-corporal') return null;
+    let fl=''; ASSIST_REGRAS_LES.forEach(([re,t])=>{ if(re.test(n) && fl.indexOf(t)<0) fl+=t; });
+    if(ASSIST._evita(fl, les)) return null;
+    if(/unilateral|\bunil\b|alternad|um braco|uma perna|cada lado/.test(n)) fl+='u';
+    return {id, papel, fl, dica:'', m:ASSIST_PAPEL[papel][3], f:'', uni:fl.indexOf('u')>=0, idx:2, uso:hi.uso[id]||0, naFicha:hi.naFicha.has(id), kb:0};
+  },
+  _pontua(c, ctx, dia){
+    const r=ctx.r; let s=100-7*c.idx;
+    if(c.uso) s+=30+3*Math.min(c.uso,8); else if(c.naFicha) s+=15;      // o que a pessoa já faz vem primeiro
+    if(ctx.semana.has(c.id)) s-=45;                                        // variar na semana
+    if(c.f && dia.fams.has(c.papel+':'+c.f)) s-=40;                       // e no mesmo treino (ex.: 2 roscas iguais)
+    else if(c.f && ctx.fams && ctx.fams.has(c.papel+':'+c.f)) s-=12;
+    const tec=c.fl.indexOf('t')>=0;
+    if(tec && (r.nivel==='iniciante' || r.objetivo==='manter')) s-=35;
+    if(tec && r.objetivo==='forca' && r.nivel!=='iniciante' && ASSIST_PAPEL[c.papel][1]) s+=25;
+    if(c.fl.indexOf('a')>=0 && r.nivel!=='iniciante') s+=6;               // ênfase no alongamento
+    if(ASSIST.cuidados(c, r.lesoes).length) s-=15;
+    if(c.uni && (Number(r.duracao)||45)<=30) s-=10;
+    return s;
+  },
+  _escolhe(papel, ctx, dia, semSorteio){
+    const tenta=[papel].concat(ASSIST_PAPEL[papel][4]||[]);
+    for(const p of tenta){
+      if(p!==papel && dia.tipo && ASSIST_TIPO[dia.tipo].indexOf(p)<0) continue;
+      const lista=(ctx.cand[p]||[]).filter(c=>!dia.ids.has(c.id) && !(dia.evita && dia.evita.has(c.id)));
+      if(!lista.length) continue;
+      let best=null, bs=-1e9;
+      lista.forEach(c=>{ const s=ASSIST._pontua(c, ctx, dia)+(semSorteio? 0 : ASSIST._rand()*18); if(s>bs){ bs=s; best=c; } });
+      return best;
+    }
+    return null;
+  },
+  _novoEx(c, slot){
+    return {exId:c.id, papel:c.papel, k:slot.k, ord:slot.ord, prio:!!slot.prio, m:c.m, fl:c.fl, dica:c.dica, uni:c.uni, f:c.f,
+      hist:!!(c.uso || c.naFicha), kb:c.kb, n:3, w:false, tec:null, top:false, fx:[10,12], reps:'12', descanso:75, notas:''};
+  },
+  _tempoEx(e){
+    if(e.cardio) return (e.min||0)*60;
+    const trab=e.uni? 70 : 40; let s=e.n*trab+Math.max(0,e.n-1)*(e.descanso||60)+60;
+    if(e.w) s+=trab+60;
+    return s;
+  },
+  tempoDia(rot){ return rot.ex.reduce((a,e)=>a+(e.cardio? 0 : ASSIST._tempoEx(e)),0); },
+  cardioDia(rot){ const c=rot.ex.find(e=>e.cardio); return c? c.min*60 : 0; },
+  // séries, repetições, descanso, técnica e nota de um exercício na posição pos do treino
+  _prescreve(e, pos, ctx, iIso){
+    const P=ASSIST_PAPEL[e.papel], cls=P[2], comp=!!P[1], obj=ctx.r.objetivo||'hipertrofia', niv=ctx.r.nivel||'intermediario';
+    const princ=pos===0 && comp;
+    let fx;
+    if(cls===3) fx=[12,15];
+    else if(obj==='forca') fx= princ? [4,6] : comp? [6,8] : cls===1? [8,12] : [10,15];
+    else if(obj==='manter') fx= comp? [10,12] : [12,15];
+    else if(obj==='gordura') fx= princ? [8,10] : comp? [10,12] : [12,15];
+    else fx= princ? (niv==='avancado'? [6,8] : [8,10]) : comp? (niv==='avancado'? [8,10] : [10,12]) : cls===1? [10,12] : [12,15];
+    e.fx=fx; e.reps=String(fx[1]);
+    const D={forca:[180,120,90,75,45], hipertrofia:[120,90,75,75,45], gordura:[90,75,60,60,45], manter:[90,75,60,60,45]}[obj] || [120,90,75,75,45];
+    e.descanso= princ? D[0] : comp? D[1] : cls===1? D[2] : cls===2? D[3] : D[4];
+    e.w= pos===0;
+    e.top= princ && niv!=='iniciante' && obj!=='manter';
+    e.tec=null;
+    if(!comp && cls<3 && iIso>=0 && (obj==='hipertrofia' || obj==='gordura') && niv!=='iniciante'){
+      const x=BIB.ex(e.exId), drop=!(x.e==='barra' || x.e==='peso-corporal' || x.e==='elastico' || x.t==='reps');
+      e.tec=(iIso%2===1 && drop)? 'D' : 'F';
+    }
+    e.notas=ASSIST._notas(e, ctx);
+  },
+  _notas(e, ctx){
+    const p=[e.fx[0]+'–'+e.fx[1]+' reps'+(e.uni? ' cada lado' : '')];
+    if(e.w) p.push('1 aquecimento leve antes (~50% da carga, 12 reps)');
+    if(e.dica) p.push(e.dica);
+    if(e.top) p.push(e.n>3? '1ª série a mais pesada; nas outras tire ~10%' : '1ª série a mais pesada; na 2ª e 3ª tire ~10%');
+    if(e.tec==='F') p.push('última até a falha');
+    else if(e.tec==='D') p.push('última: drop set (tire ~20% e vá até a falha)');
+    else if(!e.top){
+      if(ctx.r.objetivo==='manter') p.push('pare 2–3 reps antes da falha');
+      else if(ctx.r.nivel==='iniciante' || ASSIST_PAPEL[e.papel][1]) p.push('pare 1–2 reps antes da falha');
+    }
+    ASSIST.cuidados(e, ctx.r.lesoes).forEach(l=>p.push(ASSIST_CUIDADO[l]));
+    return p.join(' · ').slice(0,290);
+  },
+  // compostos primeiro, depois isolados grandes, pequenos e abdômen; prioridades na frente dentro de cada bloco (Nunes 2021)
+  _ordena(rot, ctx){
+    const cardio=rot.ex.filter(e=>e.cardio);
+    const ex=rot.ex.filter(e=>!e.cardio).sort((a,b)=>ASSIST_PAPEL[a.papel][2]-ASSIST_PAPEL[b.papel][2] || (b.prio?1:0)-(a.prio?1:0) || a.k-b.k || a.ord-b.ord);
+    let iIso=0;
+    ex.forEach((e,i)=>{ const P=ASSIST_PAPEL[e.papel], iso=!P[1] && P[2]<3; ASSIST._prescreve(e, i, ctx, iso? iIso++ : -1); });
+    rot.ex=ex.concat(cardio);
+  },
+  ctxDe(f){ if(!f._cand) Object.defineProperty(f,'_cand',{value:ASSIST.candidatos(f.r), writable:true, enumerable:false});
+    const semana=new Set(); f.rotinas.forEach(rot=>rot.ex.forEach(e=>semana.add(e.exId)));
+    const fams=new Set(); f.rotinas.forEach(rot=>rot.ex.forEach(e=>{ if(e.f) fams.add(e.papel+':'+e.f); }));
+    return {r:f.r, cand:f._cand, semana, fams}; },
+
+  monta(resp){
+    const r=ASSIST.normaliza(resp); if(!r.objetivo) r.objetivo='hipertrofia'; if(!r.nivel) r.nivel='intermediario'; if(!r.dias) r.dias=3; if(!r.duracao) r.duracao=45; if(!r.local) r.local='academia';
+    const div=ASSIST.divisao(r), D=ASSIST_DIVISOES[div], prioM=ASSIST.prioM(r), maxEx=ASSIST.maxEx(r), orc=r.duracao*60;
+    const f={div, r, rotinas:[], log:[], orc, maxEx};
+    const ctx=ASSIST.ctxDe(f), extras={};
+    f.rotinas=D.dias.map((dia,di)=>{
+      const slots=dia.s.map((s,i)=>({papel:s[0], k:s[1], ord:i}));
+      // prioridade: +1 exercício em até metade dos treinos que já trabalham a região, alternando o tipo de exercício
+      (r.prioridades||[]).forEach(p=>{ const q=ASSIST_PRIO[p]; if(!q) return;
+        const cont=extras[p]||(extras[p]={n:0, i:0}); if(cont.n>=Math.ceil(D.dias.length/2)) return;
+        const cabe=q.extra.filter(x=>ASSIST_TIPO[dia.tipo].indexOf(x)>=0);
+        const treina=slots.some(s=>q.m.some(m=>(ASSIST_PAPEL[s.papel][3][m]||0)>=1));
+        if(!treina || !cabe.length) return;
+        let esc=null;
+        for(let j=0;j<cabe.length && !esc;j++){ const x=cabe[(cont.i+j)%cabe.length]; if(!slots.some(s=>s.papel===x)) esc=x; }
+        if(!esc && cabe.length===1) esc=cabe[0];          // região de um papel só (ex.: rosca): um 2º exercício diferente
+        if(!esc) return;
+        cont.i++; cont.n++;
+        slots.push({papel:esc, k:2, ord:slots.length, extra:true});
+      });
+      slots.forEach(s=>{ const pm=ASSIST_PAPEL[s.papel][3]; if(Object.keys(pm).some(m=>pm[m]>=1 && prioM.has(m))){ s.prio=true; if(!s.extra) s.k=Math.max(1,s.k-1); } });
+      slots.sort((a,b)=>a.k-b.k || a.ord-b.ord);
+      const dctx={ids:new Set(), fams:new Set(), tipo:dia.tipo}, ex=[];
+      let tempo=160;                                     // aquecimento + descanso maior do 1º exercício
+      for(const s of slots){
+        if(s.papel!=='abd' && ex.filter(e=>e.papel!=='abd').length>=maxEx) continue;
+        const c=ASSIST._escolhe(s.papel, ctx, dctx); if(!c) continue;
+        const e=ASSIST._novoEx(c, s); ASSIST._prescreve(e, -1, ctx, -1);
+        const t=ASSIST._tempoEx(e);
+        if(ex.length>=3 && tempo+t>orc) continue;          // não cabe no tempo: tenta o próximo (menor)
+        ex.push(e); tempo+=t; dctx.ids.add(c.id); if(c.f){ dctx.fams.add(c.papel+':'+c.f); ctx.fams.add(c.papel+':'+c.f); } ctx.semana.add(c.id);
+      }
+      return {titulo:dia.t, base:dia.t, tipo:dia.tipo, ex};
+    });
+    f.rotinas.forEach(rot=>ASSIST._ordena(rot, ctx));
+    const cabe1=(rot,e)=>ASSIST.tempoDia(rot)+(e.uni? 70 : 40)+(e.descanso||60)<=orc*1.05;
+    f.rotinas.forEach(rot=>{
+      if(r.objetivo==='forca' && rot.ex[0] && ASSIST_PAPEL[rot.ex[0].papel][1] && cabe1(rot, rot.ex[0])) rot.ex[0].n=4;
+      if(r.nivel!=='iniciante') prioM.forEach(m=>{ const e=rot.ex.find(x=>!x.cardio && (x.m[m]||0)>=1); if(e && e.n<4 && cabe1(rot, e)) e.n=4; });
+      ASSIST._ordena(rot, ctx);
+    });
+    ASSIST.revisa(f, ctx);
+    ASSIST._cardio(f);
+    f.rotinas.forEach((rot,i)=>{ rot.titulo=(i+1)+' · '+ASSIST._titulo(rot); });
+    f.nome=ASSIST._nomePasta(f);
+    return f;
+  },
+
+  tempoIdeal(resp){
+    const r=ASSIST.normaliza(resp), chave=JSON.stringify([r.objetivo, r.nivel, r.dias, r.prioridades, r.local||'academia', r.lesoes]);
+    if(ASSIST._tiCache && ASSIST._tiCache.k===chave) return ASSIST._tiCache.v;
+    const salvo=ASSIST._rnd; let melhor=null;
+    try{
+      for(const du of [30,45,60,75]){
+        ASSIST.semente(11); const f=ASSIST.monta(Object.assign({}, r, {duracao:du, local:r.local||'academia', cardio:false}));
+        const c=ASSIST.checa(f), fora=(c.find(x=>x.k==='faixa')||{fora:[]}).fora.length+(c.find(x=>x.k==='freq' && !x.ok)? 1 : 0);
+        if(!melhor || fora<melhor.fora) melhor={du, fora};
+        if(!fora) break;
+      }
+    }finally{ ASSIST._rnd=salvo; }
+    ASSIST._tiCache={k:chave, v:melhor? melhor.du : 60};
+    return ASSIST._tiCache.v;
+  },
+
+  /* ---------- revisão automática (o mesmo roteiro do script que revisou as fichas feitas à mão) ---------- */
+  conta(rotinas){
+    const sem={}, ses=rotinas.map(()=>({}));
+    rotinas.forEach((rot,di)=>rot.ex.forEach(e=>{ if(e.cardio) return;
+      Object.keys(e.m).forEach(m=>{ const w=e.m[m], v=e.n*w; ses[di][m]=(ses[di][m]||0)+v;
+        const q=sem[m]||(sem[m]={dir:0, fr:0, dias:new Set()}); q.fr+=v; if(w>=1) q.dir+=e.n; }); }));
+    ses.forEach((s,di)=>Object.keys(s).forEach(m=>{ if(s[m]>=3-1e-9) sem[m].dias.add(di); }));   // treino que conta como estímulo: 3+ séries fracionadas
+    return {sem, ses};
+  },
+  revisa(f, ctx){
+    const r=f.r, R=f.rotinas, teto=ASSIST_TETO[r.nivel]||11, nomeM=m=>(ASSIST_MUSC[m]||[m])[0], nomeX=id=>BIB.ex(id).n;
+    const cls=e=>ASSIST_PAPEL[e.papel][2];
+    const menosImp=(a,b)=>(b.k-a.k) || (cls(b)-cls(a)) || (b.ord-a.ord);
+    const anota=(t,di,txt)=>f.log.push({t, di, txt});
+    // cortar 1 série de e (no treino di) derruba a frequência de outro músculo que ele treina? (fica com <3 séries no treino
+    // e o músculo cairia pra menos de 2 treinos por semana)
+    const quebraFreq=(e, di, m, tudo)=>{ const {sem, ses}=ASSIST.conta(R), q=tudo? e.n : 1;
+      return Object.keys(e.m).some(mm=>mm!==m && e.m[mm]>=1 && ASSIST.alvo(mm,r) && (ses[di][mm]||0)>=3-1e-9 && (ses[di][mm]||0)-q*e.m[mm]<3-1e-9 && sem[mm].dias.size<=2); };
+    const outros=(e,m)=>Object.keys(e.m).filter(x=>x!==m && e.m[x]>=1).length;
+    const teto1=()=>{ R.forEach((rot,di)=>{ for(let g=0; g<40; g++){
+      const s=ASSIST.conta(R).ses[di]; const acima=Object.keys(s).filter(m=>s[m]>teto+1e-9).sort((a,b)=>s[b]-s[a]); if(!acima.length) break;
+      const m=acima[0];
+      let c=rot.ex.filter(e=>!e.cardio && (e.m[m]||0)>=1 && e.n>2 && !quebraFreq(e, di, m)).sort((a,b)=>outros(a,m)-outros(b,m) || menosImp(a,b));
+      if(c.length){ c[0].n--; anota('teto', di, '−1 série em '+nomeX(c[0].exId)+' ('+rot.base+'): '+nomeM(m)+' passava de ~'+teto+' séries no treino'); continue; }
+      c=rot.ex.filter(e=>!e.cardio && (e.m[m]||0)>=1).sort(menosImp);
+      if(c.length && rot.ex.filter(e=>!e.cardio).length>3){ rot.ex.splice(rot.ex.indexOf(c[0]),1); anota('teto', di, 'Saiu '+nomeX(c[0].exId)+' ('+rot.base+'): '+nomeM(m)+' passava de ~'+teto+' séries no treino'); continue; }
+      break; } }); };
+    const max1=()=>{ for(let g=0; g<80; g++){
+      const {sem, ses}=ASSIST.conta(R);
+      const acima=Object.keys(sem).filter(m=>{ const a=ASSIST.alvo(m,r); return a && sem[m].fr>a[1]+0.5+1e-9; }); if(!acima.length) return;
+      const m=acima.sort((a,b)=>(sem[b].fr-ASSIST.alvo(b,r)[1])-(sem[a].fr-ASSIST.alvo(a,r)[1]))[0], a=ASSIST.alvo(m,r);
+      let pior=null;
+      R.forEach((rot,di)=>rot.ex.forEach(e=>{ if(e.cardio || (e.m[m]||0)<1 || e.n<=2 || quebraFreq(e, di, m)) return;
+        const o={e, di, s:ses[di][m]||0}; if(!pior || menosImp(e, pior.e)<0 || (menosImp(e,pior.e)===0 && o.s>pior.s)) pior=o; }));
+      if(pior){ pior.e.n--; anota('max', pior.di, '−1 série em '+nomeX(pior.e.exId)+' ('+R[pior.di].base+'): '+nomeM(m)+' passava de '+a[1]+' séries na semana'); continue; }
+      // todos já com 2 séries: sai o exercício menos importante, se o músculo continuar em 2 treinos
+      let sai=null;
+      R.forEach((rot,di)=>rot.ex.forEach(e=>{ if(e.cardio || (e.m[m]||0)<1 || rot.ex.filter(x=>!x.cardio).length<=3) return;
+        const resto=new Set(); R.forEach((r2,d2)=>{ const fr=r2.ex.reduce((s,x)=>s+(x!==e && !x.cardio? x.n*(x.m[m]||0) : 0),0); if(fr>=3-1e-9) resto.add(d2); });
+        if(resto.size<Math.min(2,R.length) || quebraFreq(e, di, m, true)) return;
+        if(!sai || outros(e,m)<outros(sai.e,m) || (outros(e,m)===outros(sai.e,m) && menosImp(e, sai.e)<0)) sai={e, di}; }));
+      if(!sai) return;
+      R[sai.di].ex.splice(R[sai.di].ex.indexOf(sai.e),1); anota('max', sai.di, 'Saiu '+nomeX(sai.e.exId)+' ('+R[sai.di].base+'): '+nomeM(m)+' passava de '+a[1]+' séries na semana');
+    } };
+    const min1=()=>{ for(let g=0; g<80; g++){
+      const {sem, ses}=ASSIST.conta(R);
+      const abaixo=Object.keys(ASSIST_MUSC).filter(m=>{ const a=ASSIST.alvo(m,r); return a && a[0]>0 && ((sem[m] && sem[m].fr)||0)<a[0]-0.5-1e-9; });
+      if(!abaixo.length) return;
+      let fez=false;
+      for(const m of abaixo){
+        let melhor=null;
+        R.forEach((rot,di)=>rot.ex.forEach(e=>{ if(e.cardio || (e.m[m]||0)<1 || e.n>=4) return;
+          if(Object.keys(e.m).some(mm=>(ses[di][mm]||0)+e.m[mm]>teto+1e-9)) return;
+          const al=ASSIST.alvo; if(Object.keys(e.m).some(mm=>mm!==m && al(mm,r) && ((sem[mm] && sem[mm].fr)||0)+e.m[mm]>al(mm,r)[1]+1e-9)) return;
+          if(ASSIST.tempoDia(rot)+(e.uni? 70 : 40)+(e.descanso||60)>f.orc*1.05) return;
+          if(!melhor || menosImp(e, melhor.e)>0 || (menosImp(e, melhor.e)===0 && (ses[di][m]||0)<melhor.s)) melhor={e, di, s:ses[di][m]||0}; }));
+        if(melhor){ melhor.e.n++; anota('min', melhor.di, '+1 série em '+nomeX(melhor.e.exId)+' ('+R[melhor.di].base+'): '+nomeM(m)+' estava abaixo de '+ASSIST.alvo(m,r)[0]+' séries na semana'); fez=true; break; }
+        if((ASSIST_MUSC[m][1]!=='o' || ASSIST.prioM(r).has(m)) && ASSIST._acrescenta(f, ctx, m)){ fez=true; break; }
+      }
+      if(!fez) return;
+    } };
+    const tempo1=()=>{ R.forEach((rot,di)=>{ for(let g=0; g<30 && ASSIST.tempoDia(rot)>f.orc*1.1; g++){
+      const c=rot.ex.filter(e=>!e.cardio && e.n>2).sort(menosImp);
+      if(c.length){ c[0].n--; anota('tempo', di, '−1 série em '+nomeX(c[0].exId)+' ('+rot.base+'): o treino passava do tempo'); continue; }
+      const d=rot.ex.filter(e=>!e.cardio).sort(menosImp);
+      if(d.length>3){ rot.ex.splice(rot.ex.indexOf(d[0]),1); anota('tempo', di, 'Saiu '+nomeX(d[0].exId)+' ('+rot.base+'): o treino passava do tempo'); continue; }
+      break; } }); };
+    teto1(); max1(); min1(); max1(); teto1(); tempo1();
+    R.forEach(rot=>ASSIST._ordena(rot, ctx));
+  },
+  // exercício novo pra um músculo que ficou abaixo da faixa, no treino que combina e ainda tem tempo
+  _acrescenta(f, ctx, m){
+    const r=f.r, papeis=ASSIST_MUSC_PAPEIS[m]||[], teto=ASSIST_TETO[r.nivel]||11, {ses}=ASSIST.conta(f.rotinas);
+    const ordem=f.rotinas.map((rot,di)=>({rot, di})).filter(o=>papeis.some(p=>ASSIST_TIPO[o.rot.tipo].indexOf(p)>=0))
+      .sort((a,b)=>(ses[a.di][m]||0)-(ses[b.di][m]||0) || ASSIST.tempoDia(a.rot)-ASSIST.tempoDia(b.rot));
+    for(const {rot, di} of ordem){
+      if(rot.ex.filter(e=>!e.cardio && e.papel!=='abd').length>=f.maxEx) continue;
+      for(const p of papeis){
+        if(ASSIST_TIPO[rot.tipo].indexOf(p)<0) continue;
+        const dctx={ids:new Set(rot.ex.map(e=>e.exId)), fams:new Set(rot.ex.filter(e=>e.f).map(e=>e.papel+':'+e.f)), tipo:rot.tipo};
+        const c=ASSIST._escolhe(p, ctx, dctx); if(!c || (c.m[m]||0)<1) continue;
+        const e=ASSIST._novoEx(c, {papel:p, k:3, ord:90+rot.ex.length}); ASSIST._prescreve(e, -1, ctx, -1);
+        const passa=()=>Object.keys(e.m).some(mm=>(ses[di][mm]||0)+e.n*e.m[mm]>teto+1e-9);
+        if(passa()){ e.n=2; if(passa()) continue; }
+        if(ASSIST.tempoDia(rot)+ASSIST._tempoEx(e)>f.orc*1.05){ e.n=2; if(ASSIST.tempoDia(rot)+ASSIST._tempoEx(e)>f.orc*1.05) continue; }
+        rot.ex.push(e); ctx.semana.add(c.id); ASSIST._ordena(rot, ctx);
+        f.log.push({t:'novo', di, txt:'Entrou '+BIB.ex(c.id).n+' ('+rot.base+'): '+(ASSIST_MUSC[m]||[m])[0]+' estava abaixo da faixa'});
+        return true;
+      }
+    }
+    return false;
+  },
+  _cardio(f){
+    const r=f.r; f.rotinas.forEach(rot=>{ rot.ex=rot.ex.filter(e=>!e.cardio); });
+    if(!r.cardio) return;
+    const loc=(ASSIST_LOCAL[r.local]||ASSIST_LOCAL.academia).k, min=[10,15,20,30].indexOf(Number(r.cardioMin))>=0? Number(r.cardioMin) : 15;
+    const tem=k=>!!(ASSIST_CARDIO[k] && ASSIST_CARDIO[k].loc.indexOf(loc)>=0 && BIB.porId[ASSIST_CARDIO[k].id] && !BIB.porId[ASSIST_CARDIO[k].id].oc);
+    let alt=0;
+    f.rotinas.forEach((rot,i)=>{
+      let k=r.cardioAp;
+      if(!k || k==='variar' || !tem(k)){
+        const perna=rot.tipo==='inf' || rot.tipo==='full', prox=f.rotinas[(i+1)%f.rotinas.length].tipo;
+        if(loc==='A' || loc==='B') k= perna? 'bike' : (loc==='A' && prox!=='inf' && prox!=='full' && alt++%2===0)? 'escada' : 'esteira';
+        else if(loc==='C') k= (!perna && alt++%2===0)? 'corda' : 'caminhada';
+        else k='caminhada';
+        if(!tem(k)) k=['bike','esteira','caminhada','corrida'].find(tem);
+      }
+      if(!k) return;
+      const C=ASSIST_CARDIO[k];
+      rot.ex.push({exId:C.id, cardio:1, ap:k, min, papel:'cardio', m:{}, n:1, w:false, descanso:0, notas:min+' min · '+C.nota+' · sempre depois da musculação'});
+    });
+  },
+  _titulo(rot){
+    const G={peito:'Peito', costas:'Costas', ombro_lat:'Ombros', ombro_post:'Ombros', ombro_ant:'Ombros', biceps:'Bíceps', triceps:'Tríceps',
+      quad:'Quadríceps', posterior:'Posterior', gluteo:'Glúteos', abdutor:'Glúteos', panturrilha:'Panturrilha'};
+    const g={}, ordem=[];
+    rot.ex.forEach(e=>{ if(e.cardio) return; Object.keys(e.m).forEach(m=>{ const n=G[m]; if(!n || e.m[m]<1) return; if(!(n in g)){ g[n]=0; ordem.push(n); } g[n]+=e.n; }); });
+    if((g['Bíceps']||0)>=3 && (g['Tríceps']||0)>=3){ g['Braços']=g['Bíceps']+g['Tríceps']; ordem.splice(Math.min(ordem.indexOf('Bíceps'),ordem.indexOf('Tríceps')),0,'Braços'); delete g['Bíceps']; delete g['Tríceps']; }
+    const nomes=ordem.filter(n=>n in g && n!=='Panturrilha').sort((a,b)=>g[b]-g[a] || ordem.indexOf(a)-ordem.indexOf(b));
+    if(!nomes.length) return rot.base;
+    const lim=Math.max(3, g[nomes[0]]*0.5), sel=nomes.filter(n=>g[n]>=lim).slice(0,3);
+    return rot.base+' — '+(sel.length===1? sel[0] : sel.slice(0,-1).join(', ')+' e '+sel[sel.length-1]);
+  },
+  _nomePasta(f){
+    const D=ASSIST_DIVISOES[f.div]; let nome=D.n;
+    if(D.foco) nome+=' · '+D.foco;
+    else if((f.r.prioridades||[]).length) nome+=' · Foco '+f.r.prioridades.map(p=>ASSIST_PRIO[p].n).join(' e ');
+    const usados=new Set(Object.values((typeof S!=='undefined' && S.pastas)||{}).filter(p=>p && !p.apagada).map(p=>p.nome));
+    let n=nome, i=2; while(usados.has(n)) n=nome+' ('+(i++)+')';
+    return n;
+  },
+  series(e){
+    if(e.cardio) return [{tipo:'N', kg:'', reps:String(e.min*60)}];
+    const s=[]; if(e.w) s.push({tipo:'W', kg:'', reps:'12'});
+    for(let i=0;i<e.n;i++) s.push({tipo:(i===e.n-1 && e.tec)? e.tec : 'N', kg:'', reps:e.reps});
+    return s;
+  },
+  // conferência final (vai pro relatório e pros testes)
+  checa(f){
+    const r=f.r, R=f.rotinas, {sem, ses}=ASSIST.conta(R), teto=ASSIST_TETO[r.nivel]||11, out=[], nomeM=m=>(ASSIST_MUSC[m]||[m])[0], fmt=v=>String(Math.round(v*10)/10).replace('.',',');
+    const grandes=Object.keys(ASSIST_MUSC).filter(m=>ASSIST_MUSC[m][1]==='M' && sem[m] && sem[m].fr>0);
+    const f1=grandes.filter(m=>sem[m].dias.size<2);
+    out.push({k:'freq', ok:!f1.length || R.length<2, txt: f1.length? 'Só 1x na semana: '+f1.map(nomeM).join(', ') : 'Cada músculo grande treina 2x ou mais por semana'});
+    let mx=0, onde=''; ses.forEach((s,di)=>Object.keys(s).forEach(m=>{ if(ASSIST_MUSC[m] && ASSIST_MUSC[m][1]!=='i' && s[m]>mx){ mx=s[m]; onde=nomeM(m)+' no '+R[di].base; } }));
+    out.push({k:'teto', ok:mx<=teto+1e-9, txt:'Nenhum músculo passa de ~'+teto+' séries num treino (o máximo: '+fmt(mx)+(onde? ', '+onde : '')+')'});
+    const fora=Object.keys(ASSIST_MUSC).map(m=>({m, a:ASSIST.alvo(m,r), v:Math.round(((sem[m] && sem[m].fr)||0)*10)/10})).filter(o=>o.a && (o.v<o.a[0]-0.5-1e-9 || o.v>o.a[1]+0.5+1e-9));
+    const cand=f._cand||{}, semOp=fora.filter(o=>o.v<o.a[0] && !(ASSIST_MUSC_PAPEIS[o.m]||[]).some(p=>(cand[p]||[]).some(c=>(c.m[o.m]||0)>=1)));
+    const fora2=fora.filter(o=>semOp.indexOf(o)<0);
+    out.push({k:'faixa', ok:!fora2.length, fora:fora2.map(o=>o.m), txt: fora2.length? 'Fora da faixa semanal: '+fora2.map(o=>nomeM(o.m)+' '+fmt(o.v)+' (faixa '+o.a[0]+'–'+o.a[1]+')').join(', ') : 'Volume semanal de todos os músculos dentro da faixa'});
+    if(semOp.length) out.push({k:'semopcao', ok:true, aviso:true, fora:semOp.map(o=>o.m), txt:'Sem exercício possível com seu local e lesões: '+semOp.map(o=>nomeM(o.m)).join(', ')});
+    out.push({k:'aquec', ok:R.every(rot=>{ const w=rot.ex.map((e,i)=>e.w? i : -1).filter(i=>i>=0); return w.length<=1 && (!w.length || w[0]===0); }), txt:'Aquecimento só no 1º exercício de cada treino'});
+    const tMax=Math.max(0,...R.map(rot=>ASSIST.tempoDia(rot)));
+    out.push({k:'tempo', ok:tMax<=f.orc*1.1+1e-9, txt:'Cada treino cabe em ~'+r.duracao+' min de musculação (o maior: ~'+Math.round(tMax/60)+' min)'});
+    out.push({k:'repetido', ok:R.every(rot=>new Set(rot.ex.map(e=>e.exId)).size===rot.ex.length), txt:'Nenhum exercício repetido no mesmo treino'});
+    (r.lesoes||[]).forEach(l=>{ const L=ASSIST_LES[l]; if(!L) return; const tem=R.some(rot=>rot.ex.some(e=>!e.cardio && (e.fl||'').indexOf(L.evita)>=0));
+      out.push({k:'lesao', ok:!tem, txt:'Nada que carregue '+(l==='lombar'? 'a ' : 'o ')+L.n.toLowerCase()+' (saíram '+L.tira+')'}); });
+    return out;
   },
 
   trocaExercicio(ri, ei){
     const f=ASSIST.ficha; if(!f) return; const rot=f.rotinas[ri]; if(!rot) return; const e=rot.ex[ei]; if(!e) return;
-    const r=ASSIST.resp; let cand;
-    if(e.notas==='Finalizador'){ cand=(ASSIST_CARDIO[r.local]||[]).filter(id=>id!==e.exId); }
-    else { const pool=(ASSIST_POOLS[r.local]||{})[e.grupo]||[]; const usados=new Set(rot.ex.map(x=>x.exId));
-      cand=pool.filter(id=>!usados.has(id)); if(!cand.length) cand=pool.filter(id=>id!==e.exId); }
-    if(!cand.length){ UI.toast('Sem outra opção pra esse grupo'); return; }
-    const nid=cand[Math.floor(Math.random()*cand.length)]; const nx=BIB.ex(nid); e.exId=nid;
-    if(e.notas!=='Finalizador'){ const rr=ASSIST._reps(e.grupo, ei<2, nx.t, r.objetivo);
-      e.series=Array.from({length:rr.ser},()=>({tipo:'N', kg:'', reps:String(rr.val)})); }
+    const ctx=ASSIST.ctxDe(f);
+    if(e.cardio){
+      const loc=(ASSIST_LOCAL[f.r.local]||ASSIST_LOCAL.academia).k;
+      const ks=Object.keys(ASSIST_CARDIO).filter(k=>ASSIST_CARDIO[k].loc.indexOf(loc)>=0 && BIB.porId[ASSIST_CARDIO[k].id] && !BIB.porId[ASSIST_CARDIO[k].id].oc);
+      const k=ks[(ks.indexOf(e.ap)+1)%ks.length];
+      if(!k || k===e.ap){ UI.toast('Sem outro aparelho de cardio pra esse local'); return; }
+      const C=ASSIST_CARDIO[k]; e.exId=C.id; e.ap=k; e.notas=e.min+' min · '+C.nota+' · sempre depois da musculação';
+      UI.refaz(); return;
+    }
+    e._tentou=e._tentou||[e.exId];
+    const dia={ids:new Set(rot.ex.map(x=>x.exId)), fams:new Set(rot.ex.filter(x=>x!==e && x.f).map(x=>x.papel+':'+x.f)), tipo:rot.tipo, evita:new Set(e._tentou)};
+    let c=ASSIST._escolhe(e.papel, ctx, dia, true);
+    if(!c){ e._tentou=[e.exId]; dia.evita=new Set(e._tentou); c=ASSIST._escolhe(e.papel, ctx, dia, true); }
+    if(!c){ UI.toast('Sem outra opção pra esse exercício aqui'); return; }
+    Object.assign(e, {exId:c.id, papel:c.papel, m:c.m, fl:c.fl, dica:c.dica, uni:c.uni, f:c.f, hist:!!(c.uso || c.naFicha), kb:c.kb});
+    e._tentou.push(c.id);
+    ASSIST._ordena(rot, ctx);
+    rot.titulo=(ri+1)+' · '+ASSIST._titulo(rot);
     UI.refaz();
   },
 
   salvar(){
-    if(ASSIST.premium && !(S.cfg&&S.cfg.assinante)){ UI.toast('Recurso do plano premium (em breve)'); return; }
+    if(ASSIST.premium && !(S.cfg && S.cfg.assinante)){ UI.toast('Recurso do plano premium (em breve)'); return; }
     const f=ASSIST.ficha; if(!f) return;
-    const nomePasta='Minha ficha · '+(SPLIT_NOME[f.split]||'');
-    const pasta={id:uid(), nome:nomePasta, ordem:Object.keys(S.pastas).length+1, criado:agora(), atualizado:agora()};
+    const nome=ASSIST._nomePasta(f), t0=agora();
+    const ords=Object.values(S.pastas||{}).filter(p=>p && !p.apagada).map(p=>Number(p.ordem)||0);
+    const pasta={id:uid(), nome, ordem:(ords.length? Math.min(...ords) : 0)-1, aberta:true, criado:t0, atualizado:t0};
     S.pastas[pasta.id]=pasta; NET.agenda('pastas/'+pasta.id, pasta);
-    f.rotinas.forEach(mod=>{
-      const rot={id:uid(), titulo:mod.titulo, pasta:pasta.id, criado:agora(), atualizado:agora(),
-        ex:mod.ex.map(e=>({exId:e.exId, descanso:e.descanso, notas:e.notas||'',
-          series:e.series.map(s=>({tipo:s.tipo, kg:s.kg, reps:s.reps}))}))};
+    f.rotinas.forEach((mod,i)=>{
+      const rot={id:uid(), titulo:mod.titulo, pasta:pasta.id, ordem:i, criado:t0+i, atualizado:t0+i,
+        ex:mod.ex.map(e=>({exId:e.exId, descanso:e.descanso||0, notas:e.notas||'', series:ASSIST.series(e)}))};
       S.rotinas[rot.id]=rot; NET.agenda('rotinas/'+rot.id, rot); if(typeof ROTPUB!=='undefined') ROTPUB.envia(rot);
     });
     salva('pastas'); salva('rotinas');
-    UI.toast(f.rotinas.length+' rotinas criadas em "'+nomePasta+'" ✓', true);
+    UI.toast(f.rotinas.length+' rotinas criadas em "'+nome+'" ✓', true);
     UI.pilha=[]; UI.vai('treino',null,false);
     ASSIST._folhaProgresso(f);
-  },
-
-  _tempoMin(rot){ let s=0; rot.ex.forEach(e=>{ const x=BIB.ex(e.exId);
-    e.series.forEach(se=>{ const trab=x.t==='tempo'?(Number(se.reps)||40):40; s+=trab+(e.descanso||60); }); }); return Math.max(1,Math.round(s/60)); },
-  _racional(f){ const r=f.resumo, sp=f.split;
-    const div={fullbody:'treina o corpo inteiro em cada sessão, que é o ideal pra quem vai '+r.dias+(r.dias>1?' a 3 dias':' dia'),
-      upperlower:'separa superior e inferior, um bom equilíbrio pra 4 dias',
-      abc:'divide em três grupos e roda 3 ou 6 vezes na semana',
-      ppl:'empurrar, puxar e pernas, o clássico pra 5 ou 6 dias'}[sp];
-    const obj={manter:'As séries e repetições ficam moderadas pra você criar o hábito sem se detonar.',
-      hipertrofia:'O volume fica na faixa de hipertrofia, com os compostos puxando mais carga.',
-      gordura:'Mais repetições e um cardio no fim pra aumentar o gasto calórico.',
-      forca:'Cargas altas e poucas repetições nos compostos pra priorizar força.'}[r.objetivo];
-    return 'Montei um '+SPLIT_NOME[sp]+' porque '+div+'. '+obj; }
+  }
 };
 
 /* ---------- helpers visuais ---------- */
-function assistVoltar(){ return h('button',{class:'btn btn-mini',style:'width:42px;padding:9px',onclick:()=>ASSIST.volta()},
+function assistVoltar(){ return h('button',{class:'btn btn-mini',style:'width:42px;padding:9px','aria-label':'Voltar',onclick:()=>ASSIST.volta()},
   h('span',{html:'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>'})); }
 function assistProg(i,total){ const b=[]; for(let k=0;k<total;k++) b.push(h('div',{style:'flex:1;height:4px;border-radius:2px;background:'+(k<=i?'var(--brand)':'var(--surf3)')})); return h('div',{class:'linha',style:'gap:5px;margin-bottom:20px'}, b); }
-function assistOpc(sel, onclick, titulo, sub, ic, badge){
-  return h('button',{style:'display:block;width:100%;text-align:left;margin-bottom:10px;padding:14px;border-radius:var(--r);cursor:pointer;transition:border-color .15s,background .15s;border:1.5px solid '+(sel?'var(--brand)':'var(--line)')+';background:'+(sel?'var(--brand-dim)':'var(--surf)')+';color:var(--tx)',onclick},
+function assistMarca(sel, quadrado){ return h('div',{style:'width:21px;height:21px;border-radius:'+(quadrado?'6px':'50%')+';flex-shrink:0;border:2px solid '+(sel?'var(--brand)':'var(--tx3)')+';'+(sel?'background:var(--brand);box-shadow:inset 0 0 0 3px var(--brand-dim)':'')}); }
+function assistOpc(sel, onclick, titulo, sub, ic, badge, quadrado){
+  return h('button',{style:'display:block;width:100%;text-align:left;margin-bottom:10px;padding:14px;border-radius:var(--r);cursor:pointer;transition:border-color .15s,background .15s;border:1.5px solid '+(sel?'var(--brand)':'var(--line)')+';background:'+(sel?'var(--brand-dim)':'var(--surf)')+';color:var(--tx)','aria-pressed':sel?'true':'false',onclick},
     h('div',{class:'linha'},
       ic? h('div',{style:'font-size:23px;width:32px;text-align:center;flex-shrink:0'}, ic):null,
       h('div',{class:'esp'},
         h('div',{class:'b700',style:'font-size:15.5px'}, titulo, badge? h('span',{style:'color:var(--brand2);font-size:11.5px;font-weight:700;margin-left:8px'}, badge):null),
-        sub? h('div',{class:'f13 mut',style:'margin-top:2px'}, sub):null),
-      h('div',{style:'width:21px;height:21px;border-radius:50%;flex-shrink:0;border:2px solid '+(sel?'var(--brand)':'var(--tx3)')+';'+(sel?'background:var(--brand);box-shadow:inset 0 0 0 3px var(--brand-dim)':'')})));
+        sub? h('div',{class:'f13 mut',style:'margin-top:2px;line-height:1.45'}, sub):null),
+      assistMarca(sel, quadrado)));
 }
 function assistBtn(txt, ativo, onclick){
-  return h('button',{class:'btn '+(ativo?'btn-p':''),style:'position:sticky;bottom:14px;margin-top:16px'+(ativo?'':';opacity:.45'),onclick: ativo?onclick:()=>{}}, txt);
+  return h('button',{class:'btn '+(ativo?'btn-p':''),style:'position:sticky;bottom:14px;margin-top:16px'+(ativo?'':';opacity:.45'),'aria-disabled':ativo?'false':'true',onclick: ativo?onclick:()=>{}}, txt);
 }
-function assistOpcImg(sel, onclick, titulo, sub, imgFile, emoji){
+function assistOpcImg(sel, onclick, titulo, sub, imgFile, emoji, quadrado){
   const thumb=h('div',{style:'width:48px;height:48px;border-radius:14px;background:#f2f3f5;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden'});
   const img=h('img',{src:'foco/'+imgFile, alt:'', style:'width:100%;height:100%;object-fit:cover;display:block', loading:'lazy'});
   img.addEventListener('error', ()=>{ thumb.style.background='var(--surf3)'; thumb.innerHTML=''; thumb.appendChild(h('div',{style:'font-size:23px'}, emoji||'💪')); });
   thumb.appendChild(img);
-  return h('button',{style:'display:block;width:100%;text-align:left;margin-bottom:10px;padding:11px 13px;border-radius:var(--r);cursor:pointer;transition:border-color .15s,background .15s;border:1.5px solid '+(sel?'var(--brand)':'var(--line)')+';background:'+(sel?'var(--brand-dim)':'var(--surf)')+';color:var(--tx)',onclick},
+  return h('button',{style:'display:block;width:100%;text-align:left;margin-bottom:10px;padding:11px 13px;border-radius:var(--r);cursor:pointer;transition:border-color .15s,background .15s;border:1.5px solid '+(sel?'var(--brand)':'var(--line)')+';background:'+(sel?'var(--brand-dim)':'var(--surf)')+';color:var(--tx)','aria-pressed':sel?'true':'false',onclick},
     h('div',{class:'linha'}, thumb,
       h('div',{class:'esp'}, h('div',{class:'b700',style:'font-size:15.5px'}, titulo), sub? h('div',{class:'f13 mut',style:'margin-top:2px'}, sub):null),
-      h('div',{style:'width:21px;height:21px;border-radius:50%;flex-shrink:0;border:2px solid '+(sel?'var(--brand)':'var(--tx3)')+';'+(sel?'background:var(--brand);box-shadow:inset 0 0 0 3px var(--brand-dim)':'')})));
+      assistMarca(sel, quadrado)));
 }
+function assistChip(txt, sel, onclick){
+  return h('button',{style:'padding:9px 14px;border-radius:20px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid '+(sel?'var(--brand)':'var(--line)')+';background:'+(sel?'var(--brand-dim)':'var(--surf)')+';color:'+(sel?'var(--brand2)':'var(--tx)'),'aria-pressed':sel?'true':'false',onclick}, txt);
+}
+function assistRefNome(k){ const R=ASSIST_REFS[k]; return R? R.a+', '+R.ano : k; }
+function assistRefChips(refs){
+  return h('div',{style:'display:flex;flex-wrap:wrap;gap:6px;margin-top:9px'}, (refs||[]).filter(k=>ASSIST_REFS[k]).map(k=>
+    h('button',{class:'ass-ref',style:'font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:12px;border:1px solid var(--brand);background:transparent;color:var(--brand2);cursor:pointer','aria-label':'Ver estudo: '+assistRefNome(k),onclick:ev=>{ ev.stopPropagation(); ASSIST.refFolha(k); }}, '📄 '+assistRefNome(k))));
+}
+// "por que isso importa": explicação curta + estudos que sustentam a pergunta
+function assistPorque(chave, extra){
+  const q=ASSIST_PQ[chave]; if(!q) return null;
+  return h('div',{class:'ass-pq',style:'background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:12px;padding:12px 14px;margin:6px 0 4px'},
+    h('div',{class:'b700',style:'font-size:13px;color:var(--brand2);margin-bottom:4px'},'🔬 Por que isso importa'),
+    h('div',{class:'f13',style:'line-height:1.55;color:var(--tx2)'}, q.txt),
+    extra? h('div',{class:'f13',style:'line-height:1.55;color:var(--tx2);margin-top:6px'}, extra) : null,
+    q.refs.length? assistRefChips(q.refs) : null);
+}
+const ASSIST_USO = {pelland:'É a base da faixa de volume de cada músculo e do jeito de contar: meia série pros músculos que só ajudam.',
+  remmert:'Nenhum músculo passa de ~11 séries no mesmo treino; o que sobra vai pra outro dia.',
+  schoenfeld17:'Por isso as prioridades ganham séries a mais que o resto.',
+  schoenfeld16:'Cada músculo grande entra pelo menos 2x por semana.',
+  carga:'Força pede cargas altas e poucas repetições; hipertrofia usa faixas de 6 a 15.',
+  robinson:'A última série dos isolados vai até a falha ou vira drop set.',
+  refalo:'Nos compostos (e pra quem está começando) a ficha pede pra parar 1–2 reps antes da falha.',
+  singer:'Descanso de ~2 min no exercício principal, 90 s nos compostos e ~75 s nos isolados.',
+  nunes:'Compostos e prioridades vêm no começo do treino.',
+  maeo:'Preferência por exercícios com o músculo alongado, como o tríceps francês na polia.',
+  wolf:'As dicas pedem amplitude completa, com ênfase na parte alongada.',
+  plotkin:'Pode progredir subindo a carga ou as repetições, o que for possível no dia.',
+  wilson:'A bike entra nos dias de perna.',
+  eddens:'O cardio sempre vem depois da musculação.',
+  schumann:'Cardio moderado no fim não atrapalha o ganho de músculo.'};
+ASSIST.refFolha = function(k){
+  const R=ASSIST_REFS[k]; if(!R) return;
+  UI.folha('Estudo', [
+    h('div',{class:'b700',style:'font-size:15px;line-height:1.45'}, R.t),
+    h('div',{class:'f13 mut',style:'margin-top:6px'}, R.a+' ('+R.ano+') · '+R.r),
+    h('div',{class:'card',style:'margin-top:14px'},
+      h('div',{class:'b700',style:'font-size:13px;margin-bottom:4px'},'O que encontraram'),
+      h('div',{class:'f13',style:'line-height:1.55;color:var(--tx2)'}, R.ach),
+      ASSIST_USO[k]? h('div',{class:'b700',style:'font-size:13px;margin:12px 0 4px'},'Como a ficha usa isso') : null,
+      ASSIST_USO[k]? h('div',{class:'f13',style:'line-height:1.55;color:var(--tx2)'}, ASSIST_USO[k]) : null),
+    h('a',{class:'btn',href:R.url,target:'_blank',rel:'noopener noreferrer',style:'display:block;text-align:center;margin-top:14px;text-decoration:none'},'Abrir o estudo ↗'),
+    h('div',{class:'f12 mut2',style:'text-align:center;margin-top:8px'},'Abre o artigo no site da revista (em inglês).')]);
+};
 ASSIST._folhaProgresso = function(f){
   const tips=[
-    ['📈','Sobrecarga progressiva','Quando o peso atual ficar fácil, soma um pouco de carga ou uma repetição. É isso que faz o músculo evoluir.'],
-    ['✍️','Registre cada treino','Anote suas séries aqui no app. Ver os números subindo é o que mostra que tá dando certo.'],
-    ['⏱️','Respeite o descanso','O tempo de descanso entre as séries faz parte do treino, não pula.'],
-    ['📅','Constância vence','Treinar sempre, mesmo que um pouco menos, rende mais do que pegar pesado e sumir.']];
-  const corpo=[ h('div',{class:'f13 mut',style:'margin-bottom:12px;line-height:1.6'},'Sua ficha já está salva nas rotinas. Uns pontos rápidos pra tirar o máximo dela:') ];
+    ['📈','Progrida devagar','Quando fizer o topo da faixa de repetições em todas as séries com boa técnica, suba um pouco a carga. Se não der, subir repetições também funciona.'],
+    ['✍️','Registre cada treino','As séries anotadas aqui mostram se a carga está subindo. É assim que você sabe que a ficha está funcionando.'],
+    ['⏱️','Respeite o descanso','O tempo entre as séries já está em cada exercício e faz parte do treino.'],
+    ['📅','Constância vence','Treinar sempre, mesmo um pouco menos, rende mais do que pegar pesado e sumir. Depois de 8 a 12 semanas, gere uma ficha nova.']];
+  const corpo=[ h('div',{class:'f13 mut',style:'margin-bottom:12px;line-height:1.6'},'Sua ficha já está nas rotinas, com as notas de cada exercício. Pra tirar o máximo dela:') ];
   const c=h('div',{});
   tips.forEach((t,i)=>{ c.append(h('div',{class:'linha',style:'align-items:flex-start;gap:12px;padding:11px 0'+(i?';border-top:1px solid var(--surf2)':'')},
     h('div',{style:'font-size:22px;width:30px;text-align:center;flex-shrink:0'},t[0]),
     h('div',{class:'esp'}, h('div',{class:'b700',style:'font-size:14.5px'},t[1]), h('div',{class:'f13 mut',style:'margin-top:2px;line-height:1.55'},t[2])))); });
-  corpo.push(c, h('button',{class:'btn btn-p',style:'margin-top:16px',onclick:()=>UI.fechaFolha()},'Bora treinar 💪'));
+  corpo.push(c, assistRefChips(['plotkin']), h('button',{class:'btn btn-p',style:'margin-top:16px',onclick:()=>UI.fechaFolha()},'Bora treinar 💪'));
   UI.folha('Como evoluir com sua ficha', corpo);
+};
+// quantos exercícios a pessoa já faz (pra mostrar a opção de usar o histórico)
+ASSIST.qtdHistorico = function(){ try{ const hi=ASSIST._historico(); return Object.keys(hi.uso).length; }catch(e){ errAnota(e,'ASSIST.qtdHistorico'); return 0; } };
+ASSIST.excluidosLesao = function(r){
+  const loc=(ASSIST_LOCAL[r.local]||ASSIST_LOCAL.academia).k;
+  return ASSIST_KB.filter(k=>k[2].indexOf(loc)>=0 && ASSIST._evita(k[3], r.lesoes)).length;
 };
 
 TELAS.assistente = function(){
+  if(!ASSIST.resp) ASSIST.reset();
   const passo=ASSIST.passos[ASSIST.passo]; const r=ASSIST.resp;
   UI.topo(assistVoltar(), h('div',{class:'topo-tit',style:'font-size:18px'},'Assistente de ficha'));
   const m=$('#main'); m.innerHTML='';
-  const qi=ASSIST.passos.indexOf(passo)-1, qtot=7;
+  const qi=ASSIST.passos.indexOf(passo)-1, qtot=ASSIST.passos.length-2;
+  const titulo=(t,s)=>{ m.append(h('div',{class:'f12 mut2',style:'margin-bottom:4px'},'Pergunta '+(qi+1)+' de '+qtot), h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},t), s? h('div',{class:'f13 mut',style:'margin-bottom:14px;line-height:1.5'},s):null); };
 
   if(passo==='resultado'){ if(ASSIST.gerando) ASSIST._telaGerando(m); else ASSIST._resultado(m); return; }
 
@@ -10484,20 +11182,21 @@ TELAS.assistente = function(){
       h('div',{style:'text-align:center;padding:16px 0 6px'},
         h('div',{style:'font-size:44px'},'🧭'),
         h('div',{class:'b800',style:'font-size:24px;margin-top:8px'},'Monte sua ficha ideal'),
-        h('div',{class:'f13 mut',style:'margin:10px auto 0;max-width:310px;line-height:1.6'},'Responda umas perguntas rápidas e o ForgeX monta uma ficha completa, com os exercícios já escolhidos e prontos pra treinar.')));
+        h('div',{class:'f13 mut',style:'margin:10px auto 0;max-width:320px;line-height:1.6'},'São 8 perguntas rápidas. A ficha é montada com o mesmo método de um treino feito à mão, e cada escolha vem com o porquê e o estudo de onde saiu.')));
     const bl=h('div',{class:'card',style:'margin-top:18px'});
-    [['🎯','Feita pro seu objetivo','Músculo, gordura, força ou só começar'],
-     ['🏋️','Exercícios de verdade','Escolhidos da biblioteca conforme seu equipamento'],
-     ['🔁','Do seu jeito','Gere de novo, troque exercícios e edite tudo depois']].forEach((it,i)=>{
+    [['🎯','Na medida pro seu nível','Séries por semana de cada músculo dentro da faixa certa pra você'],
+     ['🔬','Baseada em estudos','Volume, frequência, intensidade e descanso com referência pra conferir'],
+     ['🧠','Revisada automaticamente','Uma checagem final ajusta o que sair da faixa antes de te mostrar'],
+     ['🔁','Do seu jeito','Usa o que você já faz, troca exercícios e você edita tudo depois']].forEach((it,i)=>{
       bl.append(h('div',{class:'linha',style:'padding:10px 0'+(i?';border-top:1px solid var(--surf2)':'')},
         h('div',{style:'font-size:21px;width:32px;text-align:center'},it[0]),
-        h('div',{class:'esp'}, h('div',{class:'b700',style:'font-size:14.5px'},it[1]), h('div',{class:'f13 mut',style:'margin-top:1px'},it[2]))));
+        h('div',{class:'esp'}, h('div',{class:'b700',style:'font-size:14.5px'},it[1]), h('div',{class:'f13 mut',style:'margin-top:1px;line-height:1.45'},it[2]))));
     });
     m.append(bl, assistBtn('Começar', true, ()=>ASSIST.prox()));
-    const ar=S.cfg.assistResp;
-    if(ar && ar.objetivo && ar.dias && ar.local){
-      m.append(h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ Object.assign(ASSIST.resp, ar); ASSIST.iniciarGeracao(); }},
-        '⚡ Gerar de novo com minhas respostas ('+(ASSIST_OBJ[ar.objetivo]?ASSIST_OBJ[ar.objetivo].t.split(' / ')[0]:'')+' · '+ar.dias+' dias)'));
+    const ar=ASSIST.normaliza(S.cfg && S.cfg.assistResp);
+    if(S.cfg && S.cfg.assistResp && ASSIST.completa(ar)){
+      m.append(h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ ASSIST.resp=ar; ASSIST.iniciarGeracao(); }},
+        '⚡ Gerar de novo com minhas respostas ('+ASSIST_OBJ[ar.objetivo].c+' · '+ar.dias+' dias)'));
     }
     return;
   }
@@ -10505,172 +11204,295 @@ TELAS.assistente = function(){
   m.append(assistProg(qi, qtot));
 
   if(passo==='objetivo'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Qual é o seu objetivo?'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'Isso define o tipo de treino e as repetições.'));
+    titulo('Qual é o seu objetivo?','Define as repetições, o descanso e se entra cardio.');
     Object.keys(ASSIST_OBJ).forEach(k=>{ const o=ASSIST_OBJ[k];
-      m.append(assistOpc(r.objetivo===k, ()=>{ r.objetivo=k; UI.refaz(); }, o.t, o.sub, o.ic)); });
-    m.append(assistBtn('Continuar', !!r.objetivo, ()=>ASSIST.prox()));
-    return;
-  }
-  if(passo==='frequencia'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Quantos dias por semana?'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'Seja realista. Constância vale mais que volume.'));
-    const rec = r.objetivo==='manter'?2 : r.objetivo==='forca'?4 : 5;
-    [[2,'2 a 3 dias','Full body, corpo inteiro por treino'],
-     [4,'4 dias','Superior e inferior alternados'],
-     [5,'5 a 6 dias','Push, pull e legs']].forEach(o=>
-      m.append(assistOpc(r.dias===o[0], ()=>{ r.dias=o[0]; UI.refaz(); }, o[1], o[2], null, o[0]===rec?'Recomendado':null)));
-    m.append(assistBtn('Continuar', !!r.dias, ()=>ASSIST.prox()));
-    return;
-  }
-  if(passo==='foco'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Algum foco muscular?'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'A ficha é equilibrada, mas dá pra reforçar um grupo.'));
-    [['equilibrado','Programa equilibrado','Sem reforço, tudo proporcional','equilibrado.webp','⚖️'],
-     ['peito','Peito','','peito.webp','🎽'],['costas','Costas','','costas.webp','🔺'],['ombros','Ombros','','ombros.webp','🏐'],
-     ['biceps','Braços','Bíceps e tríceps','bracos.webp','💪'],['quadriceps','Pernas','','pernas.webp','🦵'],['gluteos','Glúteos','','gluteos.webp','🍑']].forEach(o=>
-      m.append(assistOpcImg(r.foco===o[0], ()=>{ r.foco=o[0]; UI.refaz(); }, o[1], o[2], o[3], o[4])));
-    m.append(assistBtn('Continuar', true, ()=>ASSIST.prox()));
-    return;
-  }
-  if(passo==='cardio'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Quer cardio nos treinos?'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'Um bloquinho no fim ajuda no gasto calórico e no fôlego.'));
-    [['nao','Não, só musculação',''],
-     ['fim','Sim, no fim do treino','10 a 15 min de esteira ou bike']].forEach(o=>
-      m.append(assistOpc(r.cardio===o[0], ()=>{ r.cardio=o[0]; UI.refaz(); }, o[1], o[2])));
-    if(r.objetivo==='gordura') m.append(h('div',{class:'f12 mut2',style:'margin:2px 4px 0;line-height:1.5'},'Como seu objetivo é perder gordura, já colocamos cardio no fim de qualquer forma.'));
-    m.append(assistBtn('Continuar', !!r.cardio, ()=>ASSIST.prox()));
-    return;
-  }
-  if(passo==='local'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Onde você treina?'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'Isso define quais aparelhos entram na ficha.'));
-    Object.keys(ASSIST_LOCAL).forEach(k=>{ const o=ASSIST_LOCAL[k];
-      m.append(assistOpc(r.local===k, ()=>{ r.local=k; UI.refaz(); }, o.t, o.sub, o.ic)); });
-    m.append(assistBtn('Continuar', !!r.local, ()=>ASSIST.prox()));
-    return;
-  }
-  if(passo==='duracao'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Quanto tempo por treino?'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'Isso define quantos exercícios entram em cada dia.'));
-    [[30,'30 minutos','Treino enxuto, direto ao ponto'],
-     [45,'45 minutos','Equilíbrio entre volume e tempo'],
-     [60,'60+ minutos','Treino completo, mais volume']].forEach(o=>
-      m.append(assistOpc(r.duracao===o[0], ()=>{ r.duracao=o[0]; UI.refaz(); }, o[1], o[2], null, o[0]===45?'Recomendado':null)));
-    m.append(assistBtn('Continuar', !!r.duracao, ()=>ASSIST.prox()));
+      m.append(assistOpc(r.objetivo===k, ()=>{ r.objetivo=k; if(k==='gordura' && r.cardio===null) r.cardio=true; UI.refaz(); }, o.t, o.sub, o.ic)); });
+    m.append(assistPorque('objetivo'), assistBtn('Continuar', !!r.objetivo, ()=>ASSIST.prox()));
     return;
   }
   if(passo==='nivel'){
-    m.append(h('div',{class:'b800',style:'font-size:21px;margin-bottom:4px'},'Seu nível de experiência'),
-             h('div',{class:'f13 mut',style:'margin-bottom:16px'},'Opcional. Já deixamos no iniciante; mude só se quiser mais volume.'));
-    [['iniciante','Iniciante','Até 1 ano treinando, ou voltando agora'],
-     ['intermediario','Intermediário','1 a 3 anos de treino'],
-     ['avancado','Avançado','3+ anos, aguenta mais volume']].forEach(o=>
+    titulo('Há quanto tempo você treina?','Define quantas séries cada músculo recebe na semana.');
+    const fx=n=>{ const a=ASSIST_ALVO.M[n]; return '~'+a[0]+'–'+a[1]+' séries por músculo na semana'; };
+    [['iniciante','Iniciante','Até 1 ano treinando, ou voltando agora · '+fx('iniciante')],
+     ['intermediario','Intermediário','1 a 3 anos de treino constante · '+fx('intermediario')],
+     ['avancado','Avançado','3+ anos, cargas já altas · '+fx('avancado')]].forEach(o=>
       m.append(assistOpc(r.nivel===o[0], ()=>{ r.nivel=o[0]; UI.refaz(); }, o[1], o[2])));
-    m.append(assistBtn('Gerar minha ficha ✨', true, ()=>ASSIST.prox()));
+    m.append(assistPorque('nivel'), assistBtn('Continuar', !!r.nivel, ()=>ASSIST.prox()));
+    return;
+  }
+  if(passo==='dias'){
+    titulo('Quantos dias por semana?','Seja realista: constância vale mais que volume.');
+    const rec={iniciante:3, intermediario:4, avancado:5}[r.nivel]||4;
+    [[2,'2 dias','Full Body A/B · cada músculo 2x na semana'],
+     [3,'3 dias','Full Body A/B/C · cada músculo 2 a 3x'],
+     [4,'4 dias','Superior e inferior alternados · cada músculo 2x'],
+     [5,'5 dias','Superior/inferior 5x · foco em cima ou embaixo, conforme suas prioridades'],
+     [6,'6 dias','Push, pull e legs · cada músculo 2x']].forEach(o=>
+      m.append(assistOpc(r.dias===o[0], ()=>{ r.dias=o[0]; UI.refaz(); }, o[1], o[2], null, o[0]===rec?'Comum no seu nível':null)));
+    m.append(assistPorque('dias'), assistBtn('Continuar', !!r.dias, ()=>ASSIST.prox()));
+    return;
+  }
+  if(passo==='prioridades'){
+    titulo('Quer priorizar algum músculo?','Até 2. Eles ganham séries a mais e vêm primeiro no treino.');
+    const ps=r.prioridades||(r.prioridades=[]);
+    m.append(assistOpcImg(!ps.length, ()=>{ r.prioridades=[]; UI.refaz(); }, 'Equilibrado', 'Sem prioridade, tudo proporcional', 'equilibrado.webp', '⚖️'));
+    Object.keys(ASSIST_PRIO).forEach(k=>{ const q=ASSIST_PRIO[k], sel=ps.indexOf(k)>=0;
+      m.append(assistOpcImg(sel, ()=>{
+        if(sel) r.prioridades=ps.filter(x=>x!==k);
+        else if(ps.length>=2){ UI.toast('Até 2 prioridades: tire uma pra escolher outra'); return; }
+        else r.prioridades=ps.concat(k);
+        UI.refaz(); }, q.n, q.sub||'', q.img, q.ic, true)); });
+    m.append(h('div',{class:'f12 mut2',style:'margin:2px 4px 8px'}, ps.length? ps.length+' de 2 escolhidas: '+ps.map(p=>ASSIST_PRIO[p].n).join(' e ') : 'Nenhuma escolhida: ficha equilibrada'));
+    const ex=r.dias===5 && ps.length? 'Com 5 dias, '+(ASSIST.divisao(r)==='ul5i'? 'a ficha terá 3 treinos de perna e 2 de cima.' : 'a ficha terá 3 treinos de cima e 2 de perna.') : null;
+    m.append(assistPorque('prioridades', ex), assistBtn('Continuar', true, ()=>ASSIST.prox()));
+    return;
+  }
+  if(passo==='duracao'){
+    titulo('Quanto tempo de musculação por treino?','Sem contar o cardio, que (se tiver) soma por fora.');
+    let rec=60; try{ rec=ASSIST.tempoIdeal(r); }catch(e){ errAnota(e,'ASSIST.tempoIdeal') }
+    [[30,'30 minutos','Enxuto: só o essencial'],
+     [45,'45 minutos','Equilíbrio entre volume e tempo'],
+     [60,'60 minutos','Treino completo'],
+     [75,'75 minutos ou mais','Mais volume, pra quem aguenta']].forEach(o=>
+      m.append(assistOpc(r.duracao===o[0], ()=>{ r.duracao=o[0]; UI.refaz(); }, o[1], o[2]+' · ~'+ASSIST.exPorTempo(r, o[0])+' exercícios', null, o[0]===rec?'Já fecha o volume':null)));
+    m.append(assistPorque('duracao', 'Pra '+r.dias+' dias no nível '+(NIVEL_NOME[r.nivel]||'').toLowerCase()+(r.prioridades.length? ' com suas prioridades' : '')+', a partir de '+rec+' min o volume de todos os músculos já fecha a faixa. Com mais tempo, entram mais exercícios e séries.'),
+      assistBtn('Continuar', !!r.duracao, ()=>ASSIST.prox()));
+    return;
+  }
+  if(passo==='local'){
+    titulo('Onde você treina?','Só entram exercícios que existem no seu espaço.');
+    Object.keys(ASSIST_LOCAL).forEach(k=>{ const o=ASSIST_LOCAL[k];
+      m.append(assistOpc(r.local===k, ()=>{ r.local=k; if(ASSIST_CARDIO[r.cardioAp] && ASSIST_CARDIO[r.cardioAp].loc.indexOf(o.k)<0) r.cardioAp='variar'; UI.refaz(); }, o.t, o.sub, o.ic)); });
+    const nh=ASSIST.qtdHistorico();
+    if(nh) m.append(h('div',{style:'margin-top:4px'}, assistOpc(r.hist!==false, ()=>{ r.hist=r.hist===false; UI.refaz(); },
+      'Priorizar o que eu já faço', nh+' exercício'+(nh>1?'s':'')+' no seu histórico dos últimos 4 meses, incluindo os personalizados. Entram quando servem pro músculo do dia.', '🗂️', null, true)));
+    m.append(assistPorque('local'), assistBtn('Continuar', !!r.local, ()=>ASSIST.prox()));
+    return;
+  }
+  if(passo==='lesoes'){
+    titulo('Alguma lesão ou dor pra poupar?','Os exercícios que carregam a região saem da ficha.');
+    const ls=r.lesoes||(r.lesoes=[]);
+    m.append(assistOpc(!ls.length, ()=>{ r.lesoes=[]; UI.refaz(); }, 'Nenhuma', 'Pode usar todos os exercícios', '✅'));
+    Object.keys(ASSIST_LES).forEach(k=>{ const L=ASSIST_LES[k], sel=ls.indexOf(k)>=0;
+      m.append(assistOpc(sel, ()=>{ r.lesoes= sel? ls.filter(x=>x!==k) : ls.concat(k); UI.refaz(); }, L.n, 'Saem '+L.tira, L.ic, null, true)); });
+    if(ls.length){ const n=ASSIST.excluidosLesao(r); m.append(h('div',{class:'f12 mut2',style:'margin:2px 4px 8px'}, n+' exercício'+(n===1?'':'s')+' da base fica'+(n===1?'':'m')+' de fora; onde ficar algo que pede cuidado, a nota do exercício avisa.')); }
+    m.append(assistPorque('lesoes'), assistBtn('Continuar', true, ()=>ASSIST.prox()));
+    return;
+  }
+  if(passo==='cardio'){
+    titulo('Quer cardio nos treinos?','Um bloco no fim de cada treino, depois da musculação.');
+    m.append(assistOpc(r.cardio===false, ()=>{ r.cardio=false; UI.refaz(); }, 'Não, só musculação', ''),
+      assistOpc(r.cardio===true, ()=>{ r.cardio=true; UI.refaz(); }, 'Sim, no fim do treino', 'Ajuda no gasto calórico e no fôlego', null, r.objetivo==='gordura'?'Recomendado':null));
+    if(r.cardio===true){
+      const loc=(ASSIST_LOCAL[r.local]||ASSIST_LOCAL.academia).k;
+      const aps=['variar'].concat(Object.keys(ASSIST_CARDIO).filter(k=>ASSIST_CARDIO[k].loc.indexOf(loc)>=0));
+      if(aps.indexOf(r.cardioAp)<0) r.cardioAp='variar';
+      m.append(h('div',{class:'b700',style:'font-size:14px;margin:8px 0 8px'},'Aparelho'),
+        h('div',{style:'display:flex;flex-wrap:wrap;gap:8px'}, aps.map(k=>assistChip(k==='variar'? 'Variar (recomendado)' : ASSIST_CARDIO[k].n, r.cardioAp===k, ()=>{ r.cardioAp=k; UI.refaz(); }))),
+        r.cardioAp==='variar'? h('div',{class:'f12 mut2',style:'margin:8px 4px 0;line-height:1.5'}, (loc==='A'||loc==='B')? 'Bike nos dias de perna; esteira inclinada'+(loc==='A'?' ou escada':'')+' nos de cima.' : (loc==='C'? 'Caminhada rápida, com pular corda em alguns treinos de cima.' : 'Caminhada rápida.')) : null,
+        h('div',{class:'b700',style:'font-size:14px;margin:14px 0 8px'},'Minutos'),
+        h('div',{style:'display:flex;flex-wrap:wrap;gap:8px'}, [10,15,20,30].map(n=>assistChip(n+' min', r.cardioMin===n, ()=>{ r.cardioMin=n; UI.refaz(); }))));
+    }
+    m.append(h('div',{style:'margin-top:12px'}, assistPorque('cardio')), assistBtn('Gerar minha ficha ✨', typeof r.cardio==='boolean', ()=>ASSIST.prox()));
     return;
   }
 };
+// nota da prévia sem o que a linha de cima já mostra (faixa de reps, aquecimento, falha/drop)
+ASSIST.notaCurta = function(e){
+  if(e.cardio) return e.notas.split(' · ').slice(1).join(' · ');
+  const fora=['1 aquecimento leve antes (~50% da carga, 12 reps)','última até a falha','última: drop set (tire ~20% e vá até a falha)'];
+  return e.notas.split(' · ').slice(1).filter(p=>fora.indexOf(p)<0).join(' · ');
+};
+// ~quantos exercícios cabem (pra mostrar nas opções de tempo)
+ASSIST.exPorTempo = function(r, du){
+  const chave=JSON.stringify([r.objetivo, r.nivel, r.dias, r.prioridades, r.local, r.lesoes, du]);
+  ASSIST._exCache=ASSIST._exCache||{}; if(ASSIST._exCache[chave]) return ASSIST._exCache[chave];
+  const v=ASSIST._exPorTempo(r, du); ASSIST._exCache[chave]=v; return v;
+};
+ASSIST._exPorTempo = function(r, du){
+  const salvo=ASSIST._rnd;
+  try{ ASSIST.semente(5);
+    const f=ASSIST.monta(Object.assign({}, r, {duracao:du, cardio:false}));
+    const ns=f.rotinas.map(rot=>rot.ex.filter(e=>!e.cardio).length); const mn=Math.min(...ns), mx=Math.max(...ns);
+    return mn===mx? String(mn) : mn+'–'+mx;
+  }catch(e){ errAnota(e,'ASSIST.exPorTempo'); return '–'; }
+  finally{ ASSIST._rnd=salvo; }
+};
 
 ASSIST._telaGerando = function(m){
-  const r=ASSIST.resp; const split=ASSIST.split(); const cardioFim=(r.cardio==='fim')||r.objetivo==='gordura';
+  const f=ASSIST.ficha; if(!f){ ASSIST.gerando=false; ASSIST._resultado(m); return; }
+  const r=f.r, D=ASSIST_DIVISOES[f.div], a=ASSIST.alvo('peito', Object.assign({}, r, {prioridades:[]}));
+  const nHist=new Set(); f.rotinas.forEach(rot=>rot.ex.forEach(e=>{ if(e.hist) nHist.add(e.exId); }));
+  const nAj=f.log.length;
   const msgs=[
-    'Analisando seu objetivo: '+ASSIST_OBJ[r.objetivo].t.split(' / ')[0].toLowerCase(),
-    'Escolhendo a divisão ideal: '+SPLIT_NOME[split],
-    'Selecionando exercícios pra '+ASSIST_LOCAL[r.local].t.toLowerCase(),
-    'Ajustando o volume pro nível '+NIVEL_NOME[r.nivel].toLowerCase(),
-    (r.duracao? 'Encaixando no seu tempo de '+r.duracao+' min' : 'Definindo o tempo de cada treino'),
-    (r.foco!=='equilibrado'? 'Reforçando '+(FOCO_NOME[r.foco]||'').toLowerCase() : 'Equilibrando os grupos musculares'),
-    (cardioFim? 'Encaixando o cardio no fim' : 'Definindo séries e repetições'),
-    'Finalizando sua ficha'];
+    'Divisão: '+D.n+(D.foco? ' · '+D.foco.toLowerCase() : '')+' ('+r.dias+' dias)',
+    'Faixa de volume: '+a[0]+'–'+a[1]+' séries por músculo grande na semana',
+    r.prioridades.length? 'Prioridades: '+r.prioridades.map(p=>ASSIST_PRIO[p].n).join(' e ')+' (mais séries, primeiro no treino)' : 'Sem prioridade: músculos equilibrados',
+    'Exercícios pra '+ASSIST_LOCAL[r.local].t.toLowerCase()+(nHist.size? ' · '+nHist.size+' que você já faz' : ''),
+    r.lesoes.length? 'Poupando '+r.lesoes.map(l=>ASSIST_LES[l].n.toLowerCase()).join(', ')+': '+ASSIST.excluidosLesao(r)+' exercícios fora' : 'Compostos primeiro, isolados depois',
+    'Séries, repetições e descanso de cada exercício',
+    r.cardio? 'Cardio de '+r.cardioMin+' min no fim de cada treino' : 'Encaixando tudo em ~'+r.duracao+' min por treino',
+    'Revisão automática: '+(nAj? nAj+' ajuste'+(nAj>1?'s':'') : 'tudo dentro da faixa')];
   const ring=h('div',{style:'position:relative;width:84px;height:84px;margin:26px auto 0'},
     h('div',{class:'fx-ring'}),
     h('div',{style:'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px'},'🧭'));
   m.append(ring,
     h('div',{class:'b800',style:'font-size:22px;text-align:center;margin-top:20px'},'Montando sua ficha'),
-    h('div',{class:'f13 mut',style:'text-align:center;margin-top:4px'},'Personalizando cada treino pra você'));
-  const lista=h('div',{style:'margin:26px auto 0;max-width:330px'});
+    h('div',{class:'f13 mut',style:'text-align:center;margin-top:4px'},'Cada passo abaixo mostra o que entrou na sua ficha'));
+  const lista=h('div',{style:'margin:26px auto 0;max-width:340px'});
   msgs.forEach((t,i)=>{
     lista.append(h('div',{'data-row':String(i),style:'display:flex;align-items:center;gap:11px;padding:7px 0;opacity:.3;transition:opacity .35s'},
       h('span',{style:'width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0'},
         h('span',{'data-spin':String(i),class:'fx-mini-spin'}),
         h('span',{'data-chk':String(i),style:'display:none;color:var(--brand2);font-weight:800;font-size:15px'},'✓')),
-      h('div',{style:'font-size:13.5px'}, t)));
+      h('div',{style:'font-size:13.5px;line-height:1.4'}, t)));
   });
   m.append(lista);
-  const barOut=h('div',{style:'height:5px;background:var(--surf3);border-radius:3px;margin:26px auto 0;max-width:330px;overflow:hidden'});
+  const barOut=h('div',{style:'height:5px;background:var(--surf3);border-radius:3px;margin:26px auto 0;max-width:340px;overflow:hidden'});
   const barIn=h('div',{style:'height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:3px'});
   barOut.append(barIn); m.append(barOut);
 
   ASSIST._limpaTimers();
-  const dt=380, total=msgs.length*dt+460;
+  const dt=420, total=msgs.length*dt+460;
   try{ requestAnimationFrame(()=>{ barIn.style.transition='width '+total+'ms linear'; barIn.style.width='100%'; }); }catch(e){ barIn.style.width='100%'; }
   const done=(i)=>{ const s=m.querySelector('[data-spin="'+i+'"]'), c=m.querySelector('[data-chk="'+i+'"]'); if(s)s.style.display='none'; if(c)c.style.display='inline-flex'; };
   const acende=(i)=>{ const row=m.querySelector('[data-row="'+i+'"]'); if(row)row.style.opacity='1'; };
   acende(0);
-  msgs.forEach((t,i)=>{
-    if(i>0) ASSIST._genTimers.push(setTimeout(()=>{ acende(i); done(i-1); }, i*dt));
-  });
+  msgs.forEach((t,i)=>{ if(i>0) ASSIST._genTimers.push(setTimeout(()=>{ acende(i); done(i-1); }, i*dt)); });
   ASSIST._genTimers.push(setTimeout(()=>done(msgs.length-1), (msgs.length-1)*dt+320));
   ASSIST._genTimers.push(setTimeout(()=>{ ASSIST.gerando=false; if(UI.telaAtual==='assistente'){ UI.refaz(); window.scrollTo(0,0); } }, total));
 };
 
+// textos do relatório: cada decisão com o porquê e os estudos
+ASSIST.secoes = function(f){
+  const r=f.r, D=ASSIST_DIVISOES[f.div], obj=r.objetivo, niv=r.nivel, sec=[], {sem}=ASSIST.conta(f.rotinas);
+  const iso=obj==='hipertrofia'||obj==='gordura', princ=f.rotinas[0] && f.rotinas[0].ex[0];
+  const fx=p=>{ const e=f.rotinas.map(rot=>rot.ex.find(x=>!x.cardio && p(x))).find(Boolean); return e? e.fx[0]+'–'+e.fx[1] : null; };
+  const divTxt={full2:'Com 2 dias, cada treino trabalha o corpo inteiro: assim cada músculo ainda entra 2x por semana.',
+    full3:'Com 3 dias, cada treino trabalha o corpo inteiro, variando os exercícios: cada músculo entra 2 a 3x por semana.',
+    ul4:'Com 4 dias, os treinos alternam parte de cima e pernas: cada músculo entra 2x por semana, sem lotar nenhum treino.',
+    ul5s:'Com 5 dias, são 3 treinos de cima e 2 de pernas: a parte de cima ganha mais frequência e cada músculo entra 2x ou mais.',
+    ul5i:'Com 5 dias, são 3 treinos de pernas e 2 de cima, por causa das suas prioridades: glúteos e coxas entram 3x na semana.',
+    ppl6:'Com 6 dias, empurrar, puxar e pernas rodam 2x na semana: cada músculo entra 2x, com treinos mais curtos e focados.'}[f.div];
+  sec.push({ic:'🗓️', t:'Divisão: '+D.n+(D.foco? ' · '+D.foco : ''), txt:divTxt+' Com o mesmo volume, treinar mais dias muda pouco; os dias servem pra espalhar as séries.', refs:['schoenfeld16','pelland']});
+  const a=ASSIST.alvo('peito', Object.assign({}, r, {prioridades:[]}));
+  let vtxt='Pro nível '+(NIVEL_NOME[niv]||'').toLowerCase()+(obj==='manter'? ' com objetivo de se manter (dose menor)' : obj==='forca'? ' com foco em força (menos séries, mais carga)' : '')+', a faixa é de '+a[0]+' a '+a[1]+' séries por semana nos músculos grandes. Mais séries rendem mais, mas cada uma a mais rende menos que a anterior.';
+  if(r.prioridades.length){ const ap=ASSIST.alvo(ASSIST_PRIO[r.prioridades[0]].m[0], r); vtxt+=' As prioridades sobem pra '+ap[0]+'–'+ap[1]+'; os outros músculos podem ficar um pouco abaixo da faixa cheia pra caber no tempo.'; }
+  vtxt+=' A contagem dá 1 série pro músculo que faz o movimento e meia pros que ajudam.';
+  sec.push({ic:'📊', t:'Volume semanal', txt:vtxt, refs:['schoenfeld17','pelland']});
+  const teto=ASSIST_TETO[niv]||11;
+  sec.push({ic:'🧱', t:'Séries por treino', txt:'Nenhum músculo passa de ~'+teto+' séries no mesmo treino. Acima de ~11, o ganho a mais fica difícil de detectar; por isso o volume é dividido entre os dias.', refs:['remmert']});
+  if(obj==='manter') sec.push({ic:'🎚️', t:'Intensidade', txt:'Todas as séries param 2–3 repetições antes da falha: dá estímulo de sobra pra se manter, com pouco cansaço.', refs:['refalo']});
+  else if(niv==='iniciante') sec.push({ic:'🎚️', t:'Intensidade', txt:'Pare 1–2 repetições antes da falha em todas as séries enquanto aprende os movimentos. Perto da falha já vem quase todo o estímulo.', refs:['refalo','robinson']});
+  else if(iso) sec.push({ic:'🎚️', t:'Intensidade', txt:'Nos isolados, a última série vai até a falha ou vira drop set; nos compostos, pare 1–2 repetições antes. Chegar perto da falha é o que mais pesa pra hipertrofia, mas falhar em toda série quase não acrescenta.', refs:['robinson','refalo']});
+  else sec.push({ic:'🎚️', t:'Intensidade', txt:'O exercício principal tem uma série mais pesada e as outras com ~10% a menos, parando 1–2 repetições antes da falha. Pra força, chegar na falha não traz vantagem.', refs:['robinson','refalo']});
+  const fP=princ? princ.fx[0]+'–'+princ.fx[1] : '8–10', fC=fx(e=>ASSIST_PAPEL[e.papel][1] && !e.w), fI=fx(e=>!ASSIST_PAPEL[e.papel][1] && ASSIST_PAPEL[e.papel][2]<3);
+  sec.push({ic:'🔢', t:'Repetições e carga', txt:'Exercício principal: '+fP+' reps'+(fC? '; outros compostos: '+fC : '')+(fI? '; isolados: '+fI : '')+'. '+(obj==='forca'? 'Força máxima responde melhor a cargas altas, por isso o principal fica pesado.' : 'Pra hipertrofia, várias faixas funcionam se a série for puxada; os compostos ficam mais pesados e os isolados mais longos.'), refs:['carga']});
+  const dP=princ? princ.descanso : 120;
+  sec.push({ic:'⏱️', t:'Descanso', txt:'~'+(dP>=120? (dP/60)+' min' : dP+' s')+' no exercício principal e '+({forca:'2 min',gordura:'75 s',manter:'75 s'}[obj]||'90 s')+' nos outros compostos; '+(obj==='gordura'||obj==='manter'? '60 s' : '75 s')+' nos isolados. Descansar mais de 1 minuto ajudou um pouco a hipertrofia.', refs:['singer']});
+  sec.push({ic:'🔀', t:'Ordem e escolha', txt:'Compostos primeiro, isolados depois'+(r.prioridades.length? ', e suas prioridades na frente dentro de cada bloco' : '')+'. A preferência é por exercícios que alongam o músculo sob carga (como o tríceps acima da cabeça), e as notas pedem amplitude completa.', refs:['nunes','maeo','wolf']});
+  if(r.cardio){ const c=f.rotinas.map(rot=>rot.ex.find(e=>e.cardio)).filter(Boolean), aps=[...new Set(c.map(e=>ASSIST_CARDIO[e.ap].n.toLowerCase()))];
+    sec.push({ic:'🚴', t:'Cardio', txt:r.cardioMin+' min no fim de cada treino ('+aps.join(', ')+'). Musculação antes do aeróbico preserva melhor a força das pernas. No geral o aeróbico não atrapalhou a hipertrofia; um estudo mais antigo viu a corrida atrapalhar mais que a bike, por isso a bike vai nos dias de perna.', refs:['eddens','schumann','wilson']}); }
+  if(r.lesoes.length) sec.push({ic:'🩹', t:'Lesões', txt:r.lesoes.map(l=>ASSIST_LES[l].n+': saíram '+ASSIST_LES[l].tira+'.').join(' ')+' Onde ficou algo que pede cuidado, a nota do exercício avisa. Isso não substitui avaliação: se a dor é forte ou recente, procure um fisioterapeuta ou médico.', refs:[]});
+  const hist=[]; f.rotinas.forEach(rot=>rot.ex.forEach(e=>{ if(e.hist && !e.cardio && hist.indexOf(e.exId)<0) hist.push(e.exId); }));
+  if(hist.length) sec.push({ic:'🗂️', t:'O que você já faz', txt:hist.length+' exercício'+(hist.length>1?'s':'')+' da ficha '+(hist.length>1?'já estão':'já está')+' no seu histórico: '+hist.slice(0,6).map(id=>BIB.ex(id).n).join(', ')+(hist.length>6? ' e mais '+(hist.length-6) : '')+'. Você já sabe as cargas, então dá pra começar forte.', refs:[]});
+  sec.push({ic:'📈', t:'Como progredir', txt:'Quando fizer o topo da faixa em todas as séries com boa técnica, suba a carga um pouco (~2–5%). Se não der, subir repetições também funciona. Depois de 8 a 12 semanas, gere uma ficha nova pra variar o estímulo.', refs:['plotkin']});
+  return sec;
+};
+
 ASSIST._resultado = function(m){
   if(!ASSIST.ficha) ASSIST.gera();
-  const f=ASSIST.ficha, s=f.resumo;
+  const f=ASSIST.ficha, r=f.r, D=ASSIST_DIVISOES[f.div];
   const nome=(S.perfil && S.perfil.nome && S.perfil.nome!=='Atleta') ? S.perfil.nome : '';
+  const tMus=Math.round(Math.max(...f.rotinas.map(rot=>ASSIST.tempoDia(rot)))/60);
   m.append(h('div',{style:'text-align:center;padding:4px 0 2px'},
     h('div',{style:'font-size:38px'},'✅'),
     h('div',{class:'b800',style:'font-size:23px;margin-top:4px'}, nome? ('Tá pronta, '+nome+'!') : 'Sua ficha está pronta'),
-    h('div',{class:'f13 mut',style:'margin-top:6px'}, SPLIT_NOME[f.split]+' · '+f.rotinas.length+' treinos'+((f.split==='ppl'&&s.dias>=5)?' (roda 2x na semana)':''))));
-  // racional
+    h('div',{class:'f13 mut',style:'margin-top:6px'}, f.nome+' · '+f.rotinas.length+' treinos · ~'+tMus+' min'+(r.cardio? ' + '+r.cardioMin+' de cardio' : ''))));
+  const chk=ASSIST.checa(f), okTudo=chk.every(c=>c.ok);
   m.append(h('div',{style:'background:var(--brand-dim);border:1px solid var(--brand);border-radius:12px;padding:12px 14px;margin:14px 0;line-height:1.55',class:'f13'},
-    h('span',{style:'color:var(--brand2);font-weight:700'},'Por que essa ficha? '), ASSIST._racional(f)));
-  // resumo grid
+    h('span',{style:'color:var(--brand2);font-weight:700'},'Por que essa ficha? '),
+    ASSIST.secoes(f)[0].txt+' '+(okTudo? 'A revisão automática conferiu volume, frequência, séries por treino e tempo: tudo dentro da faixa.' : 'A revisão automática conferiu tudo; o que ficou fora da faixa está explicado abaixo.')));
   const chip=(rot,v)=>h('div',{style:'background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:11px 12px'},
-    h('div',{class:'f12 mut2'},rot), h('div',{class:'b700',style:'margin-top:2px;font-size:14px'},v));
+    h('div',{class:'f12 mut2'},rot), h('div',{class:'b700',style:'margin-top:2px;font-size:14px;line-height:1.35'},v));
   m.append(h('div',{style:'display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px'},
-    chip('Objetivo', ASSIST_OBJ[s.objetivo].t.split(' / ')[0]),
-    chip('Frequência', s.dias+(s.dias===2?' a 3 dias':s.dias===5?' a 6 dias':' dias')),
-    chip('Nível', NIVEL_NOME[s.nivel]),
-    chip('Foco', FOCO_NOME[s.foco]||'Equilibrado'),
-    s.cardio? chip('Cardio','No fim do treino'):null,
-    chip('Local', ASSIST_LOCAL[s.local].t)));
-  // volume por grupo
-  const vol={}; f.rotinas.forEach(rot=>rot.ex.forEach(e=>{ if(e.notas==='Finalizador')return; const g=BIB.ex(e.exId).g; vol[g]=(vol[g]||0)+e.series.length; }));
-  const arr=Object.keys(vol).map(k=>[k,vol[k]]).sort((a,b)=>b[1]-a[1]).slice(0,7);
-  const mx=arr.length?arr[0][1]:1;
-  const cv=h('div',{class:'card'}); cv.append(h('div',{class:'b700',style:'font-size:14px;margin-bottom:10px'},'Volume por grupo ',h('span',{class:'f12 mut2',style:'font-weight:400'},'· séries somando os treinos')));
-  arr.forEach(([g,n])=>{ cv.append(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:7px'},
-    h('div',{class:'f12',style:'width:82px;color:var(--tx2);flex-shrink:0'}, GRUPO_NOME[g]||g),
-    h('div',{style:'flex:1;height:8px;background:var(--surf3);border-radius:4px;overflow:hidden'}, h('div',{style:'height:100%;width:'+Math.round(n/mx*100)+'%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:4px'})),
-    h('div',{class:'f12 b700',style:'width:20px;text-align:right'}, String(n)))); });
+    chip('Objetivo', ASSIST_OBJ[r.objetivo].t), chip('Nível', NIVEL_NOME[r.nivel]),
+    chip('Frequência', r.dias+' dias por semana'), chip('Tempo', '~'+r.duracao+' min de musculação'),
+    chip('Prioridades', r.prioridades.length? r.prioridades.map(p=>ASSIST_PRIO[p].n).join(' e ') : 'Equilibrado'),
+    chip('Local', ASSIST_LOCAL[r.local].t),
+    r.lesoes.length? chip('Poupando', r.lesoes.map(l=>ASSIST_LES[l].n).join(', ')) : null,
+    r.cardio? chip('Cardio', r.cardioMin+' min no fim') : null));
+  // volume semanal por músculo, com a faixa ideal
+  const {sem}=ASSIST.conta(f.rotinas), pm=ASSIST.prioM(r);
+  const ms=Object.keys(ASSIST_MUSC).filter(k=>ASSIST_MUSC[k][1]!=='i' && ((sem[k] && sem[k].fr>0) || (ASSIST.alvo(k,r)||[0])[0]>0));
+  const esc=Math.max(...ms.map(k=>Math.max((sem[k]||{fr:0}).fr, (ASSIST.alvo(k,r)||[0,0])[1])))+2;
+  const cv=h('div',{class:'card ass-vol'});
+  cv.append(h('div',{class:'b700',style:'font-size:14px'},'Volume semanal por músculo'),
+    h('div',{class:'f12 mut2',style:'margin:3px 0 12px;line-height:1.45'},'Séries por semana, com meia série pros músculos que só ajudam. A barra é a sua ficha; a faixa clara atrás é o ideal pro seu nível'+(pm.size? '; ★ = prioridade' : '')+'.'));
+  ms.forEach(k=>{ const v=Math.round(((sem[k]||{}).fr||0)*10)/10, a=ASSIST.alvo(k,r), dentro=!a || (v>=a[0]-0.5 && v<=a[1]+0.5);
+    const faixa=a? h('div',{title:'Faixa ideal: '+a[0]+'–'+a[1],style:'position:absolute;top:0;bottom:0;left:'+(a[0]/esc*100)+'%;width:'+(Math.max(0.5,a[1]-a[0])/esc*100)+'%;background:rgba(255,255,255,.13);border-radius:3px'}) : null;
+    cv.append(h('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:9px'},
+      h('div',{class:'f12',style:'width:104px;color:var(--tx2);flex-shrink:0'}, (pm.has(k)?'★ ':'')+ASSIST_MUSC[k][0]),
+      h('div',{style:'flex:1;height:14px;background:var(--surf2);border-radius:4px;position:relative'}, faixa,
+        h('div',{style:'position:absolute;top:4px;height:6px;left:0;width:'+Math.min(100,v/esc*100)+'%;background:'+(dentro?'linear-gradient(90deg,var(--brand),var(--brand2))':'#e5a23a')+';border-radius:3px'})),
+      h('div',{class:'f12 b700',style:'width:34px;text-align:right'}, String(v).replace('.',',')))); });
+  cv.append(assistRefChips(['pelland','schoenfeld17']));
   m.append(cv);
+  // checagem final
+  const cc=h('div',{class:'card ass-chk'}); cc.append(h('div',{class:'b700',style:'font-size:14px;margin-bottom:8px'},'Checagem final'));
+  chk.forEach(c=>cc.append(h('div',{class:'linha',style:'align-items:flex-start;gap:9px;padding:4px 0'},
+    h('span',{style:'flex-shrink:0;font-weight:800;color:'+(c.aviso?'var(--tx3)':c.ok?'var(--brand2)':'#e5a23a')}, c.aviso?'ℹ':c.ok?'✓':'!'),
+    h('div',{class:'f13',style:'line-height:1.45'}, c.txt))));
+  if(chk.some(c=>!c.ok && c.k==='faixa')){ const ti=ASSIST.tempoIdeal(r), dicas=[];
+    if(ti>r.duracao) dicas.push(ti+' min por treino'); if(r.dias<6) dicas.push('mais 1 dia na semana');
+    if(dicas.length) cc.append(h('div',{class:'f12 mut2',style:'margin-top:6px;line-height:1.5'},'Pra fechar a faixa: '+dicas.join(' ou ')+'.')); }
+  if(f.log.length){
+    const lista=h('div',{style:'display:none;margin-top:8px'}, f.log.map(l=>h('div',{class:'f12 mut',style:'padding:3px 0;line-height:1.45'},'• '+l.txt)));
+    const bt=h('button',{class:'btn btn-mini',style:'margin-top:8px',onclick:()=>{ const ab=lista.style.display==='none'; lista.style.display=ab?'block':'none'; bt.textContent=ab?'Esconder ajustes':'Ver os '+f.log.length+' ajustes da revisão'; }},'Ver os '+f.log.length+' ajustes da revisão');
+    cc.append(bt, lista);
+  }
+  m.append(cc);
+  // como foi montada
+  m.append(h('div',{class:'b700',style:'font-size:15px;margin:10px 0 8px'},'Como a ficha foi montada'));
+  ASSIST.secoes(f).forEach(s=>m.append(h('div',{class:'card ass-sec',style:'padding:13px 14px'},
+    h('div',{class:'linha',style:'align-items:flex-start;gap:11px'},
+      h('div',{style:'font-size:20px;width:26px;text-align:center;flex-shrink:0'}, s.ic),
+      h('div',{class:'esp'}, h('div',{class:'b700',style:'font-size:14.5px'}, s.t),
+        h('div',{class:'f13',style:'margin-top:3px;line-height:1.55;color:var(--tx2)'}, s.txt),
+        s.refs.length? assistRefChips(s.refs) : null)))));
   // prévia
-  m.append(h('div',{class:'b700',style:'font-size:15px;margin:6px 0 4px'},'Prévia dos treinos'));
-  m.append(h('div',{class:'f12 mut2',style:'margin-bottom:10px;line-height:1.5'},'Toque no ⇄ pra trocar um exercício. Faça 1 ou 2 séries leves de aquecimento no primeiro de cada treino.'));
+  m.append(h('div',{class:'b700',style:'font-size:15px;margin:14px 0 4px'},'Prévia dos treinos'));
+  m.append(h('div',{class:'f12 mut2',style:'margin-bottom:10px;line-height:1.5'},'Toque no ⇄ pra trocar um exercício por outro que faz o mesmo papel. As notas vão junto pra ficha.'));
   f.rotinas.forEach((rot,ri)=>{
-    const card=h('div',{class:'card'});
-    card.append(h('div',{class:'linha',style:'margin-bottom:6px'},
-      h('div',{class:'b700 esp',style:'font-size:15px;color:var(--brand2)'}, rot.titulo),
-      h('div',{class:'f12 mut2'}, '~'+ASSIST._tempoMin(rot)+' min')));
+    const card=h('div',{class:'card ass-rot'});
+    card.append(h('div',{class:'linha',style:'margin-bottom:6px;align-items:flex-start'},
+      h('div',{class:'b700 esp',style:'font-size:15px;color:var(--brand2);line-height:1.35'}, rot.titulo),
+      h('div',{class:'f12 mut2',style:'flex-shrink:0;margin-left:8px'}, '~'+Math.round(ASSIST.tempoDia(rot)/60)+' min'+(ASSIST.cardioDia(rot)? ' + '+ASSIST.cardioDia(rot)/60 : ''))));
     rot.ex.forEach((e,ei)=>{
-      const x=BIB.ex(e.exId), ser=e.series.length, val=e.series[0]?e.series[0].reps:'';
-      const alvo = x.t==='tempo' ? (Number(val)>=120 ? Math.round(Number(val)/60)+' min' : val+'s') : (val+' reps');
-      card.append(h('div',{class:'linha',style:'padding:5px 0'},
+      const x=BIB.ex(e.exId), s=ASSIST.series(e);
+      const alvo= e.cardio? e.min+' min' : (s.filter(q=>q.tipo!=='W').length+' × '+e.fx[0]+'–'+e.fx[1]+(e.uni?' cada lado':''));
+      const tag=(t)=>h('span',{style:'color:var(--brand2);font-size:10.5px;font-weight:700;margin-left:6px;border:1px solid var(--brand);border-radius:8px;padding:1px 6px;white-space:nowrap'}, t);
+      card.append(h('div',{class:'linha ass-ex',style:'padding:6px 0;align-items:flex-start'+(ei?';border-top:1px solid var(--surf2)':'')},
         thumbEl(e.exId),
-        h('div',{class:'esp'},
-          h('div',{style:'font-size:14px'}, x.n, e.notas==='Finalizador'? h('span',{style:'color:var(--brand2);font-size:10.5px;font-weight:700;margin-left:6px;border:1px solid var(--brand);border-radius:8px;padding:1px 6px'},'CARDIO'):null),
-          h('div',{class:'f12 mut',style:'margin-top:1px'}, ser+' × '+alvo)),
-        h('button',{style:'background:none;border:none;color:var(--tx3);font-size:18px;padding:6px;cursor:pointer;flex-shrink:0',title:'Trocar exercício',onclick:()=>ASSIST.trocaExercicio(ri,ei)},'⇄')));
+        h('div',{class:'esp',style:'min-width:0'},
+          h('div',{style:'font-size:14px;line-height:1.35'}, x.n, e.cardio? tag('CARDIO') : null, e.prio? tag('★') : null, e.hist && !e.cardio? tag('VOCÊ JÁ FAZ') : null),
+          h('div',{class:'f12 mut',style:'margin-top:1px'}, alvo+(e.w? ' · +1 aquecimento' : '')+(e.tec==='F'? ' · última até a falha' : e.tec==='D'? ' · última: drop set' : '')+(e.cardio? '' : ' · '+e.descanso+' s')),
+          ASSIST.notaCurta(e)? h('div',{class:'f12 mut2',style:'margin-top:2px;line-height:1.4'}, ASSIST.notaCurta(e)) : null),
+        h('button',{style:'background:none;border:none;color:var(--tx3);font-size:18px;padding:6px;cursor:pointer;flex-shrink:0','aria-label':'Trocar '+x.n,title:'Trocar exercício',onclick:()=>ASSIST.trocaExercicio(ri,ei)},'⇄')));
     });
     m.append(card);
   });
   m.append(
     h('button',{class:'btn btn-p',style:'margin-top:8px',onclick:()=>ASSIST.salvar()},'Salvar ficha nas minhas rotinas'),
-    h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ ASSIST.gera(); UI.refaz(); window.scrollTo(0,0); }},'🔁 Gerar tudo de novo'),
-    h('div',{class:'f12 mut2',style:'text-align:center;margin-top:12px;line-height:1.5'},'Ao salvar, os treinos viram uma pasta nas suas rotinas. Depois é só editar cargas, séries e o que quiser.'));
+    h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ ASSIST.gera(); UI.refaz(); window.scrollTo(0,0); }},'🔁 Gerar de novo (outros exercícios)'),
+    h('div',{class:'f12 mut2',style:'text-align:center;margin-top:12px;line-height:1.5'},'Ao salvar, os treinos viram a pasta "'+f.nome+'" nas suas rotinas. Depois é só editar cargas, séries e o que quiser.'));
+  // referências
+  const usadas=[]; ASSIST.secoes(f).forEach(s=>s.refs.forEach(k=>{ if(usadas.indexOf(k)<0) usadas.push(k); })); ['pelland','schoenfeld17'].forEach(k=>{ if(usadas.indexOf(k)<0) usadas.push(k); });
+  const rf=h('div',{class:'card ass-refs',style:'margin-top:16px'}); rf.append(h('div',{class:'b700',style:'font-size:14px;margin-bottom:6px'},'Referências'));
+  usadas.forEach(k=>{ const R=ASSIST_REFS[k];
+    rf.append(h('button',{class:'menu-op',style:'text-align:left;display:block;width:100%',onclick:()=>ASSIST.refFolha(k)},
+      h('div',{class:'f13 b700'}, R.a+' ('+R.ano+')'), h('div',{class:'f12 mut',style:'margin-top:2px;line-height:1.4'}, R.t+'. '+R.r))); });
+  m.append(rf);
 };
 TELAS.explorar = function(){
   UI.topo(UI.btVoltar(), h('div',{class:'topo-tit',style:'font-size:20px'},'Explorar'));

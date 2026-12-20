@@ -46,6 +46,7 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t22_nota_troca | Trocar exercicio tira a nota do que saiu (treino, ficha e duelo) e devolve se voltar |
 | t23_lembrete_ja_treinou | Lembrete nao toca em quem ja treinou no dia (vale desde o comeco do treino) |
 | t24_panturrilha_em_pe | Panturrilha em pe de volta (a da maquina vira apelido dela, sem perder historico) |
+| t25_assistente | Assistente de ficha: perguntas com o porque e os estudos, relatorio, historico, lesoes, troca, gravacao e respostas antigas |
 
 ## Ao mudar a versao
 

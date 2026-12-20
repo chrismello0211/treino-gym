@@ -123,14 +123,15 @@ def rodar(pw, R):
               w:rs.every(r=>r.ex.every((e,i)=>e.series.every((q,j)=>q.tipo!=='W' || (i===0 && j===0)))),
               cardio:rs.every(r=>{ const c=r.ex[r.ex.length-1]; return BIB.ex(c.exId).t==='tempo' && c.series.length===1 && c.series[0].reps==='1200'; }),
               notas:rs.every(r=>r.ex.every(e=>e.notas && e.notas.length<=300)),
-              fd:rs.some(r=>r.ex.some(e=>e.series.some(q=>q.tipo==='F'))) && rs.some(r=>r.ex.some(e=>e.series.some(q=>q.tipo==='D'))),
+              f:rs.some(r=>r.ex.some(e=>e.series.some(q=>q.tipo==='F'))), d:rs.some(r=>r.ex.some(e=>e.series.some(q=>q.tipo==='D'))),
+              top:rs.some(r=>r.ex.some(e=>/série a mais pesada/.test(e.notas))),
               pid:pa.id, rids:rs.map(r=>r.id),
               folha:document.querySelector('#folha').classList.contains('on') && document.querySelector('#folha').innerText.indexOf('Como evoluir')>=0,
               resp:S.cfg.assistResp}; })()""")
         R.ok('salvar: 1 pasta no topo, aberta, com 5 rotinas em ordem', s['pastas'] == 1 and s['topo'] and s['aberta'] and s['n'] == 5 and s['ordens'] == [0, 1, 2, 3, 4], s)
         R.ok('...titulos numerados com os musculos do dia', all(t.startswith(str(i + 1) + ' · ') and ' — ' in t for i, t in enumerate(s['titulos'])), s['titulos'])
         R.ok('...aquecimento so no 1o exercicio, cardio de 20 min no fim, notas em tudo', s['w'] and s['cardio'] and s['notas'])
-        R.ok('...isolados com a ultima ate a falha (F) e drop set (D)', s['fd'])
+        R.ok('...intermediario: isolados com a ultima ate a falha, sem drop set nem serie mais pesada (instrucao simples)', s['f'] and not s['d'] and not s['top'], s)
         nuvem = espera(p, "true", 0.1) and all(_na_nuvem(p, A, c) for c in ['/pastas/' + s['pid']] + ['/rotinas/' + i for i in s['rids']])
         R.ok('...vai pra nuvem (pasta + 5 rotinas) e abre as dicas de progressao', nuvem and s['folha'], [g for g in A.fb.gravacoes if 'rotinas' in g[1] or 'pastas' in g[1]][:3])
         R.ok('...e guarda as respostas no formato novo', s['resp'] and s['resp'].get('prioridades') == ['gluteos', 'costas'] and s['resp'].get('lesoes') == ['ombro'] and s['resp'].get('cardio') is True, s['resp'])
@@ -156,6 +157,15 @@ def rodar(pw, R):
         R.ok('5 dias sem prioridade: foco superior como a ficha da Lais (bike nos de perna, escada antes de outro dia de cima)',
              ui['div'] == 'ul5s' and ui['ap'] == ['esteira', 'bike', 'esteira', 'bike', 'escada'], ui)
         R.ok('...todo treino abre com um composto, aquecimento e 2 min de descanso, e nenhum musculo passa de 11 series', all(ui['princ']) and ui['teto'] <= 11, ui)
+        niv = p.evaluate("""(()=>{ const out={}; ['iniciante','intermediario','avancado'].forEach(n=>{ ASSIST.semente(9);
+            const f=ASSIST.monta({objetivo:'hipertrofia', nivel:n, dias:4, duracao:60, local:'academia', prioridades:[], lesoes:[], cardio:false});
+            const ex=[].concat(...f.rotinas.map(r=>r.ex)), sr=[].concat(...ex.map(e=>ASSIST.series(e)));
+            out[n]={f:sr.some(q=>q.tipo==='F'), d:sr.some(q=>q.tipo==='D'), top:ex.some(e=>/série a mais pesada/.test(e.notas)), jargao:ex.some(e=>/escápula|coluna neutra|dorsal|alongamento\\)/.test(e.notas))}; });
+            ASSIST.semente(null); return out; })()""")
+        R.ok('iniciante: sem falha, sem drop set e sem serie mais pesada', not niv['iniciante']['f'] and not niv['iniciante']['d'] and not niv['iniciante']['top'], niv)
+        R.ok('intermediario: so "ultima ate a falha" (nada de drop set ou serie mais pesada)', niv['intermediario']['f'] and not niv['intermediario']['d'] and not niv['intermediario']['top'], niv)
+        R.ok('avancado: falha, drop set e 1a serie mais pesada', niv['avancado']['f'] and niv['avancado']['d'] and niv['avancado']['top'], niv)
+        R.ok('dicas em linguagem simples (sem escapula, coluna neutra, dorsal)', not any(v['jargao'] for v in niv.values()), niv)
         # troca rapida no treino continua sugerindo os classicos (agora da base do assistente)
         p.evaluate("ATIVO.comeca('r0')"); p.wait_for_timeout(600)
         p.evaluate("trocaRapida(S.ativo.ex[0])"); p.wait_for_timeout(500)

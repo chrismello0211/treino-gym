@@ -769,7 +769,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.47.0';
+const APP_VER='11.47.1';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -4738,21 +4738,19 @@ ACAD.folha = function(atual, aoEscolher, semFechar){
 
 /* ---------- o que mudou desde a ultima vez ---------- */
 const NOVIDADES = {
-  V: 7,     // subir este numero faz a folha aparecer de novo (UMA vez por pessoa). Nao subir a cada versao.
+  V: 8,     // subir este numero faz a folha aparecer de novo (UMA vez por pessoa). Nao subir a cada versao.
   ITENS: [
-    ['\u2694\ufe0f','Placar do duelo oficial',
-     'O resultado agora é calculado no servidor: todo mundo vê o mesmo placar. No duelo, toque em "?" para ver como cada exercício é decidido.'],
-    ['\ud83d\udd14','Lembrete de treino e resumo semanal',
-     'Em Ajustes: escolha os dias e o horário do lembrete e receba, toda segunda, o resumo da sua semana.'],
-    ['\ud83d\udd12','Conta privada',
-     'Em Ajustes: só seguidores que você aprovar veem seus treinos. Quem já te segue continua vendo.'],
-    ['\ud83d\udca1','Carga sugerida',
-     'Bateu 12 repetições em todas as séries? No próximo treino o app sugere a carga seguinte.'],
-    ['\ud83d\udc40','Duelo no feed',
-     'Quem te segue pode tocar no duelo da sua publicação e ver o resultado completo.'],
-    ['\u2728','Mais fácil de usar',
-     'Botões maiores no treino, Início mais leve e recordes mais precisos.']
+    ['\ud83e\udded','Assistente de ficha novo',
+     'Na aba Treino, toque em "Montar ficha com o assistente": 8 perguntas e a ficha sai com séries, descanso e cardio na medida do seu nível. Cada escolha vem explicada, com o estudo de onde saiu.'],
+    ['\ud83c\udfaf','Do seu jeito',
+     'Priorize até 2 músculos, poupe ombro, joelho ou lombar, e a ficha usa os exercícios que você já faz, inclusive os personalizados.'],
+    ['\ud83d\udd0d','Revisada antes de chegar em você',
+     'Uma checagem confere o volume de cada músculo, as séries por treino e o tempo. Dá pra trocar qualquer exercício antes de salvar.'],
+    ['\u2728','Ajustes',
+     'Trocar um exercício não leva mais a nota do anterior, e o lembrete não toca se você já treinou no dia.']
   ],
+  // botao extra na folha (opcional): leva direto pra novidade principal
+  ACAO: {txt:'\ud83e\udded Montar minha ficha', fn:()=>ASSIST.abre()},
   deveMostrar(){
     if(!S.perfil || !S.perfil.nome) return false;          // quem nunca usou nao tem novidade
     if(!Object.keys(S.treinos||{}).length) return false;   // nem quem nunca treinou
@@ -4777,7 +4775,8 @@ const NOVIDADES = {
           h('div',{class:'nov-d'}, txt))));
     });
     corpo.push(h('div',{style:'height:14px'}));
-    corpo.push(h('button',{class:'btn btn-p',onclick:()=>{ NOVIDADES.marca(); UI.fechaFolha(); }},'Bora treinar'));
+    if(NOVIDADES.ACAO) corpo.push(h('button',{class:'btn btn-p',style:'margin-bottom:10px',onclick:()=>{ NOVIDADES.marca(); UI.fechaFolha(); NOVIDADES.ACAO.fn(); }}, NOVIDADES.ACAO.txt));
+    corpo.push(h('button',{class:'btn'+(NOVIDADES.ACAO?'':' btn-p'),onclick:()=>{ NOVIDADES.marca(); UI.fechaFolha(); }},'Bora treinar'));
     UI.folha('Novidades no ForgeX', corpo, null, ()=>NOVIDADES.marca());
   }
 };
@@ -10274,41 +10273,41 @@ function montaRotinaPack(mod, pastaId){
 // Regra: so ids VISIVEIS no catalogo (sem "oc") e nunca uma origem do EX_ALIAS (o verify.mjs confere).
 const ASSIST_KB = [
   ["peito__supino-na-maquina","peito_h","A","o","desça controlando (2 s), costas coladas no banco",{"f":"maq"}],
-  ["peito__supino-vertical-pegada-neutra-maquina","peito_h","A","","pegada neutra, cotovelos a ~45° do corpo",{"f":"maq"}],
-  ["peito__supino-reto-com-halteres","peito_h","ABC","ao","desça os halteres até a linha do peito, alongando bem",{"f":"hal"}],
-  ["peito__supino","peito_h","AB","tO","barra na linha do mamilo, escápulas fechadas, pés firmes",{"f":"barra"}],
+  ["peito__supino-vertical-pegada-neutra-maquina","peito_h","A","","pegada neutra, cotovelos um pouco fechados",{"f":"maq"}],
+  ["peito__supino-reto-com-halteres","peito_h","ABC","ao","desça os halteres até a altura do peito",{"f":"hal"}],
+  ["peito__supino","peito_h","AB","tO","barra desce na altura do peito, ombros pra trás, pés firmes",{"f":"barra"}],
   ["calistenia__flexao","peito_h","CP","o","corpo reto como prancha, peito quase no chão",{"f":"flex"}],
   ["calistenia__flexao-de-joelhos","peito_h","CP","o","joelhos no chão, quadril alinhado com o tronco",{"f":"flex"}],
-  ["peito__supino-inclinado-com-halteres","peito_inc","ABC","ao","banco a ~30°, desça até sentir o peito alongar",{"f":"hal"}],
-  ["peito__supino-inclinado-aparelho-articulado","peito_inc","A","o","desça controlando (2–3 s)",{"f":"maq"}],
+  ["peito__supino-inclinado-com-halteres","peito_inc","ABC","ao","banco pouco inclinado, desça até sentir o peito esticar",{"f":"hal"}],
+  ["peito__supino-inclinado-aparelho-articulado","peito_inc","A","o","desça devagar (2 s)",{"f":"maq"}],
   ["peito__supino-incliado-maquina","peito_inc","A","o","desça controlando, sem bater no fim",{"f":"maq"}],
-  ["peito__supino-inclinado-no-smith","peito_inc","A","o","banco a ~30°, barra desce no alto do peito",{"f":"barra"}],
-  ["peito__supino-inclinado-com-barra","peito_inc","AB","tO","banco a ~30°, escápulas fechadas",{"f":"barra"}],
+  ["peito__supino-inclinado-no-smith","peito_inc","A","o","banco pouco inclinado, barra desce no alto do peito",{"f":"barra"}],
+  ["peito__supino-inclinado-com-barra","peito_inc","AB","tO","banco pouco inclinado, ombros pra trás",{"f":"barra"}],
   ["calistenia__flexao-declinada","peito_inc","CP","to","pés no sofá ou cadeira, desça devagar",{"f":"flex"}],
-  ["peito__voador-maquina","peito_iso","A","a","abra até sentir o peito alongar, feche sem bater as mãos"],
+  ["peito__voador-maquina","peito_iso","A","a","abra até sentir o peito esticar, feche sem bater as mãos"],
   ["peito__crucifixo-no-cross-em-pe","peito_iso","AB","a","polias na altura do ombro, braços levemente dobrados, abra bem"],
   ["peito__cross-over-polia-baixa","peito_iso","AB","","de baixo pra cima, mãos se encontram na altura do queixo"],
-  ["peito__crucifixo-com-halteres","peito_iso","ABC","aO","cotovelos levemente dobrados, abra até alongar sem dor"],
+  ["peito__crucifixo-com-halteres","peito_iso","ABC","aO","cotovelos um pouco dobrados, abra até onde não doer"],
   ["costas__puxada-alta","costas_v","AB","","pegada aberta, puxe até o queixo com o peito aberto"],
   ["costas__puxada-alta-com-triangulo","costas_v","AB","","pegada neutra, cotovelos pra baixo e pra trás"],
   ["costas__puxada-maquina","costas_v","A","","puxe com os cotovelos, sem balançar o tronco"],
   ["costas__barra-fixa","costas_v","AB","t","desça até esticar os braços, suba até o queixo passar a barra"],
   ["funcional__puxada-com-faixa-elastica","costas_v","C","","elástico preso no alto (porta), puxe os cotovelos até a cintura"],
-  ["costas__remada-beixa-no-pulley-triangulo","costas_h","AB","","leve o triângulo até o umbigo, peito aberto",{"f":"cabo"}],
-  ["costas__remada-sentada-com-cabo","costas_h","AB","","puxe com os cotovelos, segure 1 s com as escápulas juntas",{"f":"cabo"}],
-  ["costas__remada-maquina-pronada","costas_h","A","","peito apoiado; segure 1 s com as escápulas juntas",{"f":"maq"}],
-  ["costas__remada-articulada","costas_h","A","","segure 1 s com as escápulas fechadas",{"f":"maq"}],
-  ["costas__remada-curvada-com-barra","costas_h","AB","tL","tronco inclinado ~45°, coluna neutra, barra até o umbigo",{"f":"barra"}],
+  ["costas__remada-beixa-no-pulley-triangulo","costas_h","AB","","puxe o triângulo até a barriga, peito aberto",{"f":"cabo"}],
+  ["costas__remada-sentada-com-cabo","costas_h","AB","","puxe com os cotovelos e segure 1 s",{"f":"cabo"}],
+  ["costas__remada-maquina-pronada","costas_h","A","","peito apoiado, puxe e segure 1 s",{"f":"maq"}],
+  ["costas__remada-articulada","costas_h","A","","puxe e segure 1 s",{"f":"maq"}],
+  ["costas__remada-curvada-com-barra","costas_h","AB","tL","tronco inclinado, costas retas, barra até a barriga",{"f":"barra"}],
   ["costas__remada-com-banco-inclinado-com-haltres","costas_h","ABC","","peito apoiado no banco inclinado, puxe os cotovelos pra trás",{"f":"hal"}],
   ["costas__remanda-unil-com-apoio-banco","costas_h","ABC","u","mão e joelho no banco, puxe o halter até o quadril",{"f":"hal"}],
-  ["costas__remada-curvada-com-halteres","costas_h","ABC","l","tronco inclinado, coluna neutra, halteres até o quadril",{"f":"hal"}],
+  ["costas__remada-curvada-com-halteres","costas_h","ABC","l","tronco inclinado, costas retas, halteres até o quadril",{"f":"hal"}],
   ["funcional__remada-sentada-com-faixa","costas_h","C","","elástico preso nos pés, puxe até o abdômen",{"f":"elas"}],
   ["calistenia__remada-invertida-na-mesa","costas_h","P","","deite sob uma mesa firme e puxe o peito até a borda",{"f":"corpo"}],
   ["calistenia__remada-com-o-peso-do-corpo-na-porta","costas_h","P","","segure a toalha presa na maçaneta e puxe o corpo",{"f":"corpo"}],
-  ["costas__pulldown-com-corda","costas_iso","AB","a","braços quase esticados, leve a corda até a coxa; deixe o dorsal alongar em cima"],
-  ["costas__pullover-na-maquina-de-alavanca","costas_iso","A","a","dorsal no alongamento, sem dobrar o cotovelo"],
+  ["costas__pulldown-com-corda","costas_iso","AB","a","braços quase esticados, leve a corda até a coxa e volte devagar"],
+  ["costas__pullover-na-maquina-de-alavanca","costas_iso","A","a","braços quase esticados, movimento amplo"],
   ["costas__pullover-com-cabo","costas_iso","AB","a","braços quase esticados, arco amplo"],
-  ["peito__pullover-com-haltere","costas_iso","ABC","aO","braços quase esticados, desça até alongar o dorsal",{"m":{"costas":1,"peito":0.5}}],
+  ["peito__pullover-com-haltere","costas_iso","ABC","aO","braços quase esticados, desça o halter atrás da cabeça devagar",{"m":{"costas":1,"peito":0.5}}],
   ["ombros__desenvolvimento-de-ombros-na-maquina","ombro_comp","A","O","não trave os cotovelos em cima"],
   ["ombros__desenvolvimento-com-halteres","ombro_comp","ABC","O","desça até a altura das orelhas, suba sem bater os halteres"],
   ["ombros__desenvolvimento-sentado-com-halteres","ombro_comp","ABC","O","costas apoiadas, desça até a altura das orelhas"],
@@ -10316,7 +10315,7 @@ const ASSIST_KB = [
   ["calistenia__flexao-em-pivo","ombro_comp","CP","O","quadril alto (V invertido), desça a cabeça entre as mãos",{"m":{"ombro_ant":1,"triceps":0.5}}],
   ["ombros__elevacao-lateral-de-bracos-com-halteres","ombro_lat","ABC","o","suba até a linha do ombro, cotovelos levemente dobrados"],
   ["ombros__elevacao-lateral-na-maquina","ombro_lat","A","o","suba até a linha do ombro e desça controlando"],
-  ["ombros__elevacao-unilateral-no-cross","ombro_lat","AB","auo","cabo passando por trás do corpo (alongamento)"],
+  ["ombros__elevacao-unilateral-no-cross","ombro_lat","AB","auo","cabo passando por trás do corpo, suba até a linha do ombro"],
   ["ombros__elevacao-lateral-com-halteres-sentado","ombro_lat","ABC","o","sentado, sem balançar o tronco"],
   ["funcional__elevacao-lateral-de-bracos","ombro_lat","P","o","use garrafas d'água como carga; suba até a linha do ombro"],
   ["trapezio__voador-na-maquina-para-deltoides-posteriores","ombro_post","A","","abra os braços sem jogar o tronco"],
@@ -10324,13 +10323,13 @@ const ASSIST_KB = [
   ["ombros__crucifixo-i-nvertido-polia-alta","ombro_post","AB","","cabos cruzados, abra os braços na altura do ombro"],
   ["ombros__crucifixo-inverso-no-banco-inclinado","ombro_post","ABC","","peito apoiado no banco, abra os braços sem subir os ombros"],
   ["funcional__remada-afastada-com-banda-de-resistencia","ombro_post","C","","cotovelos altos, abra o elástico na altura do peito",{"m":{"ombro_post":1,"costas":0.5}}],
-  ["triceps__triceps-frances-na-polia-com-corda","triceps_over","AB","aO","de costas pra polia, cotovelos altos; alongue bem embaixo"],
+  ["triceps__triceps-frances-na-polia-com-corda","triceps_over","AB","aO","de costas pra polia, cotovelos apontando pra cima"],
   ["triceps__triceps-frances-com-halteres","triceps_over","ABC","aO","halter atrás da cabeça, cotovelos apontando pra cima"],
   ["funcional__triceps-frances-com-faixa-elastica-acima-da-cabeca","triceps_over","C","aO","elástico preso embaixo, estenda acima da cabeça"],
   ["triceps__triceps-pulley-corda","triceps_push","AB","","cotovelos colados ao corpo, abra a corda embaixo"],
   ["triceps__triceps-pulley-barra-v","triceps_push","AB","","cotovelos colados ao corpo"],
-  ["triceps__triceps-testa-com-barra","triceps_push","AB","a","desça a barra atrás da cabeça (alongamento)"],
-  ["triceps__triceps-testa-com-halteres","triceps_push","ABC","a","desça os halteres ao lado da cabeça"],
+  ["triceps__triceps-testa-com-barra","triceps_push","AB","a","cotovelos parados, desça a barra devagar até a testa"],
+  ["triceps__triceps-testa-com-halteres","triceps_push","ABC","a","cotovelos parados, desça os halteres devagar ao lado da cabeça"],
   ["triceps__extensao-de-triceps-na-maquina","triceps_push","A","","cotovelos fixos, estenda até o fim"],
   ["calistenia__mergulho-de-triceps","triceps_push","CP","O","mãos na borda de uma cadeira firme, desça até 90°",{"m":{"triceps":1,"peito":0.5,"ombro_ant":0.5}}],
   ["calistenia__flexao-diamante","triceps_push","CP","to","mãos juntas sob o peito, cotovelos rentes ao corpo",{"m":{"triceps":1,"peito":0.5}}],
@@ -10339,40 +10338,40 @@ const ASSIST_KB = [
   ["biceps__rosca-direta-barra-w","biceps","AB","","sem balançar o tronco, cotovelos parados",{"f":"sup"}],
   ["biceps__rosca-scott-com-alavanca","biceps","A","a","desça até quase esticar o braço",{"f":"scott"}],
   ["biceps__rosca-scott-com-barra-w","biceps","AB","a","desça até quase esticar o braço, sem tirar o braço do apoio",{"f":"scott"}],
-  ["biceps__rosca-banco-inclinado","biceps","ABC","a","braços atrás do tronco (bíceps alongado), suba sem mexer o ombro",{"f":"incl"}],
+  ["biceps__rosca-banco-inclinado","biceps","ABC","a","braços soltos ao lado do corpo, suba sem mexer o ombro",{"f":"incl"}],
   ["biceps__rosca-martelo","biceps","ABC","","pegada neutra, cotovelos parados",{"f":"mart"}],
   ["biceps__rosca-martelo-com-corda","biceps","AB","","pegada neutra, cotovelos colados ao corpo",{"f":"mart"}],
   ["biceps__rosca-alternada-com-halteres-sentado","biceps","ABC","","gire a palma pra cima enquanto sobe",{"f":"sup"}],
-  ["biceps__rosca-no-cabo","biceps","AB","","tensão constante, cotovelos fixos",{"f":"cabo"}],
+  ["biceps__rosca-no-cabo","biceps","AB","","cotovelos parados, sem soltar o peso",{"f":"cabo"}],
   ["funcional__rosca-biceps-com-faixa-elastica","biceps","C","","elástico sob os pés, cotovelos parados",{"f":"elas"}],
   ["funcional__rosca-martelo-com-garrafa-de-agua","biceps","P","","garrafas ou galões d'água como carga, cotovelos parados",{"f":"mart"}],
   ["calistenia__rosca-concentrada-com-perna","biceps","P","","puxe a própria perna como resistência, devagar",{"f":"corpo"}],
   ["pernas__agachamento-na-maquina-hack","quad_comp","A","J","desça fundo com controle, joelhos na direção dos pés",{"f":"agach"}],
   ["inferiores__leg-press","quad_comp","AB","jl","pés no meio da plataforma, desça fundo sem tirar o quadril do banco",{"f":"leg"}],
   ["pernas__agachamento-no-smith","quad_comp","AB","Jl","pés um pouco à frente, desça até a coxa passar da linha do joelho",{"f":"agach"}],
-  ["inferiores__agachamento-livre-com-barra","quad_comp","AB","tJL","coluna neutra, desça até onde mantiver a postura",{"f":"agach"}],
+  ["inferiores__agachamento-livre-com-barra","quad_comp","AB","tJL","costas retas, desça até onde conseguir manter a postura",{"f":"agach"}],
   ["pernas__agachamento-goblet-com-haltere","quad_comp","ABC","J","halter junto ao peito, desça entre as pernas",{"f":"agach"}],
   ["pernas__agachamento-bulgaro-com-halteres","quad_comp","ABC","Jua","pé de trás no banco, desça reto e fundo",{"f":"uni","m":{"quad":1,"gluteo":1}}],
   ["calistenia__agachamento","quad_comp","P","J","desça até a coxa ficar paralela, peso nos calcanhares",{"f":"agach"}],
   ["calistenia__agachamento-bulgaro-com-peso-corporal","quad_comp","P","Jua","pé de trás no sofá ou cadeira, desça reto",{"f":"uni","m":{"quad":1,"gluteo":1}}],
   ["calistenia__afundo","quad_comp","P","Ju","passo largo, joelho de trás quase no chão",{"f":"uni"}],
-  ["inferiores__cadeira-extensora","quad_iso","AB","j","1 s contraído em cima, desça controlando"],
-  ["inferiores__stiff","post_hinge","AB","tL","quadril pra trás, barra rente às pernas, coluna neutra"],
-  ["inferiores__stiff-com-halteres","post_hinge","ABC","L","quadril pra trás, halteres rentes às pernas, coluna neutra"],
-  ["pernas__levantamento-terra-romeno-com-halteres","post_hinge","ABC","L","joelhos levemente dobrados, desça até alongar o posterior"],
+  ["inferiores__cadeira-extensora","quad_iso","AB","j","segure 1 s lá em cima e desça devagar"],
+  ["inferiores__stiff","post_hinge","AB","tL","empurre o quadril pra trás com as costas retas, barra perto das pernas"],
+  ["inferiores__stiff-com-halteres","post_hinge","ABC","L","empurre o quadril pra trás com as costas retas, halteres perto das pernas"],
+  ["pernas__levantamento-terra-romeno-com-halteres","post_hinge","ABC","L","joelhos um pouco dobrados, desça até sentir a parte de trás da coxa esticar"],
   ["funcional__stiff-com-elastico-de-resistencia","post_hinge","C","l","elástico sob os pés, quadril pra trás"],
-  ["calistenia__levantamento-terra-unilateral","post_hinge","P","ul","equilíbrio numa perna, quadril pra trás, costas retas"],
-  ["pernas__cadeira-flexora","post_curl","AB","a","tronco levemente à frente (alonga mais o posterior)"],
+  ["calistenia__levantamento-terra-unilateral","post_hinge","P","ul","em pé numa perna só, quadril pra trás, costas retas"],
+  ["pernas__cadeira-flexora","post_curl","AB","a","tronco um pouco à frente"],
   ["pernas__mesa-flexora","post_curl","AB","","quadril colado no banco, desça controlando"],
   ["inferiores__flexora-em-pe-unilateral","post_curl","A","u","quadril parado, suba o calcanhar até o glúteo"],
-  ["gluteos__elevacao-pelvica-na-maquina","gluteo_comp","A","","queixo pra dentro, suba até alinhar o quadril e segure 1 s"],
+  ["gluteos__elevacao-pelvica-na-maquina","gluteo_comp","A","","suba o quadril e segure 1 s lá em cima"],
   ["gluteos__elevacao-pelvica-com-barra","gluteo_comp","AB","l","costas no banco, empurre com os calcanhares, segure 1 s em cima"],
   ["gluteos__elevacao-pelvica-na-maquina-smith","gluteo_comp","A","l","costas no banco, segure 1 s em cima"],
   ["inferiores__elevacao-pelvica-com-halter","gluteo_comp","ABC","","halter sobre o quadril, segure 1 s em cima"],
   ["pernas__agachamento-hack-invertido","gluteo_comp","A","J","quadril pra trás, desça fundo · foco no glúteo",{"m":{"gluteo":1,"quad":1}}],
   ["funcional__ponte-de-gluteos","gluteo_comp","P","","suba o quadril e segure 2 s em cima"],
   ["funcional__ponte-unilateral-no-banco","gluteo_comp","CP","u","costas no sofá ou banco, uma perna de cada vez"],
-  ["inferiores__cadeira-abdutora","gluteo_abd","A","","tronco levemente à frente, abra e segure 1 s"],
+  ["inferiores__cadeira-abdutora","gluteo_abd","A","","tronco um pouco à frente, abra e segure 1 s"],
   ["inferiores__cadeira-abdutora-em-pe","gluteo_abd","A","","quadril parado, abra devagar"],
   ["gluteos__abducao-de-quadril-com-cabo","gluteo_abd","AB","u","caneleira na polia baixa, leve a perna pro lado"],
   ["funcional__abducao-de-quadril-sentado-com-faixa-elastica","gluteo_abd","C","","mini band acima dos joelhos, abra e segure"],
@@ -10381,17 +10380,17 @@ const ASSIST_KB = [
   ["gluteos__gluteos-coice-nilateral-polia-baixa","gluteo_iso","AB","u","caneleira na polia baixa, leve a perna pra trás sem arquear"],
   ["funcional__gluteos-coice-com-faixa-elastica","gluteo_iso","C","u","quatro apoios, empurre o elástico com o calcanhar"],
   ["funcional__coice-com-perna-flexionada","gluteo_iso","P","u","quatro apoios, suba o calcanhar em direção ao teto"],
-  ["inferiores__cadeira-adutora","adutor","A","","abra bem no alongamento e volte controlando"],
+  ["inferiores__cadeira-adutora","adutor","A","","abra bem e volte devagar"],
   ["inferiores__aducao-na-polia","adutor","AB","u","caneleira na polia baixa, traga a perna pra dentro"],
-  ["inferiores__panturrilha-em-pe","pant","A","a","2 s parado embaixo, no alongamento"],
-  ["panturrilha__elevacao-de-panturrilha-no-leg-press","pant","AB","a","desça o calcanhar até alongar, 2 s parado"],
+  ["inferiores__panturrilha-em-pe","pant","A","a","pausa de 2 s lá embaixo"],
+  ["panturrilha__elevacao-de-panturrilha-no-leg-press","pant","AB","a","desça bem o calcanhar e pause 2 s"],
   ["inferiores__panturrilha-sentado","pant","A","","sentado, pausa embaixo"],
-  ["inferiores__panturrilha-com-halteres","pant","ABC","a","ponta do pé num degrau, desça até alongar"],
-  ["calistenia__elevacao-de-panturrilha-em-uma-perna","pant","P","ua","num degrau, uma perna de cada vez, desça até alongar"],
+  ["inferiores__panturrilha-com-halteres","pant","ABC","a","ponta do pé num degrau, desça bem o calcanhar"],
+  ["calistenia__elevacao-de-panturrilha-em-uma-perna","pant","P","ua","num degrau, uma perna de cada vez, desça bem o calcanhar"],
   ["abdomen__abdominal-maquina","abd","A","","solte o ar enrolando o tronco"],
   ["abdomen__abdominal-com-carga","abd","AB","","ajoelhado na polia, enrole o tronco (sem puxar com os braços)"],
   ["abdomen__elevacao-de-pernas-no-banco","abd","ABC","l","lombar colada no banco, desça as pernas devagar"],
-  ["abdomen__abdominal-supra","abd","ABCP","","tire só as escápulas do chão, solte o ar subindo"],
+  ["abdomen__abdominal-supra","abd","ABCP","","tire só os ombros do chão, solte o ar subindo"],
   ["abdomen__reverse-crunch-abdominal-invertido","abd","ABCP","","enrole o quadril em direção ao peito, sem embalo"]
 ];
 /* ---------- assistente de ficha: dados (v11.47) ----------
@@ -10774,10 +10773,10 @@ const ASSIST = {
     const D={forca:[180,120,90,75,45], hipertrofia:[120,90,75,75,45], gordura:[90,75,60,60,45], manter:[90,75,60,60,45]}[obj] || [120,90,75,75,45];
     e.descanso= princ? D[0] : comp? D[1] : cls===1? D[2] : cls===2? D[3] : D[4];
     e.w= pos===0;
-    e.top= princ && niv!=='iniciante' && obj!=='manter';
+    e.top= princ && niv==='avancado' && obj!=='manter';      // série mais pesada + redução: só pro avançado (instrução simples pros outros)
     e.tec=null;
     if(!comp && cls<3 && iIso>=0 && (obj==='hipertrofia' || obj==='gordura') && niv!=='iniciante'){
-      const x=BIB.ex(e.exId), drop=!(x.e==='barra' || x.e==='peso-corporal' || x.e==='elastico' || x.t==='reps');
+      const x=BIB.ex(e.exId), drop=niv==='avancado' && !(x.e==='barra' || x.e==='peso-corporal' || x.e==='elastico' || x.t==='reps');   // drop set só no avançado
       e.tec=(iIso%2===1 && drop)? 'D' : 'F';
     }
     e.notas=ASSIST._notas(e, ctx);
@@ -11123,7 +11122,7 @@ const ASSIST_USO = {pelland:'É a base da faixa de volume de cada músculo e do 
   schoenfeld17:'Por isso as prioridades ganham séries a mais que o resto.',
   schoenfeld16:'Cada músculo grande entra pelo menos 2x por semana.',
   carga:'Força pede cargas altas e poucas repetições; hipertrofia usa faixas de 6 a 15.',
-  robinson:'A última série dos isolados vai até a falha ou vira drop set.',
+  robinson:'A última série dos isolados vai até a falha (no avançado, às vezes vira drop set).',
   refalo:'Nos compostos (e pra quem está começando) a ficha pede pra parar 1–2 reps antes da falha.',
   singer:'Descanso de ~2 min no exercício principal, 90 s nos compostos e ~75 s nos isolados.',
   nunes:'Compostos e prioridades vêm no começo do treino.',
@@ -11384,8 +11383,10 @@ ASSIST.secoes = function(f){
   sec.push({ic:'🧱', t:'Séries por treino', txt:'Nenhum músculo passa de ~'+teto+' séries no mesmo treino. Acima de ~11, o ganho a mais fica difícil de detectar; por isso o volume é dividido entre os dias.', refs:['remmert']});
   if(obj==='manter') sec.push({ic:'🎚️', t:'Intensidade', txt:'Todas as séries param 2–3 repetições antes da falha: dá estímulo de sobra pra se manter, com pouco cansaço.', refs:['refalo']});
   else if(niv==='iniciante') sec.push({ic:'🎚️', t:'Intensidade', txt:'Pare 1–2 repetições antes da falha em todas as séries enquanto aprende os movimentos. Perto da falha já vem quase todo o estímulo.', refs:['refalo','robinson']});
-  else if(iso) sec.push({ic:'🎚️', t:'Intensidade', txt:'Nos isolados, a última série vai até a falha ou vira drop set; nos compostos, pare 1–2 repetições antes. Chegar perto da falha é o que mais pesa pra hipertrofia, mas falhar em toda série quase não acrescenta.', refs:['robinson','refalo']});
-  else sec.push({ic:'🎚️', t:'Intensidade', txt:'O exercício principal tem uma série mais pesada e as outras com ~10% a menos, parando 1–2 repetições antes da falha. Pra força, chegar na falha não traz vantagem.', refs:['robinson','refalo']});
+  else if(iso && niv==='avancado') sec.push({ic:'🎚️', t:'Intensidade', txt:'No exercício principal, a 1ª série é a mais pesada e as outras têm ~10% a menos. Nos isolados, a última série vai até a falha ou vira drop set; nos outros compostos, pare 1–2 repetições antes. Chegar perto da falha é o que mais pesa pra hipertrofia, mas falhar em toda série quase não acrescenta.', refs:['robinson','refalo']});
+  else if(iso) sec.push({ic:'🎚️', t:'Intensidade', txt:'Nos isolados, a última série vai até a falha; nos compostos, pare 1–2 repetições antes. Chegar perto da falha é o que mais pesa pra hipertrofia, mas falhar em toda série quase não acrescenta. Técnicas como drop set ficam pro nível avançado.', refs:['robinson','refalo']});
+  else if(niv==='avancado') sec.push({ic:'🎚️', t:'Intensidade', txt:'O exercício principal tem uma série mais pesada e as outras com ~10% a menos, parando 1–2 repetições antes da falha. Pra força, chegar na falha não traz vantagem.', refs:['robinson','refalo']});
+  else sec.push({ic:'🎚️', t:'Intensidade', txt:'Todas as séries param 1–2 repetições antes da falha, com a mesma carga do começo ao fim. Pra força, chegar na falha não traz vantagem.', refs:['robinson','refalo']});
   const fP=princ? princ.fx[0]+'–'+princ.fx[1] : '8–10', fC=fx(e=>ASSIST_PAPEL[e.papel][1] && !e.w), fI=fx(e=>!ASSIST_PAPEL[e.papel][1] && ASSIST_PAPEL[e.papel][2]<3);
   sec.push({ic:'🔢', t:'Repetições e carga', txt:'Exercício principal: '+fP+' reps'+(fC? '; outros compostos: '+fC : '')+(fI? '; isolados: '+fI : '')+'. '+(obj==='forca'? 'Força máxima responde melhor a cargas altas, por isso o principal fica pesado.' : 'Pra hipertrofia, várias faixas funcionam se a série for puxada; os compostos ficam mais pesados e os isolados mais longos.'), refs:['carga']});
   const dP=princ? princ.descanso : 120;

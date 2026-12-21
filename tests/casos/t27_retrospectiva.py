@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Retrospectiva do ano: os numeros (conferidos com uma conta feita aqui), os stories (avancar, voltar, segurar pra
-pausar, arrastar pra fechar, voltar do Android), as imagens de compartilhar, o card no Inicio, o Perfil e o sino."""
+"""Retrospectiva do ano: os numeros (conferidos com uma conta feita aqui), os stories (avancar com transicao, voltar,
+segurar pra pausar, arrastar pra fechar, voltar do Android), as imagens de compartilhar, o video do ano (MP4 gerado no
+aparelho, com painel, cancelar e compartilhar), o card no Inicio, o Perfil e o sino."""
 import datetime, json
 from base import Ambiente, semente, cfg_base, toca, espera, UA_IPHONE
 
@@ -109,6 +110,10 @@ def rodar(pw, R):
         R.ok('tocar na direita avanca', p.evaluate("RETRO._i") == 1)
         toca(p, "document.querySelector('#retro .rt-zona.ant')", 500)
         R.ok('tocar na esquerda volta', p.evaluate("RETRO._i") == 0)
+        tr0 = p.evaluate("RETRO.prox(); !!RETRO._tr && RETRO._tr.de===0 && RETRO._i===1")
+        p.wait_for_timeout(800)
+        R.ok('avancar tem transicao (o circulo que sobe) e ela termina sozinha', tr0 and p.evaluate("RETRO._tr===null"), tr0)
+        R.ok('voltar e\' corte seco (sem transicao)', p.evaluate("RETRO.ant(); RETRO._tr===null && RETRO._i===0"))
         p.mouse.move(250, 420); p.mouse.down(); p.wait_for_timeout(700)
         segura = p.evaluate("RETRO.pausado() && document.getElementById('retro').classList.contains('pausa')")
         t1 = p.evaluate("RETRO._t"); p.wait_for_timeout(500); t2 = p.evaluate("RETRO._t")
@@ -136,9 +141,40 @@ def rodar(pw, R):
         R.ok('a imagem tem 1080 x 1920 (formato de story)', dim == [1080, 1920], dim)
         p.evaluate("window.__share=null; RETRO.vai(RETRO._cenas.length-1)"); p.wait_for_timeout(400)
         bts = p.evaluate("[...document.querySelectorAll('#retro .rt-rod button')].map(b=>b.textContent.trim())")
-        R.ok('no ultimo story: Compartilhar e Salvar todos', bts == ['Compartilhar', 'Salvar todos'], bts)
+        R.ok('no ultimo story: o video do ano, Compartilhar e Salvar todos', bts == ['Criar vídeo do seu ano', 'Compartilhar', 'Salvar todos'], bts)
         toca(p, "[...document.querySelectorAll('#retro .rt-rod button')].find(b=>/Salvar todos/.test(b.textContent))", 600)
         R.ok('Salvar todos manda as 15 imagens de uma vez', espera(p, "window.__share && window.__share.length===15", 25), p.evaluate("window.__share && window.__share.length"))
+        # video do ano: a linha do tempo inteira cabe num story (ate 58 s) e passa por todos os stories
+        lin = p.evaluate("(()=>{ const l=RETRO.linhaVideo(); return {tot:l.tot, ids:l.segs.map(s=>RETRO._cenas[s.i].id), vel:l.vel}; })()")
+        R.ok('o video do ano tem todos os 15 stories, na ordem, em ate 58 s', lin['ids'] == ids and 30 <= lin['tot'] <= 58.01, lin)
+        p.evaluate("window.__share=null; RETRO._vidOpc={fps:8, max:9}")
+        toca(p, "[...document.querySelectorAll('#retro .rt-rod button')].find(b=>/Criar vídeo/.test(b.textContent))", 300)
+        R.ok('Criar video abre o painel com o progresso (e pausa os stories)', p.evaluate("!!document.querySelector('#retro .rt-vid .rt-vid-barra') && RETRO.pausado()"))
+        R.ok('...e o video fica pronto e toca no painel', espera(p, "!!document.querySelector('#retro .rt-vid-prev video') && !!RETRO._video", 60))
+        vid = p.evaluate("""(async()=>{ const v=document.querySelector('#retro .rt-vid-prev video');
+          if(!(v.readyState>=1)) await new Promise(r=>{ v.addEventListener('loadedmetadata', r, {once:true}); setTimeout(r, 4000); });
+          const b=new Uint8Array(await RETRO._video.blob.slice(0, 64).arrayBuffer()), tipo=i=>String.fromCharCode(...b.subarray(i+4,i+8));
+          const t0=(b[0]<<24|b[1]<<16|b[2]<<8|b[3]);
+          return {dur:v.duration, w:v.videoWidth, h:v.videoHeight, tipo:RETRO._video.blob.type, n:RETRO._video.blob.size, caixas:[tipo(0), tipo(t0)]}; })()""")
+        R.ok('o MP4 abre no navegador: 720 x 1280, com a duracao certa (ftyp e moov na frente)', vid['w'] == 720 and vid['h'] == 1280 and abs(vid['dur'] - 9) < 0.6
+             and vid['tipo'] == 'video/mp4' and vid['n'] > 20000 and vid['caixas'] == ['ftyp', 'moov'], vid)
+        toca(p, "[...document.querySelectorAll('#retro .rt-vid-bts button')].find(b=>/Compartilhar/.test(b.textContent))", 600)
+        sh = p.evaluate("window.__share||null")
+        R.ok('Compartilhar manda o video (forgex-retrospectiva-2026.mp4)', sh and len(sh) == 1 and sh[0][0] == 'forgex-retrospectiva-2026.mp4' and sh[0][1] == 'video/mp4' and sh[0][2] > 20000, sh)
+        p.keyboard.press('Escape'); p.wait_for_timeout(300)
+        R.ok('Esc fecha o painel e os stories seguem (sem fechar a retrospectiva)', p.evaluate("!document.querySelector('#retro .rt-vid') && !!RETRO.el && !RETRO.pausado()"))
+        bts2 = p.evaluate("[...document.querySelectorAll('#retro .rt-rod button')].map(b=>b.textContent.trim())")
+        R.ok('...e o botao vira "Ver o video do seu ano" (sem gerar de novo)', bts2[0] == 'Ver o vídeo do seu ano', bts2)
+        toca(p, "[...document.querySelectorAll('#retro .rt-rod button')].find(b=>/Ver o vídeo/.test(b.textContent))", 400)
+        R.ok('reabrir mostra o mesmo video na hora', p.evaluate("!!document.querySelector('#retro .rt-vid-prev video') && !document.querySelector('#retro .rt-vid-prev canvas')"))
+        p.evaluate("history.back()"); p.wait_for_timeout(600)
+        R.ok('voltar do Android fecha primeiro o painel do video (a retrospectiva continua)', p.evaluate("!document.querySelector('#retro .rt-vid') && !!RETRO.el"))
+        # cancelar no meio
+        p.evaluate("URL.revokeObjectURL(RETRO._video.url); RETRO._video=null; RETRO._vidOpc={fps:8, max:40}; RETRO.rodape(RETRO._cenas[RETRO._i])")
+        toca(p, "[...document.querySelectorAll('#retro .rt-rod button')].find(b=>/Criar vídeo/.test(b.textContent))", 700)
+        toca(p, "[...document.querySelectorAll('#retro .rt-vid-bts button')].find(b=>/Cancelar/.test(b.textContent))", 600)
+        R.ok('Cancelar para o video no meio e volta pros stories', p.evaluate("!document.querySelector('#retro .rt-vid') && !RETRO._video && !RETRO.pausado() && !!RETRO.el"))
+        p.evaluate("RETRO._vidOpc=null")
         toca(p, "document.querySelector('#retro .rt-zona.prox')", 700)
         R.ok('tocar na direita no ultimo story fecha', p.evaluate("!RETRO.el && !document.getElementById('retro')"))
         p.wait_for_timeout(300)
@@ -177,6 +213,15 @@ def rodar(pw, R):
         R.ok('em marco nao tem card no Inicio', not p.evaluate("!!document.querySelector('#main .rtc')"))
         p.evaluate("UI.vai('perfil')"); p.wait_for_timeout(500)
         R.ok('...mas o Perfil guarda a de 2026', p.evaluate("[...document.querySelectorAll('#main button')].some(b=>/Retrospectiva 2026/.test(b.textContent))"))
+        # aparelho sem codificador de video: o botao do video nem aparece (as imagens continuam)
+        p.evaluate("RETRO._agoraFixo=new Date(2026,11,22,12).getTime(); RETRO._podeV=null; window.__VE=window.VideoEncoder; window.VideoEncoder=undefined; RETRO.abre(2026); 1")
+        espera(p, ABERTA, 10); p.wait_for_timeout(300)
+        p.evaluate("RETRO.vai(RETRO._cenas.length-1)"); p.wait_for_timeout(400)
+        bts3 = p.evaluate("[...document.querySelectorAll('#retro .rt-rod button')].map(b=>b.textContent.trim())")
+        R.ok('sem suporte a video no aparelho, o ultimo story fica so com Compartilhar e Salvar todos', bts3 == ['Compartilhar', 'Salvar todos'], bts3)
+        p.evaluate("RETRO.fecha(true); window.VideoEncoder=window.__VE; RETRO._podeV=null")
+        anot2 = p.evaluate("localStorage.getItem('tg_errpego')||''")
+        R.ok('video e transicoes sem erro anotado', 'retro' not in anot2, anot2[:300])
         R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])
     finally:
         A.fecha()

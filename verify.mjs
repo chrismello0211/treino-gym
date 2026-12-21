@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.48.0';
+const EXPECTED_VERSION = '11.48.1';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -277,8 +277,11 @@ check(indexHtml.includes('const NOTIF = {') && indexHtml.includes('TELAS.notific
   && indexHtml.includes('DUELO.meus=async function') && indexHtml.includes("location.hash==='#notif'") && indexHtml.includes("'/config/avisos/'+idAv")
   && indexHtml.includes('HIST: [') && indexHtml.includes('folhaHist(hh){'), 'central de notificacoes: curtidas, comentarios, seguidores, duelos, novidades, avisos, resumo e recordes', 'o sino so mostrava curtidas e comentarios');
 check(indexHtml.includes('const RETRO = {') && indexHtml.includes('RETRO.CENAS = {') && indexHtml.includes('RETRO.cardInicio()') && indexHtml.includes('RETRO.botaoPerfil()')
-  && indexHtml.includes('if(RETRO.el) RETRO.fecha();') && indexHtml.includes('[FOLHA2, FOTOVIEW, RETRO]') && indexHtml.includes("cv.toBlob(r,'image/jpeg',0.92)"),
+  && indexHtml.includes('if(RETRO.el){ if(RETRO._vidUI) RETRO.fechaVideo(); else RETRO.fecha(); }') && indexHtml.includes('[FOLHA2, FOTOVIEW, RETRO]') && indexHtml.includes("cv.toBlob(r,'image/jpeg',0.92)"),
   'retrospectiva: stories, imagem pra compartilhar, card no Inicio, Perfil e voltar do Android', 'sem retrospectiva do ano');
+check(indexHtml.includes('async video(o, prog){') && indexHtml.includes("{type:'video/mp4'}") && indexHtml.includes("box('avcC', desc)") && indexHtml.includes('RETRO.podeVideo().then(')
+  && indexHtml.includes('pintaTrans(c, W, H, k, velha, nova){') && indexHtml.includes('RK.pal(c,'),
+  'retrospectiva: video do ano (MP4 gerado no aparelho), transicao entre stories e texto palavra por palavra', 'sem o video do ano');
 check(indexHtml.includes('const rs=await algum(ACAD.ESPELHOS.map(tenta));') && indexHtml.includes('async porNome(lat, lon){') && indexHtml.includes("_guarda(k, lista){"), 'busca de academia: varios servidores ao mesmo tempo, busca por nome e busca salva quando o mapa cai', 'busca de academia falhando com os servidores do Overpass fora do ar');
 check(indexHtml.includes("nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);") && indexHtml.includes("localStorage.getItem('tg_novidV')") && (() => { try { return read('functions/index.js').includes('quer te seguir'); } catch (e) { return false; } })(), 'novidades aparecem uma vez so (nuvem nao faz voltar); aviso "quer te seguir" na conta privada', 'a janela de novidades ja repetiu antes');
 {

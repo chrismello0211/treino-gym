@@ -48,7 +48,7 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t24_panturrilha_em_pe | Panturrilha em pe de volta (a da maquina vira apelido dela, sem perder historico) |
 | t25_assistente | Assistente de ficha: perguntas com o porque e os estudos, relatorio, historico, lesoes, troca, gravacao e respostas antigas |
 | t26_notificacoes | Central de notificacoes: curtidas agrupadas, comentarios, seguidores e pedidos, duelos, novidades, avisos, resumo, relatorio e recordes; contador, filtros, acoes e abertura pela notificacao |
-| t27_retrospectiva | Retrospectiva do ano: numeros conferidos, stories (avancar, voltar, pausar, arrastar e voltar do Android), imagens de compartilhar, card no Inicio, Perfil e sino |
+| t27_retrospectiva | Retrospectiva do ano: numeros conferidos, stories (avancar com transicao, voltar, pausar, arrastar e voltar do Android), imagens de compartilhar, video do ano (MP4 gerado no aparelho: painel, progresso, toca no navegador, compartilhar, cancelar e aparelho sem suporte), card no Inicio, Perfil e sino |
 
 ## Ao mudar a versao
 

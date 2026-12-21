@@ -690,6 +690,100 @@ body.puxa-volta #main{transition:transform .28s var(--ease)}
 @keyframes ptrGira{to{transform:rotate(360deg)}}
 .folha-corpo{overscroll-behavior:contain}
 @media (prefers-reduced-motion:reduce){.srow.pulo .scheck,.pr-linha.pr-novo,#ptr.girando .ptr-bola,#main.fx-tela.fx-ir,#main.fx-tela.fx-voltar{animation:none}.folha{transition:visibility 0s}}
+/* ===== Central de notificacoes (v11.48) ===== */
+.ntf-dot{display:none!important}
+.ntf-cont{position:absolute;top:3px;right:2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--brand);color:#fff;
+  font-size:11px;font-weight:800;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--bg);display:none;pointer-events:none}
+.ntf-cont.on{display:block;animation:ntfPop .35s var(--ease)}
+@keyframes ntfPop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ntf-filtros{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px 6px;padding:2px}
+.ntf-filtros::-webkit-scrollbar{display:none}
+.ntf-filtros .chip{flex-shrink:0;min-height:40px}
+.ntf-filtros .chip .n{background:var(--brand);color:#fff;border-radius:9px;font-size:11px;font-weight:800;padding:1px 6px;margin-left:2px}
+.ntf-sec{font-size:13px;font-weight:800;color:var(--tx);margin:18px 2px 4px}
+.ntf-it{display:flex;gap:12px;align-items:flex-start;padding:11px 10px;margin:0 -10px;border-radius:14px;cursor:pointer;position:relative;
+  -webkit-tap-highlight-color:transparent;transition:background .2s}
+.ntf-it:active{background:var(--surf2)}
+.ntf-it.nova{background:linear-gradient(90deg,rgba(255,90,0,.10),rgba(255,90,0,.03))}
+.ntf-it.nova::before{content:"";position:absolute;left:2px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--brand)}
+.ntf-av{position:relative;flex-shrink:0;width:46px;height:46px}
+.ntf-av .avatar,.ntf-av img.avatar{width:46px;height:46px;font-size:17px}
+.ntf-ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+.ntf-ic svg{width:22px;height:22px}
+.ntf-tp{position:absolute;right:-3px;bottom:-3px;width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;box-shadow:0 0 0 2.5px var(--bg)}
+.ntf-tp svg{width:11px;height:11px}
+.ntf-c-social{background:var(--brand)} .ntf-c-voce{background:#1FA463} .ntf-c-app{background:#7C5CFA} .ntf-c-duelo{background:#E0412F}
+.ntf-c-retro{background:linear-gradient(135deg,#FF8A3D,#FF3D00)}
+.ntf-tx{flex:1;min-width:0}
+.ntf-l1{font-size:14.5px;line-height:1.42;color:var(--tx);word-break:break-word}
+.ntf-l1 b{font-weight:800}
+.ntf-l2{font-size:13px;color:var(--tx2);margin-top:2px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ntf-t{font-size:12px;color:var(--tx3);margin-top:3px}
+.ntf-acoes{display:flex;gap:8px;margin-top:9px}
+.ntf-acoes .btn{width:auto;min-height:40px;padding:7px 14px;font-size:13.5px}
+.ntf-vazio{text-align:center;color:var(--tx3);padding:48px 24px;font-size:14.5px;line-height:1.6}
+.ntf-vazio .ntf-ic{margin:0 auto 14px;width:64px;height:64px;background:var(--surf2);color:var(--tx3)}
+.ntf-vazio .ntf-ic svg{width:30px;height:30px}
+.ntf-rodape{display:block;margin:22px auto 8px;background:none;border:none;color:var(--tx2);font-size:13.5px;text-decoration:underline;cursor:pointer;min-height:44px}
+.ntf-carrega{height:3px;border-radius:2px;margin:0 2px 8px;background:linear-gradient(90deg,transparent,var(--brand),transparent);background-size:200% 100%;animation:ntfCarr 1.1s linear infinite}
+@keyframes ntfCarr{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* ===== Retrospectiva (v11.48) ===== */
+.rtc{position:relative;overflow:hidden;border:none;padding:18px 18px 16px;color:#fff;
+  background:radial-gradient(120% 90% at 100% 0%,#FF9B52 0%,rgba(255,155,82,0) 55%),linear-gradient(135deg,#FF6A10 0%,#FF3D00 60%,#C42B00 100%)}
+.rtc-ano{position:absolute;right:-8px;bottom:-30px;font-size:118px;font-weight:900;letter-spacing:-.06em;line-height:1;color:rgba(255,255,255,.13);pointer-events:none}
+.rtc-brilho{position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.16) 80%,transparent 90%);animation:rtcGira 7s linear infinite;pointer-events:none}
+@keyframes rtcGira{to{transform:rotate(360deg)}}
+.rtc-tag{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.rtc-tit{font-size:21px;font-weight:900;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
+.rtc-sub{font-size:13.5px;margin-top:6px;opacity:.92;line-height:1.45;max-width:85%}
+.rtc .btn{position:relative;margin-top:14px;background:#fff;border-color:#fff;color:#1A0E06;font-weight:800}
+.rtc-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:none;background:none;color:#fff;font-size:17px;opacity:.8;cursor:pointer;z-index:2}
+body.claro .rtc .btn{color:#1A0E06}
+@media (prefers-reduced-motion: reduce){ .rtc-brilho{animation:none;display:none} }
+
+body.retro-on{overflow:hidden}
+body.retro-on #toast{z-index:120}
+#retro{position:fixed;inset:0;z-index:97;background:#060607;color:#fff;touch-action:none;overscroll-behavior:contain;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;animation:rtEntra .32s var(--ease)}
+@keyframes rtEntra{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+#retro.sai{animation:rtSai .22s ease forwards}
+@keyframes rtSai{to{opacity:0;transform:scale(.97)}}
+.rt-cx{position:relative;height:100%;aspect-ratio:9/16;max-width:100%;margin:0 auto;overflow:hidden}
+#retro canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#retro:focus{outline:none}
+.rt-topo{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 0;z-index:3;transition:opacity .25s;
+  background:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,0));pointer-events:none}
+.rt-barras{display:flex;gap:4px;padding:0 2px}
+.rt-barra{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.32);overflow:hidden}
+.rt-barra i{display:block;height:100%;width:0;background:#fff;border-radius:2px}
+.rt-cab{display:flex;align-items:center;gap:6px;margin-top:8px;padding-left:6px}
+.rt-cab span{flex:1;font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt-cab button{pointer-events:auto;width:44px;height:44px;border:none;background:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
+.rt-cab button:active{background:rgba(255,255,255,.12)}
+.rt-zona{position:absolute;top:0;bottom:0;z-index:2;background:none;border:none;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent;color:transparent;font-size:0}
+.rt-zona.ant{left:0;width:32%}
+.rt-zona.prox{right:0;width:68%}
+.rt-zona:focus-visible{outline:3px solid rgba(255,255,255,.6);outline-offset:-6px}
+.rt-rod{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;gap:12px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px);transition:opacity .25s;pointer-events:none}
+.rt-rod button{pointer-events:auto;flex:1;min-height:52px;border-radius:16px;border:1.5px solid rgba(255,255,255,.85);background:rgba(0,0,0,.18);color:#fff;
+  font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:9px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.rt-rod button.p{background:#fff;color:#14100C;border-color:#fff}
+.rt-rod button:active{transform:scale(.98)}
+.rt-rod button[disabled]{opacity:.6}
+.rt-rod button svg{width:20px;height:20px}
+#retro.claro .rt-topo{background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0))}
+#retro.claro .rt-cab,#retro.claro .rt-cab button{color:#1A1410}
+#retro.claro .rt-barra{background:rgba(20,16,12,.2)} #retro.claro .rt-barra i{background:#1A1410}
+#retro.claro .rt-rod button{border-color:#1A1410;color:#1A1410;background:rgba(255,255,255,.35)}
+#retro.claro .rt-rod button.p{background:#1A1410;color:#fff;border-color:#1A1410}
+#retro.pausa .rt-topo,#retro.pausa .rt-rod{opacity:0}
+.rt-carrega{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:4;background:#060607}
+.rt-carrega b{font-size:17px;font-weight:800}
+.rt-carrega i{width:54px;height:54px;border-radius:50%;border:4px solid rgba(255,122,46,.25);border-top-color:#FF7A2E;animation:rtGira .9s linear infinite}
+@keyframes rtGira{to{transform:rotate(360deg)}}
+.rt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -769,7 +863,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.47.1';
+const APP_VER='11.48.0';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -4751,6 +4845,24 @@ const NOVIDADES = {
   ],
   // botao extra na folha (opcional): leva direto pra novidade principal
   ACAO: {txt:'\ud83e\udded Montar minha ficha', fn:()=>ASSIST.abre()},
+  // historico (v11.48): cada versao com novidade entra no TOPO desta lista e fica empilhada no sino.
+  // A folha que abre sozinha continua sendo so a do V acima (subir o V e' decisao a parte).
+  HIST: [
+    {id:'11.48', ts:new Date(2026,11,21,8).getTime(), tit:'Retrospectiva 2026 e notificações', itens:[
+      ['\ud83c\udf89','Retrospectiva 2026','Seu ano em stories: treinos, horas, recordes, músculos, duelos e mais. Cada story vira imagem pra compartilhar.'],
+      ['\ud83d\udd14','Notificações num lugar só','Curtidas, comentários, novos seguidores, duelos, resumo da semana e as novidades do app, tudo no sino.']],
+     acao:{txt:'\ud83c\udf89 Ver minha retrospectiva', fn:()=>RETRO.abre()}, acaoOk:()=>!!RETRO.anoPerfil()},
+    {id:'11.47', ts:new Date(2026,11,20,12).getTime(), tit:'Assistente de ficha novo', itens:null, acao:null}
+  ],
+  folhaHist(hh){
+    const itens=hh.itens||NOVIDADES.ITENS, acao=hh.itens? hh.acao : NOVIDADES.ACAO;
+    const corpo=[h('div',{class:'f13 mut',style:'padding:2px 2px 12px'}, 'Versão '+hh.id+' · '+new Date(hh.ts).toLocaleDateString('pt-BR',{day:'numeric',month:'long'}))];
+    itens.forEach(([ico,tit,txt])=>corpo.push(h('div',{class:'nov-l'}, h('span',{class:'nov-i'}, ico), h('div',{style:'min-width:0'}, h('div',{class:'nov-t'}, tit), h('div',{class:'nov-d'}, txt)))));
+    corpo.push(h('div',{style:'height:14px'}));
+    if(acao && (!hh.acaoOk || hh.acaoOk())) corpo.push(h('button',{class:'btn btn-p',style:'margin-bottom:10px',onclick:()=>{ UI.fechaFolha(); acao.fn(); }}, acao.txt));
+    corpo.push(h('button',{class:'btn',onclick:()=>UI.fechaFolha()},'Fechar'));
+    UI.folha('Novidades no ForgeX', corpo);
+  },
   deveMostrar(){
     if(!S.perfil || !S.perfil.nome) return false;          // quem nunca usou nao tem novidade
     if(!Object.keys(S.treinos||{}).length) return false;   // nem quem nunca treinou
@@ -6761,6 +6873,7 @@ document.addEventListener('visibilitychange', ()=>{
 // tocou numa notificacao com o app aberto: o service worker avisa e o app busca os convites na hora
 try{ navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', ev=>{
   if(ev.data && ev.data.tipo==='notifClick' && ev.data.data && (ev.data.data.tipo==='resumo' || /#resumo$/.test(ev.data.data.url||''))){ try{ RESUMO.folha(); }catch(e){ errAnota(e,'resumo-notif') } }
+  if(ev.data && ev.data.tipo==='notifClick' && ev.data.data && ['curtida','comentario','seguidor','broadcast'].includes(ev.data.data.tipo)){ try{ if(!S.ativo){ UI.fechaFolha(); UI.vai('notificacoes'); } }catch(e){ errAnota(e,'notif-click') } }
   if(ev.data && ev.data.tipo==='notifClick'){ DUELO.verConvites(true); try{ if(S.ativo && S.ativo.duelo) DUELO.puxa(); }catch(_){ errAnota(_,'L6218') } }
 }); }catch(e){ errAnota(e,'L6219') }
 document.addEventListener('focusout', ()=>DUELO.aoSairDoCampo());
@@ -6803,7 +6916,7 @@ const VOLTAR = {
   folhaAberta(){ const f=document.getElementById('folha'); return !!(f && f.classList.contains('on')); },
   temAlgo(){
     try{
-      if(FOTOVIEW.el || FOLHA2.el) return true;
+      if(RETRO.el || FOTOVIEW.el || FOLHA2.el) return true;
       if(VOLTAR.folhaAberta() && !UI._folhaObrigatoria) return true;
       return UI.pilha.length>0 || (!!UI.telaAtual && UI.telaAtual!=='inicio');
     }catch(e){ return false; }
@@ -6822,7 +6935,8 @@ const VOLTAR = {
   // fecha a camada de cima, ou volta uma tela
   fazVoltar(){
     try{
-      if(FOTOVIEW.el) FOTOVIEW.fecha();
+      if(RETRO.el) RETRO.fecha();
+      else if(FOTOVIEW.el) FOTOVIEW.fecha();
       else if(FOLHA2.el && VOLTAR.folhaAberta() && $('#folha').style.zIndex==='80'){ if(!UI._folhaObrigatoria) UI.fechaFolha(); }   // a de cima primeiro
       else if(FOLHA2.el) FOLHA2.fecha();
       else if(VOLTAR.folhaAberta()){ if(!UI._folhaObrigatoria) UI.fechaFolha(); }
@@ -6867,7 +6981,7 @@ if(IOS_APP){
 setTimeout(()=>{ try{
   ['vai','volta','folha','fechaFolha'].forEach(n=>{ const f=UI[n]; if(typeof f!=='function') return;
     UI[n]=function(){ const r=f.apply(this, arguments); setTimeout(VOLTAR.sync, 0); return r; }; });
-  [FOLHA2, FOTOVIEW].forEach(o=>['abre','fecha'].forEach(n=>{ const f=o[n]; if(typeof f!=='function') return;
+  [FOLHA2, FOTOVIEW, RETRO].forEach(o=>['abre','fecha'].forEach(n=>{ const f=o[n]; if(typeof f!=='function') return;
     o[n]=function(){ const r=f.apply(this, arguments); setTimeout(VOLTAR.sync, 0); return r; }; }));
   VOLTAR.sync();
 }catch(e){ errAnota(e,'L6327') } }, 0);
@@ -6928,6 +7042,7 @@ TELAS.perfil = function(){
     h('button',{class:'btn',onclick:()=>PICKER.abre(null,'consulta')},'Exercícios'),
     h('button',{class:'btn',onclick:()=>UI.vai('medidas')},'Medições'),
     h('button',{class:'btn',onclick:()=>UI.vai('calendario')},'Calendário'),
+    (()=>{ try{ return RETRO.botaoPerfil(); }catch(e){ errAnota(e,'retro-perfil'); return null; } })(),
     h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>RESUMO.folha()},'📊 Resumo da semana'),
     S.auth? h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>UI.vai('duelos')},'⚔️ Duelos') : null));
 
@@ -8044,14 +8159,15 @@ function cardSemana(semConvite){
 TELAS.inicio = function(){
   setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-inicio') } }, 900);   // aviso de exercicios juntados
   UI.topo(h('div',{class:'topo-tit'},'Início'),
-    h('button',{class:'btn btn-mini',style:'width:46px;height:44px;position:relative','aria-label':'Notificações',onclick:()=>NOTIF.folha(),
-      html:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ntf-dot" id="ntf-dot"></span>'}),
+    h('button',{class:'btn btn-mini',id:'ntf-bt',style:'width:46px;height:44px;position:relative','aria-label':'Notificações',onclick:()=>UI.vai('notificacoes'),
+      html:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ntf-cont" id="ntf-cont" aria-hidden="true"></span>'}),
     h('button',{class:'btn btn-mini',style:'width:46px;height:44px','aria-label':'Amigos',onclick:()=>AMIGOS.folha(),
       html:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>'}));
   const m=$('#main'); m.innerHTML='';
   try{ const dc=DUELO.cartoesInicio(); if(dc) m.appendChild(dc); }catch(e){ errAnota(e,'L7500') }
-  // um destaque por vez no topo: relatorio do mes > "Hora de evoluir?" > "Defina uma meta" (o proximo treino aparece sempre)
+  // um destaque por vez no topo: retrospectiva (dez/jan) > relatorio do mes > "Hora de evoluir?" > "Defina uma meta" (o proximo treino aparece sempre)
   let destaque=false;
+  try{ const rc=RETRO.cardInicio(); if(rc){ m.appendChild(rc); if(!RETRO.jaViu(RETRO.anoDestaque())) destaque=true; } }catch(e){ errAnota(e,'retro-card') }   // destaque so ate ver
   const hj=new Date();
   if(hj.getDate()<=5){
     const py=hj.getMonth()===0? hj.getFullYear()-1 : hj.getFullYear();
@@ -8082,6 +8198,7 @@ TELAS.inicio = function(){
   m.appendChild(box);
   desenhaFeed(box, false); NOTIF.atualizaDot();
   FEED.carrega().then(()=>{ if(UI.telaAtual==='inicio' && box.isConnected){ desenhaFeed(box, true); NOTIF.atualizaDot(); } });
+  Promise.resolve(NOTIF.atualiza()).catch(e=>errAnota(e,'notif-inicio'));
 };
 function desenhaFeed(box, pronto){
   // redesenhar (ex.: os dados dos amigos chegaram) mantem no mesmo lugar o cartao que estava no topo da tela;
@@ -9332,6 +9449,1088 @@ TELAS.relatorioMensal = function(){
     }},'Compartilhar meu mês')));
 };
 
+/* ===== RETROSPECTIVA DO ANO (v11.48) =====
+   Stories em tela cheia com o ano de treino da pessoa, calculados aqui mesmo a partir do historico.
+   Cada story e' desenhado num canvas (o mesmo desenho vira a imagem de compartilhar, 1080x1920).
+   Em destaque (card no Inicio e aviso no sino) em dezembro e janeiro; depois continua no Perfil. */
+const RETRO = {
+  MIN_TREINOS: 3,
+  LANCAMENTO: new Date(2026, 11, 21, 8).getTime(),     // a 1a retrospectiva chegou junto com a v11.48
+  _agoraFixo: null,                                     // testes fixam a data
+  hoje(){ return new Date(RETRO._agoraFixo || agora()); },
+  // em destaque: dezembro (o ano corrente) e janeiro (o ano que acabou)
+  anoDestaque(){ const d=RETRO.hoje(), m=d.getMonth(); return m===11? d.getFullYear() : (m===0? d.getFullYear()-1 : null); },
+  // no Perfil: o ano mais recente que ja tem retrospectiva (a partir de 1o de dezembro dele)
+  anoPerfil(){ const d=RETRO.hoje(); const y=d.getMonth()===11? d.getFullYear() : d.getFullYear()-1; for(let a=y; a>=y-3; a--){ if(RETRO.elegivel(a)) return a; } return null; },
+  liberadaEm(ano){ return Math.max(new Date(ano, 11, 1, 8).getTime(), ano===2026? RETRO.LANCAMENTO : 0); },
+  treinosDoAno(ano){
+    const ini=new Date(ano,0,1).getTime(), fim=new Date(ano+1,0,1).getTime();
+    return Object.values(S.treinos||{}).filter(t=>t && !t.apagado && t.inicio>=ini && t.inicio<fim);
+  },
+  elegivel(ano){ return !!ano && RETRO.treinosDoAno(ano).length>=RETRO.MIN_TREINOS; },
+  jaViu(ano){ if((Number(S.cfg.retroVisto)||0)>=ano) return true; try{ return Number(localStorage.getItem('tg_retroVisto')||0)>=ano; }catch(e){ return false; } },
+  marcaVisto(ano){
+    if((Number(S.cfg.retroVisto)||0)<ano){ S.cfg.retroVisto=ano; S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg); }
+    try{ localStorage.setItem('tg_retroVisto', String(ano)); }catch(e){ errAnota(e,'retro-visto') }
+  },
+  resumoCurto(ano){
+    const ts=RETRO.treinosDoAno(ano); if(!ts.length) return '';
+    let ms=0, rec=0; ts.forEach(t=>{ ms+=RETRO.durDe(t); rec+=Number(t.recordes)||0; });
+    const hh=Math.round(ms/3600e3);
+    return ts.length+(ts.length===1?' treino':' treinos')+(hh? ', '+hh+' h' : '')+(rec? ' e '+rec+(rec===1?' recorde':' recordes') : '')+'. Veja o seu ano em stories.';
+  },
+  durDe(t){ const d=Number(t.durFixa)||((t.fim && t.inicio)? t.fim-t.inicio : 0); return (d>0 && d<6*3600e3)? d : 0; },
+  ehCardio(x){ return !!x && x.t==='tempo' && (x.g==='cardio' || /corrida|caminhada|bike|bicicleta|esteira|escada|el[ií]ptic|remo|pular corda|nata[cç][aã]o|airbike|spinning/i.test(x.n||'')); },
+  nomeEx(id){ const x=BIB.ex(id)||{}; return x.n||'Exercício'; },
+  un(){ return S.cfg.unidade==='lb'? 'lb' : 'kg'; },
+  peso(v){ return fmtPeso(v, RETRO.un()).toLocaleString('pt-BR',{maximumFractionDigits:1}); },
+  // eixos do grafico de musculos
+  EIXOS: [['Costas',['costas','trapezio','lombar','costas-sup','dorsais']], ['Peito',['peito']], ['Core',['abdomen']],
+          ['Ombros',['ombros']], ['Braços',['biceps','triceps','antebraco']], ['Pernas',['quadriceps','posteriores','gluteos','panturrilha','adutores','abdutores']]],
+  COMPARA: [{k:'baleia', n:'baleias-azuis', kg:150000, nota:'Uma baleia-azul adulta pesa cerca de 150 toneladas.'},
+            {k:'elefante', n:'elefantes-africanos', kg:6000, nota:'Um elefante-africano adulto pesa cerca de 6 toneladas.'},
+            {k:'carro', n:'carros populares', kg:1000, nota:'Um carro popular pesa cerca de 1 tonelada.'}],
+  ESTILOS: [[4,9,'Time do nascer do sol','Você treina enquanto a cidade ainda acorda.'],
+            [9,12,'Time da manhã','A manhã é sua: treino feito antes do almoço.'],
+            [12,18,'Time da tarde','O meio do dia é o seu horário de forjar.'],
+            [18,22,'Time da noite','Depois do expediente, é hora do ferro.'],
+            [22,28,'Time das corujas','Academia vazia, foco total.']],
+  DIAS: ['segunda','terça','quarta','quinta','sexta','sábado','domingo'],
+
+  dados(ano){
+    const ini=new Date(ano,0,1).getTime(), fim=new Date(ano+1,0,1).getTime();
+    const todos=Object.values(S.treinos||{}).filter(t=>t && !t.apagado && t.inicio).sort((a,b)=>a.inicio-b.inicio);
+    const ts=todos.filter(t=>t.inicio>=ini && t.inicio<fim);
+    const me=S.auth && S.auth.uid;
+    const D={ano, n:ts.length, nome:String((S.perfil && S.perfil.nome)||'').trim().split(/\s+/)[0]||'', user:(S.perfil && S.perfil.user)||'',
+      foto:(S.perfil && S.perfil.foto)||null};
+    let ms=0, series=0, reps=0, vol=0, rec=0, cardioS=0, cardioTreinos=0;
+    const porEx={}, grupos={}, dias=new Set(), diasMes=Array.from({length:12},()=>new Set()), horas=Array(24).fill(0), semana=Array(7).fill(0);
+    const cardioEx={}, evol={};
+    ts.forEach(t=>{
+      ms+=RETRO.durDe(t);
+      const v=(typeof t.volume==='number')? t.volume : CORE.volumeTreino(t); vol+=Number(v)||0;
+      rec+=Number(t.recordes)||0;
+      const d=new Date(t.inicio);
+      dias.add(d.getMonth()*100+d.getDate()); diasMes[d.getMonth()].add(d.getDate());
+      horas[d.getHours()]++; semana[(d.getDay()+6)%7]++;
+      let temCardio=false;
+      (t.ex||[]).forEach(e=>{
+        const x=BIB.ex(e.exId)||{}, tp=x.t||'peso_reps';
+        (e.series||[]).forEach(s=>{
+          if(!s || !s.ok) return;
+          if(tp==='tempo'){
+            if(RETRO.ehCardio(x)){ const sec=Number(s.reps)||0; if(sec>0 && sec<6*3600){ cardioS+=sec; cardioEx[e.exId]=(cardioEx[e.exId]||0)+sec; temCardio=true; } }
+            return;
+          }
+          if(s.tipo==='W') return;
+          series++; reps+=Number(s.reps)||0;
+          const pe=porEx[e.exId]=porEx[e.exId]||{s:0, ses:{}}; pe.s++; pe.ses[t.id]=1;
+        });
+        // evolucao de carga: a serie mais pesada da 1a vez no ano contra a mais pesada do ano
+        if(tp==='peso_reps' && x.e!=='peso-corporal'){
+          const m=CORE.melhorSerieKg(e.series); const kg=m? Number(m.kg)||0 : 0;
+          if(kg>0){ const r=evol[e.exId]=evol[e.exId]||{de:kg, para:kg, n:0}; r.n++; if(kg>r.para) r.para=kg; }
+        }
+      });
+      if(temCardio) cardioTreinos++;
+      try{ gruposDoTreino(t).forEach((n,g)=>{ grupos[g]=(grupos[g]||0)+n; }); }catch(e){ errAnota(e,'retro-grupos') }
+    });
+    Object.assign(D, {horas:Math.round(ms/3600e3), minutos:Math.round(ms/60000), series, reps, vol:Math.round(vol), rec, dias:dias.size});
+    // frequencia: dias de treino por semana, do 1o treino do ano ate hoje (ou o fim do ano)
+    if(ts.length){
+      const ate=Math.min(fim-1, RETRO.hoje().getTime()), sem=Math.max(1, Math.round((ate-inicioSemana(ts[0].inicio))/(7*864e5)));
+      const f=D.dias/sem;
+      D.freqTxt= f>=0.95? 'cerca de '+Math.round(f)+' por semana' : 'cerca de 1 a cada '+Math.max(2, Math.round(1/Math.max(f,0.01)))+' semanas';
+    } else D.freqTxt='';
+    D.cal=diasMes.map(s=>[...s].sort((a,b)=>a-b));
+    D.mesTop=D.cal.reduce((b,l,i)=>l.length>D.cal[b].length? i : b, 0);
+    // maior sequencia de semanas (segunda a domingo) com pelo menos 1 treino
+    const semCom=new Set(ts.map(t=>inicioSemana(t.inicio)));
+    let best={n:0}, cur=null;
+    const ultSem=inicioSemana(Math.min(fim-1, RETRO.hoje().getTime()));
+    for(let w=inicioSemana(ini), guarda=0; w<=ultSem && guarda<60; guarda++){
+      if(semCom.has(w)){ if(!cur) cur={n:0, de:w}; cur.n++; cur.ate=w; if(cur.n>best.n) best=Object.assign({}, cur); } else cur=null;
+      const d=new Date(w); d.setDate(d.getDate()+7); w=inicioSemana(d.getTime());
+    }
+    if(best.n){
+      // os meses do 1o e do ultimo treino da sequencia (a semana pode virar o mes sem treino nenhum no outro)
+      const mes=x=>new Date(x).toLocaleDateString('pt-BR',{month:'long'});
+      const fimSeq=new Date(best.ate); fimSeq.setDate(fimSeq.getDate()+7);
+      const dentro=ts.filter(t=>t.inicio>=best.de && t.inicio<fimSeq.getTime());
+      const m1=mes(dentro.length? dentro[0].inicio : Math.max(best.de, ini)), m2=mes(dentro.length? dentro[dentro.length-1].inicio : best.ate);
+      best.txt= m1===m2? 'em '+m1 : 'de '+m1+' a '+m2;
+      const atual=inicioSemana(RETRO.hoje().getTime());
+      best.acesa= best.ate>=atual-7*864e5 && RETRO.hoje().getTime()<fim;
+    }
+    D.streak=best;
+    // estilo: horario e dia da semana
+    const per=RETRO.ESTILOS.map(([a,b,nome,txt])=>({nome, txt, n:horas.reduce((s,v,hh)=>{ const x=hh<4? hh+24 : hh; return s+((x>=a && x<b)? v : 0); }, 0)}));
+    D.estilo=per.reduce((b,x)=>x.n>b.n? x : b, per[0]);
+    // o horario mais comum DENTRO da faixa que venceu (senao: "Time da noite" com 7h no meio)
+    const fx=RETRO.ESTILOS.find(e=>e[2]===D.estilo.nome)||RETRO.ESTILOS[0];
+    let hTop=fx[0]%24, vTop=-1;
+    horas.forEach((v,hh)=>{ const x=hh<4? hh+24 : hh; if(x>=fx[0] && x<fx[1] && v>vTop){ vTop=v; hTop=hh; } });
+    D.horas24=horas; D.horaTop=hTop;
+    D.semana=semana; D.diaTop=semana.reduce((b,v,i)=>v>semana[b]? i : b, 0);
+    // musculos
+    D.eixos=RETRO.EIXOS.map(([nome,gs])=>({nome, v:gs.reduce((s,g)=>s+(grupos[g]||0),0)}));
+    D.eixosTop=D.eixos.filter(e=>e.v>0).slice().sort((a,b)=>b.v-a.v).slice(0,3).map(e=>e.nome);
+    // exercicios mais feitos (series de trabalho)
+    D.topEx=Object.entries(porEx).sort((a,b)=>b[1].s-a[1].s).slice(0,4).map(([id,r])=>({id, n:RETRO.nomeEx(id), s:r.s, vezes:Object.keys(r.ses).length}));
+    // volume e a comparacao
+    D.compara=null;
+    for(const cp of RETRO.COMPARA){ const q=D.vol/cp.kg; if(q>=2 || cp.k==='carro'){ if(q>=2) D.compara=Object.assign({q}, cp); break; } }
+    // recordes: os 3 maiores saltos de carga no ano
+    D.saltos=Object.entries(evol).filter(([,r])=>r.n>=2 && r.para>r.de).map(([id,r])=>({id, n:RETRO.nomeEx(id), de:r.de, para:r.para, d:r.para-r.de}))
+      .sort((a,b)=>b.d-a.d).slice(0,3);
+    // treinos que se destacaram
+    const pega=(f, ok)=>{ let m=null; ts.forEach(t=>{ const v=f(t); if(ok(v) && (!m || v>m.v)) m={t, v}; }); return m; };
+    const dq=[];
+    const mr=pega(t=>Number(t.recordes)||0, v=>v>0); if(mr) dq.push({k:'rec', t:mr.t, v:mr.v});
+    const ml=pega(t=>RETRO.durDe(t), v=>v>=10*60000); if(ml) dq.push({k:'longo', t:ml.t, v:ml.v});
+    const mp=pega(t=>Number((typeof t.volume==='number')? t.volume : CORE.volumeTreino(t))||0, v=>v>0); if(mp) dq.push({k:'pesado', t:mp.t, v:mp.v});
+    const mc=pega(t=>{ const d=new Date(t.inicio), mi=d.getHours()*60+d.getMinutes(); return mi>=180? -mi : -99999; }, v=>v>-99999); if(mc) dq.push({k:'cedo', t:mc.t, v:-mc.v});
+    D.destaques=dq;
+    // cardio
+    const cf=Object.entries(cardioEx).sort((a,b)=>b[1]-a[1])[0];
+    D.cardio={min:Math.round(cardioS/60), treinos:cardioTreinos, fav:cf? RETRO.nomeEx(cf[0]) : '', favMin:cf? Math.round(cf[1]/60) : 0};
+    // duelos (o resultado fica anotado no treino do duelo)
+    const du={n:0, v:0, p:0, e:0, rivais:{}};
+    ts.forEach(t=>{
+      const di=t.dueloInfo; if(!di) return;
+      const pub=di.pub||{}, res=String(di.res||'');
+      let r= pub.venc!==undefined && me? (pub.venc===''? 'e' : (pub.venc===me? 'v' : 'p')) : (/^Venceu/.test(res)? 'v' : (/^Empate/.test(res)? 'e' : (/^1º/.test(res)? 'v' : (res? 'p' : ''))));
+      if(!r) return;
+      du.n++; du[r]++;
+      (di.com||[]).forEach(nm=>{ const x=du.rivais[nm]=du.rivais[nm]||{n:0, v:0}; x.n++; if(r==='v') x.v++; });
+    });
+    const riv=Object.entries(du.rivais).sort((a,b)=>b[1].n-a[1].n)[0];
+    D.duelos={n:du.n, v:du.v, p:du.p, e:du.e, rival:riv? {nome:riv[0], n:riv[1].n, v:riv[1].v} : null};
+    // social: curtidas e comentarios recebidos no ano, quem mais interagiu e quantos treinos de amigos a pessoa curtiu
+    const so={likes:0, coms:0, dei:0, fa:null};
+    if(me){
+      const fas={};
+      Object.values((FEED.curt||{})[me]||{}).forEach(q=>Object.entries(q||{}).forEach(([u,x])=>{ if(u===me || typeof x!=='number' || x<ini || x>=fim) return; so.likes++; fas[u]=(fas[u]||0)+1; }));
+      Object.values((FEED.com||{})[me]||{}).forEach(cs=>Object.values(cs||{}).forEach(c=>{ if(!c || !c.uid || c.uid===me || !(c.ts>=ini && c.ts<fim)) return; so.coms++; fas[c.uid]=(fas[c.uid]||0)+1; }));
+      Object.entries(FEED.curt||{}).forEach(([dono,tids])=>{ if(dono===me) return; Object.values(tids||{}).forEach(q=>{ const x=(q||{})[me]; if(typeof x==='number' && x>=ini && x<fim) so.dei++; }); });
+      const f=Object.entries(fas).sort((a,b)=>b[1]-a[1])[0];
+      if(f){ const nm=NOTIF.nomeDe({uid:f[0]}); if(nm!=='Alguém') so.fa={uid:f[0], nome:nm, n:f[1], foto:NOTIF.fotoDe(f[0])}; }
+    }
+    D.social=so;
+    // do primeiro treino (de todos) ao ultimo do ano
+    if(ts.length){
+      const ult=ts[ts.length-1];
+      D.primeiro={t:todos[0], num:1, series:CORE.seriesFeitas(todos[0])};
+      D.ultimo={t:ult, num:todos.indexOf(ult)+1, vol:Math.round(Number((typeof ult.volume==='number')? ult.volume : CORE.volumeTreino(ult))||0)};
+    }
+    // o ano mais ativo?
+    const porAno={}; todos.forEach(t=>{ const y=new Date(t.inicio).getFullYear(); porAno[y]=(porAno[y]||0)+1; });
+    const outros=Object.entries(porAno).filter(([y])=>Number(y)!==ano).map(([,n])=>n);
+    D.anoTxt= !outros.length? 'Seu primeiro ano no ForgeX.' : (D.n>Math.max(...outros)? 'Seu ano mais ativo até agora.' : 'Cada treino contou.');
+    return D;
+  },
+  fmtGrande(v){
+    v=Math.round(Number(v)||0);
+    if(v<10000) return [v.toLocaleString('pt-BR'), ''];
+    if(v<1e6){ const k=v/1000; return [(k>=100? Math.round(k) : Math.round(k*10)/10).toLocaleString('pt-BR'), 'mil'];  }
+    const m=Math.round(v/1e5)/10; return [m.toLocaleString('pt-BR'), m<2? 'milhão de' : 'milhões de'];
+  },
+  fmtQ(q){ return q>=10? Math.round(q).toLocaleString('pt-BR') : (Math.round(q*10)/10).toLocaleString('pt-BR'); },
+  dataCurta(ts){ const d=new Date(ts); return d.getDate()+' de '+d.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')+'. ’'+String(d.getFullYear()).slice(2); },
+  durTxt(ms){ const m=Math.round(ms/60000), hh=Math.floor(m/60); return hh? hh+' h '+String(m%60).padStart(2,'0')+' min' : m+' min'; }
+};
+// ---- ferramentas de desenho da retrospectiva (unidades logicas: 1080 de largura) ----
+const RK = {
+  F: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+  E: {
+    out:k=>1-Math.pow(1-k,3), out4:k=>1-Math.pow(1-k,4), io:k=>k<.5? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2,
+    back:k=>{ const c1=1.70158, c3=c1+1; return 1+c3*Math.pow(k-1,3)+c1*Math.pow(k-1,2); },
+    expo:k=>k>=1? 1 : 1-Math.pow(2,-10*k)
+  },
+  fa(p,a,d){ return Math.max(0, Math.min(1, (p-a)/(d||0.0001))); },
+  fonte(c,t,w,it){ c.font=(it?'italic ':'')+(w||800)+' '+Math.max(1,Math.round(t))+'px '+RK.F; },
+  ls(c,v){ if('letterSpacing' in c){ try{ c.letterSpacing=(v||0)+'px'; }catch(e){ errAnota(e,'rk-ls') } } },
+  // texto: o.t tamanho, o.w peso, o.c cor, o.a alinhamento, o.al opacidade, o.dy deslocamento, o.max largura (encolhe), o.ls espacamento
+  t(c, s, x, y, o){
+    o=o||{}; s=String(s==null? '' : s);
+    c.save();
+    if(o.al!=null) c.globalAlpha*=Math.max(0, Math.min(1, o.al));
+    let tam=o.t||40; RK.fonte(c,tam,o.w,o.i); RK.ls(c,o.ls||0);
+    if(o.max){ while(tam>14 && c.measureText(s).width>o.max){ tam-=2; RK.fonte(c,tam,o.w,o.i); } }
+    c.textAlign=o.a||'left'; c.textBaseline=o.b||'alphabetic';
+    if(o.sombra){ c.shadowColor=o.sombra; c.shadowBlur=o.sb||24; c.shadowOffsetY=o.so||0; }
+    c.fillStyle=o.c||'#fff';
+    c.fillText(s, x, y+(o.dy||0));
+    c.restore();
+    return tam;
+  },
+  larg(c, s, t, w){ c.save(); RK.fonte(c,t,w); RK.ls(c,0); const v=c.measureText(String(s)).width; c.restore(); return v; },
+  quebra(c, s, t, w, max){
+    c.save(); RK.fonte(c,t,w); RK.ls(c,0);
+    const pal=String(s||'').split(/\s+/).filter(Boolean), ls=[]; let l='';
+    pal.forEach(p=>{ const t2=l? l+' '+p : p; if(c.measureText(t2).width>max && l){ ls.push(l); l=p; } else l=t2; });
+    if(l) ls.push(l); c.restore(); return ls;
+  },
+  // varias partes com cores diferentes numa linha
+  partes(c, ps, x, y, o){
+    o=o||{}; c.save(); if(o.al!=null) c.globalAlpha*=Math.max(0,Math.min(1,o.al)); RK.ls(c,0);
+    let tam=o.t||40;
+    const mede=()=>ps.map(p=>{ RK.fonte(c,tam,p[2]||o.w); return c.measureText(p[0]).width; });
+    let ws=mede(); if(o.max){ while(tam>14 && ws.reduce((a,b)=>a+b,0)>o.max){ tam-=2; ws=mede(); } }
+    const tot=ws.reduce((a,b)=>a+b,0);
+    let xx= o.a==='center'? x-tot/2 : (o.a==='right'? x-tot : x);
+    c.textAlign='left'; c.textBaseline='alphabetic';
+    ps.forEach((p,i)=>{ RK.fonte(c,tam,p[2]||o.w); c.fillStyle=p[1]; c.fillText(p[0], xx, y+(o.dy||0)); xx+=ws[i]; });
+    c.restore(); return tot;
+  },
+  rr(c,x,y,w,h,r){ r=Math.max(0, Math.min(r, w/2, h/2)); c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); },
+  circ(c,x,y,r){ c.beginPath(); c.arc(x,y,Math.max(0,r),0,Math.PI*2); },
+  img(c, im, x, y, w, h){ const r=Math.max(w/im.width, h/im.height), iw=im.width*r, ih=im.height*r; c.drawImage(im, x+(w-iw)/2, y+(h-ih)/2, iw, ih); },
+  avatar(c, im, letra, cx, cy, r, o){
+    o=o||{}; c.save(); RK.circ(c,cx,cy,r); c.clip();
+    if(im){ try{ RK.img(c, im, cx-r, cy-r, 2*r, 2*r); }catch(e){ im=null; errAnota(e,'rk-avatar') } }
+    if(!im){ c.fillStyle=o.bg||'#2A2A31'; c.fillRect(cx-r,cy-r,2*r,2*r); RK.t(c, String(letra||'?').charAt(0).toUpperCase(), cx, cy+r*0.06, {t:r*0.95, w:900, a:'center', b:'middle', c:o.fg||'#FF7A2E'}); }
+    c.restore();
+  },
+  n(v){ return Math.round(Number(v)||0).toLocaleString('pt-BR'); },
+  conta(v, p, a, d){ return (Number(v)||0)*RK.E.expo(RK.fa(p,a,d)); },
+  ent(p, a, d){ const k=RK.E.out(RK.fa(p,a,d||0.55)); return {al:k, dy:(1-k)*36}; },
+  rand(i){ const x=Math.sin(i*127.1+311.7)*43758.5453; return x-Math.floor(x); },
+  // brilho barato (sem shadowBlur, que pesa no celular): um "carimbo" de degrade feito uma vez por cor e reaproveitado
+  _hs: {},
+  halo(c, x, y, r, cor, a){
+    if(!(r>0.5)) return;
+    let sp=RK._hs[cor];
+    if(!sp){ sp=document.createElement('canvas'); sp.width=sp.height=128; const g0=sp.getContext('2d'), g=g0.createRadialGradient(64,64,0,64,64,64);
+      g.addColorStop(0,cor); g.addColorStop(1,'rgba(0,0,0,0)'); g0.fillStyle=g; g0.fillRect(0,0,128,128); RK._hs[cor]=sp; }
+    c.save(); c.globalAlpha*=(a==null? 1 : Math.max(0,Math.min(1,a))); c.drawImage(sp, x-r, y-r, 2*r, 2*r); c.restore();
+  },
+  P: {}
+};
+// silhuetas e icones (desenhos proprios)
+RK.SIL = {
+  baleia:{w:220, h:120, d:['M16 86 C 16 58, 46 40, 92 40 C 128 40, 150 52, 166 66 C 172 58, 176 46, 178 34 C 170 30, 162 24, 158 16 C 170 18, 180 24, 186 30 C 192 22, 202 16, 214 14 C 208 24, 200 34, 190 40 C 188 58, 182 76, 168 90 C 150 106, 124 114, 92 114 C 46 114, 16 106, 16 86 Z'],
+          claro:['M24 96 C 48 108, 100 112, 150 100 C 126 112, 60 116, 24 96 Z'], olho:[44,78,4.5],
+          traco:['M58 36 C 54 26, 46 20, 38 18','M62 35 C 62 24, 66 16, 72 11','M66 36 C 70 28, 78 24, 86 24']},
+  elefante:{w:200, h:150, d:['M60 40 C 80 22, 150 20, 172 42 C 187 57, 190 80, 183 98 L 183 142 L 162 142 L 160 110 L 141 110 L 139 142 L 118 142 L 116 110 L 97 110 L 95 142 L 74 142 L 72 106 C 66 102, 62 95, 60 86 Z',
+                              'M62 40 C 47 33, 28 40, 24 58 C 21 72, 25 86, 22 102 C 19 118, 22 130, 31 136 C 36 139, 40 134, 37 129 C 33 118, 35 104, 39 93 C 46 97, 55 97, 63 92 Z',
+                              'M183 68 C 192 74, 195 88, 191 100 L 188 99 C 191 89, 189 78, 182 73 Z'],
+            claro:['M68 44 C 86 41, 95 60, 91 79 C 87 93, 72 96, 63 88 C 60 74, 61 58, 68 44 Z'], olho:[40,58,4]},
+  carro:{w:200, h:96, d:['M12 72 L 18 56 C 22 48, 30 44, 40 44 L 64 44 L 84 26 C 90 21, 98 18, 108 18 L 136 18 C 146 18, 154 22, 160 28 L 176 46 C 186 48, 194 54, 194 64 L 194 76 C 194 80, 190 82, 186 82 L 168 82 C 166 70, 156 62, 146 62 C 136 62, 126 70, 124 82 L 76 82 C 74 70, 64 62, 54 62 C 44 62, 34 70, 32 82 L 16 82 C 12 82, 10 78, 12 72 Z'],
+         claro:['M90 30 L 106 24 L 134 24 C 142 24, 148 28, 152 34 L 160 44 L 90 44 Z'], rodas:[[54,82],[146,82]]},
+  joinha:{w:24, h:24, d:['M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z', 'M2 13a2 2 0 0 1 2-2h3v11H4a2 2 0 0 1-2-2z']},
+  coracao:{w:24, h:24, d:['M12 21s-7.5-4.6-10-9.2C.3 8.6 2 4.5 5.8 4c2.2-.3 4 .9 6.2 3 2.2-2.1 4-3.3 6.2-3 3.8.5 5.5 4.6 3.8 7.8C19.5 16.4 12 21 12 21z']}
+};
+RK.sil=function(c, nome, x, y, larg, cor, corClaro){
+  const s=RK.SIL[nome]; if(!s || typeof Path2D==='undefined') return;
+  const k=larg/s.w; c.save(); c.translate(x, y); c.scale(k, k);
+  c.fillStyle=cor; s.d.forEach(d=>{ RK.P[d]=RK.P[d]||new Path2D(d); c.fill(RK.P[d]); });
+  if(s.claro){ c.fillStyle=corClaro||'rgba(255,255,255,.25)'; s.claro.forEach(d=>{ RK.P[d]=RK.P[d]||new Path2D(d); c.fill(RK.P[d]); }); }
+  if(s.rodas){ s.rodas.forEach(([rx,ry])=>{ c.fillStyle=cor; RK.circ(c,rx,ry,17); c.fill(); c.fillStyle=corClaro||'rgba(255,255,255,.25)'; RK.circ(c,rx,ry,7); c.fill(); }); }
+  if(s.olho){ c.fillStyle=corClaro||'rgba(255,255,255,.35)'; RK.circ(c,s.olho[0],s.olho[1],s.olho[2]); c.fill(); }
+  if(s.traco){ c.strokeStyle=cor; c.lineWidth=4.5; c.lineCap='round'; s.traco.forEach(d=>{ RK.P[d]=RK.P[d]||new Path2D(d); c.stroke(RK.P[d]); }); }
+  c.restore();
+};
+// digitos de pontinhos (5x7)
+RK.DIG = {'0':['01110','10001','10011','10101','11001','10001','01110'], '1':['00100','01100','00100','00100','00100','00100','01110'],
+  '2':['01110','10001','00001','00010','00100','01000','11111'], '3':['11110','00001','00001','01110','00001','00001','11110'],
+  '4':['00010','00110','01010','10010','11111','00010','00010'], '5':['11111','10000','11110','00001','00001','10001','01110'],
+  '6':['00110','01000','10000','11110','10001','10001','01110'], '7':['11111','00001','00010','00100','01000','01000','01000'],
+  '8':['01110','10001','10001','01110','10001','10001','01110'], '9':['01110','10001','10001','01111','00001','00010','01100'],
+  '.':['00000','00000','00000','00000','00000','01100','01100']};
+
+Object.assign(RETRO, {
+  FH: 1560,     // altura do quadro de conteudo (o resto da tela fica pro fundo)
+  fundo(c, W, H, tema, p){
+    c.save();
+    const dr=Math.sin(p*0.5)*40;
+    const radial=(x,y,r,cor)=>{ const g=c.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,cor); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,0,W,H); };
+    if(tema==='laranja'){
+      const g=c.createLinearGradient(0,0,W*0.35,H); g.addColorStop(0,'#FF7E1F'); g.addColorStop(.55,'#FF5000'); g.addColorStop(1,'#D93200');
+      c.fillStyle=g; c.fillRect(0,0,W,H);
+      c.globalAlpha=0.13; c.strokeStyle='#fff'; c.lineCap='round';
+      for(let i=0;i<3;i++){ c.lineWidth=70-i*18; c.beginPath(); c.arc(W*(0.15+i*0.35)+dr, H*(0.18+i*0.27), W*(0.55-i*0.08), Math.PI*(1.1+i*0.15)+p*0.08, Math.PI*(1.55+i*0.15)+p*0.08); c.stroke(); }
+    } else if(tema==='creme'){
+      c.fillStyle='#F6EFE6'; c.fillRect(0,0,W,H);
+      radial(W*0.92, H*0.06+dr, W*0.85, 'rgba(255,106,16,.20)'); radial(W*0.04, H*0.96-dr, W*0.75, 'rgba(255,61,0,.11)');
+    } else if(tema==='preto'){
+      c.fillStyle='#050505'; c.fillRect(0,0,W,H); radial(W/2, H*0.55, W*0.95, 'rgba(255,72,0,.22)');
+    } else if(tema==='noite'){
+      const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#101833'); g.addColorStop(1,'#070A16'); c.fillStyle=g; c.fillRect(0,0,W,H);
+      radial(W*0.88, H*0.78+dr, W*0.95, 'rgba(255,106,16,.20)'); radial(W*0.05, H*0.08, W*0.6, 'rgba(90,120,255,.12)');
+    } else if(tema==='brasa'){
+      c.fillStyle='#0E0708'; c.fillRect(0,0,W,H); radial(W/2, H*0.32+dr, W*1.05, 'rgba(255,40,60,.26)'); radial(W/2, H*1.05, W, 'rgba(255,90,0,.18)');
+    } else {
+      c.fillStyle='#0B0B0E'; c.fillRect(0,0,W,H);
+      radial(W*0.5+dr, H*1.02, W*1.0, 'rgba(255,90,0,.30)'); radial(W*0.08, H*0.04-dr, W*0.75, 'rgba(255,140,60,.12)');
+    }
+    c.restore();
+  },
+  brasas(c, W, H, p, n, cor){
+    c.save(); c.globalCompositeOperation='lighter';
+    for(let i=0;i<n;i++){
+      const r1=RK.rand(i+1), r2=RK.rand(i+50), r3=RK.rand(i+99);
+      const vel=40+r2*90, ciclo=H+120, y=H+60-((p*vel + r1*ciclo) % ciclo);
+      const x=r3*W + Math.sin(p*(0.6+r2)+i)*26, tam=2+r1*4.5;
+      c.globalAlpha=Math.max(0, Math.min(1, (0.35+0.65*Math.abs(Math.sin(p*(1.5+r3*2)+i)))*(0.35+0.65*(y/H))));
+      c.fillStyle=cor||'#FF8A3D'; RK.circ(c,x,y,tam); c.fill();
+    }
+    c.restore();
+  },
+  polaroid(c, cx, cy, w, h, rot, o, alpha){
+    c.save(); c.translate(cx,cy); c.rotate(rot); if(o.esc!=null) c.scale(o.esc,o.esc); c.globalAlpha*=(alpha==null? 1 : alpha);
+    c.save(); c.shadowColor='rgba(0,0,0,.42)'; c.shadowBlur=36; c.shadowOffsetY=16;
+    RK.rr(c,-w/2,-h/2,w,h,14); c.fillStyle='#F2F1EC'; c.fill(); c.restore();
+    const m=Math.round(w*0.045), ih=h*0.76, x0=-w/2+m, y0=-h/2+m, iw=w-2*m;
+    const g=c.createLinearGradient(x0,y0,x0+iw,y0+ih); g.addColorStop(0,o.fundo[0]); g.addColorStop(1,o.fundo[1]);
+    RK.rr(c,x0,y0,iw,ih,6); c.fillStyle=g; c.fill();
+    const px=x0+Math.round(iw*0.08), tw=iw-Math.round(iw*0.16), esc=w/560;
+    RK.t(c, o.topo, px, y0+66*esc, {t:28*esc, w:700, ls:5, c:'rgba(255,255,255,.85)', max:tw});
+    RK.quebra(c, o.tit||'Treino', 46*esc, 800, tw).slice(0,2).forEach((l,i)=>RK.t(c, l, px, y0+128*esc+i*54*esc, {t:46*esc, w:800, max:tw}));
+    if(o.icone) o.icone(c, x0+iw*0.5, y0+ih*0.56, ih*0.17);
+    RK.t(c, o.big, px, y0+ih-72*esc, {t:(o.bigT||92)*esc, w:900, max:tw});
+    if(o.sub) RK.t(c, o.sub, px, y0+ih-28*esc, {t:34*esc, w:600, c:'rgba(255,255,255,.9)', max:tw});
+    RK.t(c, o.data, x0+6*esc, h/2-m-8*esc, {t:46*esc, w:900, i:true, c:'#17120E', max:iw});
+    c.restore();
+  },
+  medalha(c, x, y, r){
+    c.save(); c.fillStyle='#E9A400';
+    c.beginPath(); c.moveTo(x-r*0.75,y+r*0.35); c.lineTo(x-r*1.05,y+r*1.55); c.lineTo(x-r*0.55,y+r*1.25); c.lineTo(x-r*0.25,y+r*1.65); c.lineTo(x-r*0.05,y+r*0.6); c.fill();
+    c.beginPath(); c.moveTo(x+r*0.75,y+r*0.35); c.lineTo(x+r*1.05,y+r*1.55); c.lineTo(x+r*0.55,y+r*1.25); c.lineTo(x+r*0.25,y+r*1.65); c.lineTo(x+r*0.05,y+r*0.6); c.fill();
+    const g=c.createRadialGradient(x-r*0.3,y-r*0.3,0,x,y,r); g.addColorStop(0,'#FFE27A'); g.addColorStop(1,'#F2B400');
+    RK.circ(c,x,y,r); c.fillStyle=g; c.fill(); RK.circ(c,x,y,r*0.62); c.strokeStyle='rgba(255,255,255,.55)'; c.lineWidth=r*0.1; c.stroke();
+    c.restore();
+  },
+  relogio(c, x, y, r, hh, mm, cor){
+    c.save(); c.strokeStyle=cor||'#fff'; c.lineCap='round';
+    RK.circ(c,x,y,r); c.lineWidth=r*0.1; c.stroke();
+    for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; c.lineWidth=r*(i%3? 0.03 : 0.06); c.beginPath(); c.moveTo(x+Math.cos(a)*r*0.78, y+Math.sin(a)*r*0.78); c.lineTo(x+Math.cos(a)*r*0.88, y+Math.sin(a)*r*0.88); c.stroke(); }
+    const ah=((hh%12)+mm/60)/12*Math.PI*2-Math.PI/2, am=mm/60*Math.PI*2-Math.PI/2;
+    c.lineWidth=r*0.09; c.beginPath(); c.moveTo(x,y); c.lineTo(x+Math.cos(ah)*r*0.45, y+Math.sin(ah)*r*0.45); c.stroke();
+    c.lineWidth=r*0.06; c.beginPath(); c.moveTo(x,y); c.lineTo(x+Math.cos(am)*r*0.68, y+Math.sin(am)*r*0.68); c.stroke();
+    c.restore();
+  },
+  cronometro(c, x, y, r, frac, cor){
+    c.save(); c.strokeStyle=cor||'#fff'; c.fillStyle=cor||'#fff'; c.lineCap='round';
+    RK.rr(c, x-r*0.14, y-r*1.32, r*0.28, r*0.2, r*0.05); c.fill();
+    c.lineWidth=r*0.1; c.beginPath(); c.moveTo(x,y-r*1.12); c.lineTo(x,y-r); c.stroke();
+    RK.circ(c,x,y,r); c.lineWidth=r*0.1; c.stroke();
+    c.beginPath(); c.moveTo(x,y); c.arc(x,y,r*0.72,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,frac||0)); c.closePath(); c.globalAlpha*=0.35; c.fill();
+    c.restore();
+  },
+  anilha(c, x, y, r, txt){
+    c.save();
+    const g=c.createRadialGradient(x-r*0.3,y-r*0.3,r*0.1,x,y,r); g.addColorStop(0,'#3A3A42'); g.addColorStop(1,'#101014');
+    RK.circ(c,x,y,r); c.fillStyle=g; c.fill();
+    RK.circ(c,x,y,r*0.8); c.strokeStyle='rgba(255,255,255,.12)'; c.lineWidth=r*0.04; c.stroke();
+    RK.circ(c,x,y,r*0.2); c.fillStyle='#55555E'; c.fill(); RK.circ(c,x,y,r*0.1); c.fillStyle='#08080A'; c.fill();
+    if(txt){ RK.t(c, txt, x, y-r*0.38, {t:r*0.3, w:900, a:'center', b:'middle', max:r*1.4}); RK.t(c, 'KG', x, y+r*0.5, {t:r*0.16, w:800, a:'center', b:'middle', c:'rgba(255,255,255,.7)'}); }
+    c.restore();
+  },
+  espada(c, cx, cy, ang, tam, cor){
+    c.save(); c.translate(cx,cy); c.rotate(ang); c.fillStyle=cor;
+    c.beginPath(); c.moveTo(-tam*0.055, tam*0.18); c.lineTo(-tam*0.055, -tam*0.74); c.lineTo(0, -tam*0.88); c.lineTo(tam*0.055, -tam*0.74); c.lineTo(tam*0.055, tam*0.18); c.closePath(); c.fill();
+    RK.rr(c, -tam*0.22, tam*0.18, tam*0.44, tam*0.075, tam*0.03); c.fill();
+    RK.rr(c, -tam*0.045, tam*0.26, tam*0.09, tam*0.26, tam*0.03); c.fill();
+    RK.circ(c, 0, tam*0.56, tam*0.065); c.fill();
+    c.restore();
+  },
+  chama(c, cx, base, h, p, k){
+    const camadas=[[1,'#FF2E00','#FF7A1A'],[0.74,'#FF7A1A','#FFB347'],[0.46,'#FFD27A','#FFF6DE']];
+    RK.halo(c, cx, base-h*0.4, h*0.95, 'rgba(255,90,20,.55)', k);
+    camadas.forEach(([s,c1,c2],i)=>{
+      const hh=h*s*k, ww=h*0.36*s*k; if(hh<2) return;
+      const fl=x=>Math.sin(p*x[0]+i*x[1]);
+      const tipX=cx+fl([3.1,1.3])*ww*0.28, tipY=base-hh*(1+fl([5.2,2.1])*0.04);
+      const g=c.createLinearGradient(0, base, 0, base-hh); g.addColorStop(0,c1); g.addColorStop(1,c2);
+      c.beginPath(); c.moveTo(cx, base);
+      c.bezierCurveTo(cx-ww*1.25, base-hh*0.02, cx-ww*(1.15+fl([6.3,0.7])*0.08), base-hh*0.52, cx-ww*0.25, base-hh*(0.78+fl([4.1,1.9])*0.03));
+      c.quadraticCurveTo(cx-ww*0.1+fl([7.7,2.3])*ww*0.1, base-hh*0.88, tipX, tipY);
+      c.quadraticCurveTo(cx+ww*0.55, base-hh*0.8, cx+ww*(0.75+fl([5.5,0.4])*0.08), base-hh*0.56);
+      c.bezierCurveTo(cx+ww*1.3, base-hh*0.3, cx+ww*1.1, base-hh*0.02, cx, base);
+      c.fillStyle=g; c.fill();
+    });
+  },
+  // numero de pontinhos dourados (os recordes)
+  pontos(c, txt, cx, top, larg, p, a0){
+    const chars=String(txt).split(''), cols=chars.reduce((s,ch)=>s+(ch==='.'? 3 : 5),0)+(chars.length-1);
+    const px=Math.min(56, larg/cols), w=cols*px; let x=cx-w/2; let idx=0;
+    c.save();
+    chars.forEach(ch=>{
+      const g=RK.DIG[ch]; if(!g){ x+=px*4; return; }
+      const off=ch==='.'? 1 : 0, cw=ch==='.'? 3 : 5;
+      g.forEach((row,ry)=>row.split('').forEach((b,rx)=>{
+        if(rx<off || rx>=off+cw || b!=='1') return;
+        const kk=RK.E.back(RK.fa(p, a0+RK.rand(idx++)*0.9, 0.35)); if(kk<=0) return;
+        const bx=x+(rx-off)*px, by=top+ry*px, r=px*0.2*kk;
+        [[0.3,0.3],[0.7,0.3],[0.3,0.7],[0.7,0.7]].forEach(([fx,fy])=>{ c.fillStyle='#FFC93C'; RK.circ(c, bx+fx*px, by+fy*px, r); c.fill(); });
+      }));
+      x+=cw*px+px;
+    });
+    c.restore();
+    return px*7;
+  }
+});
+
+// ---- as cenas: desenham num quadro de 1080 x 1560 (p = segundos desde o comeco da cena) ----
+RETRO.CENAS = {
+  capa(c,p,D,I,est){
+    const e1=RK.ent(p,0.1,0.6);
+    RK.t(c,'RETROSPECTIVA',540,360,{t:44,w:800,a:'center',c:'rgba(255,255,255,.75)',ls:16,al:e1.al,dy:e1.dy});
+    const k=RK.E.back(RK.fa(p,0.25,0.8)), cy=650;
+    c.save(); c.translate(540, cy); c.scale(0.86+0.14*k, 0.86+0.14*k); c.globalAlpha*=RK.fa(p,0.25,0.4);
+    RK.fonte(c,340,900); RK.ls(c,-10); c.textAlign='center'; c.textBaseline='middle';
+    c.lineWidth=5; c.strokeStyle='rgba(255,255,255,.88)'; c.strokeText(String(D.ano),0,0);
+    const en=RK.E.out(RK.fa(p,0.7,1.1));
+    if(en>0){
+      c.save(); c.beginPath(); c.rect(-600, 175-350*en, 1200, 350*en+10); c.clip();
+      const g=c.createLinearGradient(0,-175,0,175); g.addColorStop(0,'#FFD884'); g.addColorStop(.45,'#FF7A1A'); g.addColorStop(1,'#FF3300');
+      c.fillStyle=g; c.fillText(String(D.ano),0,0); c.restore();
+    }
+    c.restore();
+    RK.halo(c, 540, cy, 560, 'rgba(255,90,0,.22)', RK.fa(p,0.8,1));
+    const e2=RK.ent(p,1.25,0.6), tit=(D.nome? D.nome+', esse foi o seu ano.' : 'Esse foi o seu ano.');
+    const ls=RK.quebra(c, tit, 72, 900, 940);
+    ls.forEach((l,i)=>RK.t(c,l,540,960+i*86,{t:72,w:900,a:'center',al:e2.al,dy:e2.dy}));
+    const e3=RK.ent(p,1.65,0.6), y3=960+ls.length*86+36;
+    RK.t(c,'Bora rever o que você construiu, treino a treino.',540,y3,{t:40,w:500,a:'center',c:'rgba(255,255,255,.74)',al:e3.al,dy:e3.dy,max:960});
+    if(!est){ const a=RK.fa(p,2.6,0.6)*(0.55+0.45*Math.sin(p*3)); RK.t(c,'Toque pra avançar  ›',540,1500,{t:34,w:700,a:'center',c:'rgba(255,255,255,.7)',al:a}); }
+  },
+  evolucao(c,p,D,I){
+    const e1=RK.ent(p,0.1), e2=RK.ent(p,0.35);
+    RK.t(c,'Agora, '+RK.n(D.ultimo.num)+' treinos depois…',540,110,{t:66,w:800,a:'center',al:e1.al,dy:e1.dy,max:1000});
+    RK.t(c,'Veja o quanto você evoluiu.',540,192,{t:66,w:800,a:'center',al:e2.al,dy:e2.dy,max:1000});
+    const k1=RK.E.back(RK.fa(p,0.6,0.85)), k2=RK.E.back(RK.fa(p,1.3,0.85));
+    // os cartoes "estalam" no lugar (cair de cima passava por cima do titulo)
+    if(k1>0) RETRO.polaroid(c, 350, 640+(1-k1)*70, 540, 680, -0.09+(1-k1)*0.22,
+      {esc:0.72+0.28*k1, fundo:['#1A1B24','#07070B'], topo:'TREINO Nº 1', tit:D.primeiro.t.titulo, big:RK.n(D.primeiro.series), sub:D.primeiro.series===1? 'série' : 'séries', data:RETRO.dataCurta(D.primeiro.t.inicio)}, RK.fa(p,0.6,0.25));
+    if(k2>0) RETRO.polaroid(c, 715, 1150+(1-k2)*70, 580, 720, 0.055-(1-k2)*0.22,
+      {esc:0.72+0.28*k2, fundo:['#FF7A1A','#FF3D00'], topo:'TREINO Nº '+RK.n(D.ultimo.num), tit:D.ultimo.t.titulo, big:RETRO.peso(D.ultimo.vol)+' '+RETRO.un(), bigT:84, sub:'levantados', data:RETRO.dataCurta(D.ultimo.t.inicio)}, RK.fa(p,1.3,0.25));
+  },
+  apareceu(c,p,D,I){
+    const k=RK.E.back(RK.fa(p,0.1,0.7)), cy=300, r=165*k;
+    if(r>2){
+      RK.halo(c, 540, cy, r*1.9, 'rgba(255,255,255,.35)', k);
+      RK.circ(c,540,cy,r+12); c.fillStyle='#fff'; c.fill();
+      RK.avatar(c, I.avatar, D.nome||D.user||'?', 540, cy, r, {bg:'#B93300', fg:'#fff'});
+    }
+    const e1=RK.ent(p,0.45), e2=RK.ent(p,0.65);
+    RK.t(c,'Em '+D.ano+',',540,630,{t:72,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,'você continuou aparecendo.',540,715,{t:72,w:800,a:'center',al:e2.al,dy:e2.dy,max:1010});
+    const e3=RK.ent(p,0.95);
+    RK.t(c,RK.n(RK.conta(D.n,p,0.95,1.4)),540,1000,{t:280,w:900,a:'center',al:e3.al,ls:-6});
+    RK.t(c,D.n===1?'treino':'treinos',540,1075,{t:56,w:700,a:'center',al:e3.al});
+    const e4=RK.ent(p,1.45);
+    RK.t(c,RK.n(RK.conta(D.horas,p,1.45,1.2))+' h',540,1285,{t:170,w:900,a:'center',al:e4.al,ls:-4});
+    RK.t(c,'de treino',540,1350,{t:52,w:700,a:'center',al:e4.al});
+    const e5=RK.ent(p,2.2);
+    RK.t(c,D.anoTxt,540,1488,{t:56,w:800,a:'center',al:e5.al,dy:e5.dy,max:1010});
+  },
+  calendario(c,p,D,I){
+    const e1=RK.ent(p,0.05), e2=RK.ent(p,0.22), e3=RK.ent(p,0.4);
+    RK.t(c,'Foi assim que você',540,96,{t:70,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,'marcou presença.',540,178,{t:70,w:800,a:'center',al:e2.al,dy:e2.dy});
+    const freq=D.freqTxt? ' · '+D.freqTxt.charAt(0).toUpperCase()+D.freqTxt.slice(1)+'.' : '.';
+    RK.t(c,RK.n(D.dias)+(D.dias===1?' dia':' dias')+' de treino'+freq,540,262,{t:40,w:700,a:'center',al:e3.al,dy:e3.dy,max:1010});
+    const MES=['JAN.','FEV.','MAR.','ABR.','MAI.','JUN.','JUL.','AGO.','SET.','OUT.','NOV.','DEZ.'];
+    const s=38, colW=330, gw=2*colW+6*s+28, x0=(1080-gw)/2+14, top=335, rowH=304, hoje=RETRO.hoje().getTime();
+    for(let mi=0; mi<12; mi++){
+      const km=RK.fa(p,0.5+mi*0.09,0.35); if(km<=0) continue;
+      const bx=x0+(mi%3)*colW, by=top+Math.floor(mi/3)*rowH, set=new Set(D.cal[mi]);
+      c.save(); c.globalAlpha*=km;
+      RK.t(c,MES[mi],bx-8,by+30,{t:33,w:700,ls:4,c:(mi===D.mesTop && set.size)? '#FF8A3D' : 'rgba(255,255,255,.55)'});
+      const off=(new Date(D.ano,mi,1).getDay()+6)%7, nd=new Date(D.ano,mi+1,0).getDate();
+      for(let d=1; d<=nd; d++){
+        const pos=off+d-1, cx=bx+(pos%7)*s, cy=by+66+Math.floor(pos/7)*s;
+        if(set.has(d)){
+          const kd=RK.E.back(RK.fa(p,0.6+mi*0.09+d*0.008,0.3));
+          RK.halo(c, cx, cy, 26*kd, 'rgba(255,106,16,.55)');
+          c.fillStyle='#FF6A10'; RK.circ(c,cx,cy,13*kd); c.fill();
+        } else { c.fillStyle= new Date(D.ano,mi,d).getTime()>hoje? 'rgba(255,255,255,.05)' : 'rgba(255,255,255,.13)'; RK.circ(c,cx,cy,12); c.fill(); }
+      }
+      c.restore();
+    }
+  },
+  sequencia(c,p,D,I){
+    const st=D.streak, e1=RK.ent(p,0.1), e2=RK.ent(p,0.35);
+    RK.t(c, st.n>=6? 'Todas. As. Semanas.' : 'Semana após semana.',540,120,{t:88,w:900,a:'center',al:e1.al,dy:e1.dy,max:1010});
+    RK.t(c,'Você foi à academia',540,205,{t:50,w:600,a:'center',c:'rgba(255,255,255,.9)',al:e2.al,dy:e2.dy});
+    const k=RK.E.out(RK.fa(p,0.4,1.0));
+    RETRO.chama(c, 540, 1060, 700, p, k);
+    RETRO.brasas(c, 1080, 1100, p+3, 26, '#FFB347');
+    const e3=RK.ent(p,1.0,0.6);
+    RK.t(c,RK.n(RK.conta(st.n,p,1.0,1.1)),540,1150,{t:300,w:900,a:'center',al:e3.al,ls:-8,sombra:'rgba(0,0,0,.55)',sb:40});
+    const e4=RK.ent(p,1.5);
+    RK.quebra(c,'semanas seguidas, '+st.txt+'.',54,800,980).forEach((l,i)=>RK.t(c,l,540,1265+i*64,{t:54,w:800,a:'center',al:e4.al,dy:e4.dy}));
+    const e5=RK.ent(p,2.2);
+    RK.t(c, st.acesa? 'E a chama segue acesa.' : 'Acenda essa chama de novo em '+(D.ano+1)+'.',540,1480,{t:50,w:800,a:'center',c:'#FF8A3D',al:e5.al,dy:e5.dy,max:1010});
+  },
+  estilo(c,p,D,I){
+    const esc='#17120E', mut='#6B6059', lar='#FF5A00';
+    const e1=RK.ent(p,0.05), e2=RK.ent(p,0.25), e3=RK.ent(p,0.45);
+    RK.t(c,'SEU ESTILO',540,90,{t:36,w:800,a:'center',c:lar,ls:12,al:e1.al,dy:e1.dy});
+    RK.t(c,D.estilo.nome,540,200,{t:94,w:900,a:'center',c:esc,al:e2.al,dy:e2.dy,max:1010});
+    RK.t(c,D.estilo.txt,540,270,{t:40,w:500,a:'center',c:mut,al:e3.al,dy:e3.dy,max:1000});
+    const cx=540, cy=640, r0=150, max=Math.max(1,...D.horas24);
+    c.save(); RK.circ(c,cx,cy,r0); c.fillStyle='rgba(23,18,14,.04)'; c.fill(); c.restore();
+    for(let hh=0; hh<24; hh++){
+      const a=-Math.PI/2+hh/24*Math.PI*2, v=D.horas24[hh]/max, kb=RK.E.out(RK.fa(p,0.55+hh*0.025,0.5));
+      const ini=r0+16, len=6+v*175*kb;
+      c.strokeStyle= hh===D.horaTop? lar : 'rgba(23,18,14,'+(0.1+0.4*v).toFixed(3)+')'; c.lineWidth=24; c.lineCap='round';
+      c.beginPath(); c.moveTo(cx+Math.cos(a)*ini, cy+Math.sin(a)*ini); c.lineTo(cx+Math.cos(a)*(ini+len), cy+Math.sin(a)*(ini+len)); c.stroke();
+    }
+    ['0h','6h','12h','18h'].forEach((t,i)=>{ const a=-Math.PI/2+i*Math.PI/2; RK.t(c,t,cx+Math.cos(a)*(r0-36),cy+Math.sin(a)*(r0-36)+11,{t:28,w:700,a:'center',c:'#9A8F87',al:RK.fa(p,0.6,0.5)}); });
+    const e4=RK.ent(p,1.1);
+    RK.t(c,D.horaTop+'h',cx,cy+14,{t:86,w:900,a:'center',c:esc,al:e4.al});
+    RK.t(c,'seu horário',cx,cy+56,{t:28,w:600,a:'center',c:mut,al:e4.al});
+    const dia=RETRO.DIAS[D.diaTop], e5=RK.ent(p,1.3);
+    RK.partes(c,[[dia.charAt(0).toUpperCase()+dia.slice(1),lar,900],[' é o seu dia · '+D.semana[D.diaTop]+(D.semana[D.diaTop]===1?' treino':' treinos'),esc,800]],540,1090,{t:48,a:'center',al:e5.al,dy:e5.dy,max:1010});
+    const bw=92, gap=28, bx0=(1080-(7*bw+6*gap))/2, base=1400, smax=Math.max(1,...D.semana);
+    ['seg','ter','qua','qui','sex','sáb','dom'].forEach((l,i)=>{
+      const v=D.semana[i]/smax, kb=RK.E.out(RK.fa(p,1.4+i*0.06,0.55)), hb=Math.max(10,230*v)*kb, x=bx0+i*(bw+gap);
+      RK.rr(c,x,base-hb,bw,hb,18); c.fillStyle= i===D.diaTop? lar : 'rgba(23,18,14,.14)'; c.fill();
+      RK.t(c,l,x+bw/2,base+52,{t:32,w:i===D.diaTop?900:600,a:'center',c:i===D.diaTop? esc : mut});
+    });
+  },
+  musculos(c,p,D,I){
+    const e1=RK.ent(p,0.05), e2=RK.ent(p,0.25);
+    RK.t(c,'Esses aguentaram',540,100,{t:76,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,'o peso todo.',540,186,{t:76,w:800,a:'center',al:e2.al,dy:e2.dy});
+    const cx=540, cy=770, R=360, ang=[-120,-60,0,60,120,180].map(a=>a*Math.PI/180), ax=D.eixos, mx=Math.max(1,...ax.map(e=>e.v));
+    c.save(); c.strokeStyle='rgba(255,255,255,.14)'; c.lineWidth=3;
+    [0.25,0.5,0.75,1].forEach(f=>{ c.beginPath(); ang.forEach((a,i)=>{ const x=cx+Math.cos(a)*R*f, y=cy+Math.sin(a)*R*f; if(i) c.lineTo(x,y); else c.moveTo(x,y); }); c.closePath(); c.stroke(); });
+    ang.forEach(a=>{ c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a)*R, cy+Math.sin(a)*R); c.stroke(); });
+    c.restore();
+    const k=RK.E.back(RK.fa(p,0.55,0.9)), pts=ang.map((a,i)=>{ const f=Math.max(0.1, ax[i].v/mx)*k; return [cx+Math.cos(a)*R*f, cy+Math.sin(a)*R*f]; });
+    if(k>0){
+      RK.halo(c, cx, cy, R*1.1, 'rgba(255,90,0,.35)', Math.min(1,k));
+      const g=c.createRadialGradient(cx,cy,0,cx,cy,R); g.addColorStop(0,'rgba(255,170,90,.92)'); g.addColorStop(1,'rgba(255,72,0,.62)');
+      c.beginPath(); pts.forEach(([x,y],i)=>{ if(i) c.lineTo(x,y); else c.moveTo(x,y); }); c.closePath(); c.fillStyle=g; c.fill();
+      c.strokeStyle='#FFC08A'; c.lineWidth=5; c.lineJoin='round'; c.stroke();
+      pts.forEach(([x,y],i)=>{ if(!D.eixosTop.includes(ax[i].nome)) return; RK.halo(c,x,y,34,'rgba(255,255,255,.7)'); c.fillStyle='#fff'; RK.circ(c,x,y,13); c.fill(); });
+    }
+    const el=RK.fa(p,0.4,0.6);
+    ang.forEach((a,i)=>{ const top=D.eixosTop.includes(ax[i].nome); const lx=cx+Math.cos(a)*(R+86), ly=cy+Math.sin(a)*(R+64)+16;
+      RK.t(c,ax[i].nome,lx,ly,{t:44,w:top?800:600,a:'center',c:top?'#fff':'rgba(255,255,255,.45)',al:el}); });
+    const tops=D.eixosTop.map(n=>n.toLowerCase()), e3=RK.ent(p,1.35);
+    if(tops.length){
+      const ps=[[tops[0].charAt(0).toUpperCase()+tops[0].slice(1),'#fff']];
+      if(tops.length===2) ps.push([' e ','rgba(255,255,255,.45)'],[tops[1],'#fff']);
+      if(tops.length===3) ps.push([', ','#fff'],[tops[1],'#fff'],[' e ','rgba(255,255,255,.45)'],[tops[2],'#fff']);
+      RK.partes(c, ps, 540, 1440, {t:80, w:900, a:'center', al:e3.al, dy:e3.dy, max:1010});
+    }
+  },
+  exercicio(c,p,D,I){
+    const e1=RK.ent(p,0.05);
+    RK.t(c,'Um exercício se destacou.',540,110,{t:70,w:800,a:'center',al:e1.al,dy:e1.dy,max:1010});
+    const ls=D.topEx, mx=Math.max(1, ls[0].s);
+    ls.forEach((x,i)=>{
+      const prim=i===0, y=prim? 230 : 610+(i-1)*290, a0=0.35+i*0.28, k=RK.E.out(RK.fa(p,a0,0.8)), en=RK.ent(p,a0,0.5);
+      RK.t(c,x.n,70,y+(prim?20:0),{t:prim?58:44,w:prim?800:600,al:en.al,dy:en.dy,max:940});
+      const ph=prim? 230 : 150, py=y+(prim?50:28), wMax=1080-90, wMin=prim? wMax : 430;
+      const pw=(wMin+(wMax-wMin)*(x.s/mx))*k;
+      if(pw<10) return;
+      RK.rr(c,-40,py,pw+40,ph,ph/2); c.fillStyle= prim? '#fff' : 'rgba(255,255,255,.26)'; c.fill();
+      const ir=prim? 92 : 60, ix=pw-ir-18, iy=py+ph/2;
+      if(ix>ir+200){
+        c.save(); RK.circ(c,ix,iy,ir); c.fillStyle= prim? '#F1ECE7' : 'rgba(255,255,255,.9)'; c.fill(); c.restore();
+        const im=(I.thumbs||{})[x.id];
+        if(im) RK.avatar(c, im, x.n, ix, iy, ir-6, {bg:'#fff', fg:'#FF5A00'});
+        else RK.t(c,(x.n||'?').charAt(0).toUpperCase(),ix,iy+ir*0.35,{t:ir,w:900,a:'center',c:'#FF5A00'});
+      }
+      const num=RK.n(RK.conta(x.s,p,a0+0.1,1.0));
+      if(prim){
+        RK.partes(c,[[num+' ','#FF4A00',900],['séries','#FF4A00',800]],110,py+ph/2+26,{t:118,al:k,max:Math.max(200,ix-ir-150)});
+        if(x.vezes) RK.t(c,'em '+x.vezes+(x.vezes===1?' treino':' treinos'),114,py+ph/2+76,{t:32,w:700,c:'rgba(255,74,0,.78)',al:k*0.9});
+      } else RK.partes(c,[[num+' ','#fff',900],['séries','#fff',700]],ix-ir-30,py+ph/2+26,{t:72,a:'right',al:k,max:Math.max(140, ix-ir-120)});
+    });
+  },
+  volume(c,p,D,I){
+    const esc='#17120E', mut='#6B6059', lar='#FF5A00', cp=D.compara;
+    if(cp){
+      const n=Math.min(5, Math.max(1, Math.floor(cp.q))), larg=cp.k==='baleia'? 196 : (cp.k==='elefante'? 176 : 176), gap=14, tot=n*larg+(n-1)*gap;
+      for(let i=0;i<n;i++){
+        const k=RK.E.back(RK.fa(p,0.15+i*0.12,0.55)); if(k<=0) continue;
+        const hS=RK.SIL[cp.k].h*larg/RK.SIL[cp.k].w, x=(1080-tot)/2+i*(larg+gap), y=430-hS-(1-k)*260;
+        c.save(); c.globalAlpha*=Math.min(1,k);
+        c.fillStyle='rgba(23,18,14,.10)'; c.beginPath(); c.ellipse(x+larg/2, 442, larg*0.42, 12, 0, 0, Math.PI*2); c.fill();
+        RK.sil(c, cp.k, x, y, larg, esc, 'rgba(255,255,255,.22)');
+        c.restore();
+      }
+    }
+    const e1=RK.ent(p,0.7), e2=RK.ent(p,0.95);
+    RK.t(c,'Todos os seus treinos somam',540,620,{t:52,w:800,a:'center',c:esc,al:e1.al,dy:e1.dy,max:1000});
+    const [num,suf]=RETRO.fmtGrande(RK.conta(D.vol,p,0.95,1.4));
+    RK.partes(c,[[num,esc,900],[suf? ' '+suf : '',esc,900],[' '+RETRO.un(),lar,900]],540,860,{t:200,a:'center',al:e2.al,dy:e2.dy,max:1010});
+    if(cp){
+      const e3=RK.ent(p,1.7), e4=RK.ent(p,1.95);
+      RK.t(c,'É como levantar',540,1060,{t:54,w:700,a:'center',c:esc,al:e3.al,dy:e3.dy});
+      RK.t(c,RETRO.fmtQ(cp.q)+' '+cp.n,540,1170,{t:88,w:900,a:'center',c:lar,al:e4.al,dy:e4.dy,max:1010});
+      RK.t(c,cp.nota,540,1250,{t:32,w:500,a:'center',c:mut,al:e4.al,max:1000});
+    } else {
+      const e3=RK.ent(p,1.7);
+      RK.t(c,'Cada quilo conta. E você contou muitos.',540,1110,{t:48,w:700,a:'center',c:esc,al:e3.al,dy:e3.dy,max:1000});
+    }
+  },
+  recordes(c,p,D,I){
+    const e1=RK.ent(p,0.05), e2=RK.ent(p,0.22);
+    RK.t(c,'Você continuou',540,96,{t:72,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,'batendo seus recordes.',540,178,{t:72,w:800,a:'center',al:e2.al,dy:e2.dy,max:1010});
+    RK.halo(c, 540, 470, 420, 'rgba(255,190,40,.22)', RK.fa(p,0.4,0.8));
+    const alt=RETRO.pontos(c, String(D.rec), 540, 285, 900, p, 0.35);
+    const e3=RK.ent(p,1.25);
+    RK.t(c,D.rec===1? 'recorde pessoal' : 'recordes pessoais',540,285+alt+120,{t:84,w:900,a:'center',al:e3.al,dy:e3.dy,max:1010});
+    const y0=285+alt+200;
+    D.saltos.forEach((s,i)=>{
+      const a0=1.6+i*0.22, k=RK.E.out(RK.fa(p,a0,0.55)); if(k<=0) return;
+      const y=y0+i*150, dx=(1-k)*120;
+      c.save(); c.globalAlpha*=k;
+      RETRO.medalha(c, 110+dx, y+30, 34);
+      RK.t(c,s.n,190+dx,y+6,{t:36,w:600,c:'rgba(255,255,255,.85)',max:830});
+      const de=RETRO.peso(s.de), pa=RETRO.peso(s.para), un=RETRO.un();
+      const w=RK.partes(c,[[de+' ','rgba(255,255,255,.5)',800],['→ ','rgba(255,255,255,.5)',800],[pa,'#fff',900],[' '+un,'#fff',800]],190+dx,y+78,{t:60});
+      RK.t(c,'+'+RETRO.peso(s.para-s.de)+' '+un,190+dx+w+24,y+78,{t:46,w:800,c:'#FF8A3D'});
+      c.restore();
+    });
+  },
+  destaques(c,p,D,I){
+    const e1=RK.ent(p,0.05), e2=RK.ent(p,0.22);
+    RK.t(c,'Alguns treinos',540,100,{t:76,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,'se destacaram.',540,186,{t:76,w:800,a:'center',al:e2.al,dy:e2.dy});
+    const ls=D.destaques, n=ls.length;
+    const pos= n>=4? [[290,590,-0.06],[790,570,0.05],[290,1200,0.035],[790,1220,-0.05]] : (n===3? [[290,600,-0.06],[790,620,0.05],[540,1220,-0.03]] : [[330,640,-0.06],[740,1160,0.05]]);
+    const tam= n>=3? [470,590] : [540,660];
+    ls.slice(0,4).forEach((d,i)=>{
+      const [x,y,rot]=pos[i], k=RK.E.back(RK.fa(p,0.45+i*0.22,0.75)); if(k<=0) return;
+      const o={data:RETRO.dataCurta(d.t.inicio), tit:d.t.titulo};
+      if(d.k==='rec') Object.assign(o,{fundo:['#FF7A1A','#FF3D00'], topo:'MAIS RECORDES', big:d.v+(d.v===1?' recorde':' recordes'), bigT:64, sub:'', icone:(c2,ix,iy,r)=>RETRO.medalha(c2,ix,iy-r*0.2,r*0.8)});
+      if(d.k==='longo') Object.assign(o,{fundo:['#1A1B24','#07070B'], topo:'TREINO MAIS LONGO', big:RETRO.durTxt(d.v), bigT:62, sub:'', icone:(c2,ix,iy,r)=>RETRO.cronometro(c2,ix,iy,r*0.9,(d.v/3600e3)%1||1)});
+      if(d.k==='pesado') Object.assign(o,{fundo:['#FF7A1A','#FF3D00'], topo:'TREINO MAIS PESADO', big:RETRO.peso(d.v)+' '+RETRO.un(), bigT:62, sub:'', icone:(c2,ix,iy,r)=>RETRO.anilha(c2,ix,iy,r*1.05)});
+      if(d.k==='cedo'){ const hh=Math.floor(d.v/60), mm=d.v%60; Object.assign(o,{fundo:['#1A1B24','#07070B'], topo:'INÍCIO MAIS CEDO', big:String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0'), bigT:76, sub:'', icone:(c2,ix,iy,r)=>RETRO.relogio(c2,ix,iy,r*0.9,hh,mm)}); }
+      o.esc=0.7+0.3*k;
+      RETRO.polaroid(c, x, y+(1-k)*60, tam[0], tam[1], rot+(1-k)*0.25, o, RK.fa(p,0.45+i*0.22,0.2));
+    });
+  },
+  cardio(c,p,D,I){
+    const cd=D.cardio, e1=RK.ent(p,0.05), e2=RK.ent(p,0.22);
+    RK.t(c,'Seu coração também',540,100,{t:76,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,'treinou.',540,186,{t:76,w:800,a:'center',al:e2.al,dy:e2.dy});
+    const bat=1+0.07*Math.max(0,Math.sin(p*6.5))*RK.fa(p,0.8,0.3), kh=RK.E.back(RK.fa(p,0.3,0.6));
+    if(kh>0){ RK.halo(c,540,400,230*kh,'rgba(255,50,70,.45)'); c.save(); c.translate(540,400); c.scale(bat*kh,bat*kh); RK.sil(c,'coracao',-110,-115,220,'#FF3347'); c.restore(); }
+    // linha de batimento
+    const yb=620, kl=RK.E.io(RK.fa(p,0.5,1.4));
+    if(kl>0){
+      c.save(); c.beginPath(); c.rect(0,yb-140,1080*kl,280); c.clip();
+      c.strokeStyle='#FF5A5F'; c.lineWidth=7; c.lineJoin='round'; c.lineCap='round';
+      c.beginPath(); c.moveTo(0,yb);
+      for(let x0=60; x0<1080; x0+=300){ c.lineTo(x0,yb); c.lineTo(x0+30,yb-26); c.lineTo(x0+55,yb); c.lineTo(x0+80,yb); c.lineTo(x0+105,yb-120); c.lineTo(x0+135,yb+80); c.lineTo(x0+160,yb); c.lineTo(x0+210,yb); c.lineTo(x0+235,yb-34); c.lineTo(x0+262,yb); }
+      c.lineTo(1080,yb); c.stroke(); c.restore();
+    }
+    const e3=RK.ent(p,1.0);
+    RK.t(c,RK.n(RK.conta(cd.min,p,1.0,1.3)),540,960,{t:230,w:900,a:'center',al:e3.al,ls:-5});
+    RK.t(c,'minutos de cardio',540,1040,{t:56,w:800,a:'center',al:e3.al});
+    const e4=RK.ent(p,1.7);
+    if(cd.fav){
+      RK.partes(c,[['Seu favorito: ','rgba(255,255,255,.75)',700],[cd.fav,'#fff',900]],540,1220,{t:54,a:'center',al:e4.al,dy:e4.dy,max:1010});
+      RK.t(c,RK.n(cd.favMin)+' min · em '+cd.treinos+(cd.treinos===1?' treino':' treinos'),540,1290,{t:42,w:500,a:'center',c:'rgba(255,255,255,.7)',al:e4.al,dy:e4.dy});
+    }
+  },
+  duelos(c,p,D,I){
+    const du=D.duelos, ka=RK.E.back(RK.fa(p,0.15,0.75)), cx=540, cy=330;
+    if(ka>0){
+      const fl=RK.fa(p,0.85,0.35); if(fl>0 && fl<1) RK.halo(c,cx,cy,320,'rgba(255,255,255,.85)',1-fl);
+      RETRO.espada(c, cx, cy, -0.62-(1-ka)*1.0, 330, '#fff'); RETRO.espada(c, cx, cy, 0.62+(1-ka)*1.0, 330, '#fff');
+    }
+    const e1=RK.ent(p,0.9), e2=RK.ent(p,1.1);
+    RK.t(c,'Você entrou na arena',540,690,{t:64,w:800,a:'center',al:e1.al,dy:e1.dy});
+    RK.t(c,RK.n(RK.conta(du.n,p,1.1,1.0))+(du.n===1?' duelo':' duelos'),540,860,{t:150,w:900,a:'center',al:e2.al,ls:-3,max:1010});
+    const cx3=[[du.v,du.v===1?'vitória':'vitórias'],[du.p,du.p===1?'derrota':'derrotas'],[du.e,du.e===1?'empate':'empates']];
+    cx3.forEach(([v,l],i)=>{
+      const k=RK.E.back(RK.fa(p,1.5+i*0.14,0.5)); if(k<=0) return;
+      const w=300, x=60+i*(w+30), y=950;
+      c.save(); c.globalAlpha*=Math.min(1,k); c.translate(x+w/2,y+110); c.scale(k,k);
+      RK.rr(c,-w/2,-110,w,220,28); c.fillStyle= i===0? '#fff' : 'rgba(255,255,255,.2)'; c.fill();
+      RK.t(c,String(v),0,10,{t:110,w:900,a:'center',c:i===0?'#FF4A00':'#fff'});
+      RK.t(c,l,0,72,{t:38,w:700,a:'center',c:i===0?'#FF4A00':'#fff'});
+      c.restore();
+    });
+    if(du.rival){
+      const e3=RK.ent(p,2.1);
+      RK.partes(c,[['Maior rival: ','rgba(255,255,255,.85)',700],[du.rival.nome,'#fff',900]],540,1330,{t:54,a:'center',al:e3.al,dy:e3.dy,max:1010});
+      RK.t(c,du.rival.n+(du.rival.n===1?' duelo':' duelos')+' · você venceu '+du.rival.v,540,1400,{t:42,w:500,a:'center',c:'rgba(255,255,255,.85)',al:e3.al,dy:e3.dy});
+    }
+  },
+  social(c,p,D,I){
+    const so=D.social, esc='#17120E', mut='#6B6059', lar='#FF5A00';
+    for(let i=0;i<14;i++){
+      const r1=RK.rand(i+7), r2=RK.rand(i+31), ciclo=1700, y=1560-((p*(70+r2*60)+r1*ciclo)%ciclo), x=60+RK.rand(i+70)*960;
+      const tam=40+r2*50, a=Math.min(1, RK.fa(p,0.2,0.6))*0.22*(0.4+0.6*y/1560);
+      c.save(); c.globalAlpha*=a; c.translate(x,y); c.rotate((r1-0.5)*0.6); RK.sil(c,'joinha',-tam/2,-tam/2,tam,lar); c.restore();
+    }
+    const e1=RK.ent(p,0.1), e2=RK.ent(p,0.35);
+    RK.t(c,'SUA GALERA',540,130,{t:36,w:800,a:'center',c:lar,ls:12,al:e1.al,dy:e1.dy});
+    RK.t(c,RK.n(RK.conta(so.likes,p,0.35,1.2)),540,410,{t:240,w:900,a:'center',c:esc,al:e2.al,ls:-6});
+    RK.t(c,so.likes===1? 'curtida nos seus treinos' : 'curtidas nos seus treinos',540,490,{t:54,w:800,a:'center',c:esc,al:e2.al,max:1000});
+    const e3=RK.ent(p,0.95);
+    RK.t(c,RK.n(so.coms)+(so.coms===1?' comentário':' comentários'),540,690,{t:96,w:900,a:'center',c:lar,al:e3.al,dy:e3.dy,max:1010});
+    RK.t(c,'de quem treina com você',540,760,{t:44,w:600,a:'center',c:mut,al:e3.al,dy:e3.dy});
+    let y=880;
+    if(so.fa){
+      const k=RK.E.back(RK.fa(p,1.45,0.6));
+      if(k>0){
+        c.save(); c.globalAlpha*=Math.min(1,k); c.translate(540,y+110); c.scale(0.9+0.1*k,0.9+0.1*k);
+        c.save(); c.shadowColor='rgba(23,18,14,.14)'; c.shadowBlur=34; c.shadowOffsetY=12; RK.rr(c,-450,-110,900,220,40); c.fillStyle='#fff'; c.fill(); c.restore();
+        RK.avatar(c, I.fa, so.fa.nome.replace('@',''), -330, 0, 74, {bg:'#FFE4D2', fg:lar});
+        RK.t(c,'Quem mais te deu força',-220,-28,{t:34,w:600,c:mut});
+        RK.t(c,so.fa.nome,-220,36,{t:62,w:900,c:esc,max:640});
+        RK.t(c,so.fa.n+(so.fa.n===1?' curtida ou comentário':' curtidas e comentários'),-220,84,{t:32,w:600,c:lar,max:640});
+        c.restore();
+      }
+      y+=300;
+    }
+    if(so.dei){ const e4=RK.ent(p,1.9); RK.t(c,'E você curtiu '+RK.n(so.dei)+(so.dei===1?' treino':' treinos')+' dos amigos.',540,y+60,{t:46,w:700,a:'center',c:esc,al:e4.al,dy:e4.dy,max:1000}); }
+  },
+  resumo(c,p,D,I){
+    const e1=RK.ent(p,0.05);
+    RK.t(c,'Seu resumo de '+D.ano,540,96,{t:78,w:900,a:'center',al:e1.al,dy:e1.dy,max:1010});
+    const nm=D.user? '@'+D.user : D.nome;
+    if(nm) RK.t(c,nm,540,158,{t:40,w:600,a:'center',c:'rgba(255,255,255,.62)',al:e1.al,dy:e1.dy,max:900});
+    const [vn,vs]=RETRO.fmtGrande(D.vol);
+    const linhas=[['Treinos',RK.n(D.n)],['Horas',RK.n(D.horas)],['Séries',RK.n(D.series)],['Repetições',RK.n(D.reps)],['Recordes',RK.n(D.rec)],
+      ['Semanas seguidas',RK.n(D.streak.n||0)],['Volume ('+RETRO.un()+')',vn+(vs? ' '+vs.replace(' de','') : '')]];
+    const top=250, ph=148, gap=15, n=linhas.length, alt=n*ph+(n-1)*gap;
+    // barras do suporte
+    c.save(); const kr=RK.fa(p,0.15,0.5); c.globalAlpha*=kr;
+    [260,820].forEach(x=>{ const g=c.createLinearGradient(x-14,0,x+14,0); g.addColorStop(0,'#9AA0AA'); g.addColorStop(.5,'#F4F6F8'); g.addColorStop(1,'#7B818B'); c.fillStyle=g; RK.rr(c,x-14,top-70,28,alt+120,12); c.fill(); });
+    RK.rr(c,80,top+alt+40,920,46,16); c.fillStyle='#14161C'; c.fill();
+    c.restore();
+    linhas.forEach(([l,v],i)=>{
+      const a0=0.3+(n-1-i)*0.12, k=RK.E.back(RK.fa(p,a0,0.55)); if(k<=0) return;
+      const y=top+i*(ph+gap)-(1-k)*500, ult=i===n-1;
+      c.save(); c.globalAlpha*=Math.min(1,RK.fa(p,a0,0.2));
+      const g=c.createLinearGradient(0,y,0,y+ph);
+      if(ult){ g.addColorStop(0,'#FF7A1A'); g.addColorStop(1,'#E03A00'); } else { g.addColorStop(0,'#252A36'); g.addColorStop(1,'#151821'); }
+      RK.rr(c,110,y,860,ph,26); c.fillStyle=g; c.fill();
+      c.strokeStyle=ult? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.08)'; c.lineWidth=2; c.stroke();
+      RK.circ(c,540,y+ph/2,12); c.fillStyle=ult? 'rgba(0,0,0,.35)' : '#07080B'; c.fill();
+      RK.t(c,l,160,y+ph/2+16,{t:42,w:600,c:'rgba(255,255,255,.9)',max:340});
+      RK.t(c,v,930,y+ph/2+25,{t:70,w:900,a:'right',max:360});
+      c.restore();
+    });
+  }
+};
+// o que um leitor de tela ouve em cada story
+RETRO.TEXTO = {
+  capa:D=>'Retrospectiva '+D.ano+(D.nome? ' de '+D.nome : '')+'.',
+  evolucao:D=>'Do treino número 1, '+D.primeiro.t.titulo+', ao treino número '+D.ultimo.num+', '+D.ultimo.t.titulo+'.',
+  apareceu:D=>'Em '+D.ano+' você treinou '+D.n+' vezes, '+D.horas+' horas de treino. '+D.anoTxt,
+  calendario:D=>D.dias+' dias de treino, '+D.freqTxt+'.',
+  sequencia:D=>D.streak.n+' semanas seguidas, '+D.streak.txt+'.',
+  estilo:D=>D.estilo.nome+'. Seu horário: '+D.horaTop+' horas. '+RETRO.DIAS[D.diaTop]+' é o seu dia.',
+  musculos:D=>'Músculos mais treinados: '+D.eixosTop.join(', ')+'.',
+  exercicio:D=>'Exercício mais feito: '+D.topEx[0].n+', '+D.topEx[0].s+' séries.',
+  volume:D=>'Volume total: '+RETRO.fmtGrande(D.vol).join(' ')+' '+RETRO.un()+'.'+(D.compara? ' É como levantar '+RETRO.fmtQ(D.compara.q)+' '+D.compara.n+'.' : ''),
+  recordes:D=>D.rec+' recordes pessoais.'+(D.saltos.length? ' Maior salto: '+D.saltos[0].n+', de '+RETRO.peso(D.saltos[0].de)+' para '+RETRO.peso(D.saltos[0].para)+' '+RETRO.un()+'.' : ''),
+  destaques:D=>'Treinos que se destacaram: '+D.destaques.map(d=>d.t.titulo).join(', ')+'.',
+  cardio:D=>D.cardio.min+' minutos de cardio.'+(D.cardio.fav? ' Favorito: '+D.cardio.fav+'.' : ''),
+  duelos:D=>D.duelos.n+' duelos: '+D.duelos.v+' vitórias, '+D.duelos.p+' derrotas e '+D.duelos.e+' empates.',
+  social:D=>D.social.likes+' curtidas e '+D.social.coms+' comentários nos seus treinos.',
+  resumo:D=>'Resumo: '+D.n+' treinos, '+D.horas+' horas, '+D.series+' séries, '+D.reps+' repetições, '+D.rec+' recordes.'
+};
+// ---- visualizador dos stories, compartilhar e as entradas (Inicio, sino, Perfil) ----
+Object.assign(RETRO, {
+  el:null, _pFixo:null, _ano:null, _D:null, _I:null, _cenas:null, _i:0, _t:0, _raf:0, _ult:0, _pausas:{}, _blobs:{}, _toque:null, _ignora:0,
+  cenas(D){
+    const L=[{id:'capa', tema:'carvao', dur:5.5, brasas:46}];
+    if(D.primeiro && D.ultimo && D.ultimo.num>=2 && D.primeiro.t.id!==D.ultimo.t.id) L.push({id:'evolucao', tema:'noite', dur:7});
+    L.push({id:'apareceu', tema:'laranja', dur:7});
+    L.push({id:'calendario', tema:'carvao', dur:8});
+    if(D.streak && D.streak.n>=3) L.push({id:'sequencia', tema:'preto', dur:6.5});
+    if(D.n>=5) L.push({id:'estilo', tema:'creme', dur:8});
+    if(D.eixosTop.length) L.push({id:'musculos', tema:'carvao', dur:7});
+    if(D.topEx.length) L.push({id:'exercicio', tema:'laranja', dur:7});
+    if(D.vol>0) L.push({id:'volume', tema:'creme', dur:7});
+    if(D.rec>0) L.push({id:'recordes', tema:'carvao', dur:8, brasas:18, corBrasa:'#FFC93C'});
+    if(D.destaques.length>=2) L.push({id:'destaques', tema:'preto', dur:8});
+    if(D.cardio.min>=30) L.push({id:'cardio', tema:'brasa', dur:6.5});
+    if(D.duelos.n>0) L.push({id:'duelos', tema:'laranja', dur:6.5});
+    if(D.social.likes+D.social.coms>0) L.push({id:'social', tema:'creme', dur:6.5});
+    L.push({id:'resumo', tema:'carvao', dur:9, fim:true, brasas:22});
+    return L;
+  },
+  // desenha uma cena inteira: fundo na tela toda, conteudo no quadro de 1080 x 1560 (encolhe se faltar altura)
+  pinta(c, cena, W, H, p, area, share){
+    const D=RETRO._D, I=RETRO._I||{};
+    RETRO.fundo(c, W, H, cena.tema, p);
+    if(cena.brasas) RETRO.brasas(c, W, H, p, cena.brasas, cena.corBrasa);
+    const FH=RETRO.FH, disp=Math.max(200, area.y1-area.y0), k=Math.min(1, disp/FH);
+    c.save();
+    c.translate((W-1080*k)/2, area.y0+Math.max(0,(disp-FH*k)/2));
+    c.scale(k,k);
+    try{ RETRO.CENAS[cena.id](c, p, D, I, !!share); }catch(e){ errAnota(e,'retro-cena:'+cena.id); }
+    c.restore();
+    if(share) RETRO.assina(c, W, H, cena, D, I);
+  },
+  // cabecalho e rodape da imagem compartilhada
+  assina(c, W, H, cena, D, I){
+    const claro=cena.tema==='creme', logo=claro? I.logoClaro : I.logoEscuro;
+    if(logo){ try{ const hL=62, wL=logo.width*hL/logo.height; c.save(); if(cena.tema==='laranja'){ c.shadowColor='rgba(80,20,0,.45)'; c.shadowBlur=14; } c.drawImage(logo, 58, 64, wL, hL); c.restore(); }catch(e){ errAnota(e,'retro-logo') } }
+    else RK.t(c,'FORGEX',60,118,{t:50,w:900,c:claro?'#17120E':'#fff'});
+    RK.t(c,'RETROSPECTIVA '+D.ano,1022,108,{t:27,w:800,a:'right',ls:5,c:claro?'rgba(23,18,14,.66)':'rgba(255,255,255,.72)'});
+    RK.t(c,'chrismello0211.github.io/treino-gym',540,H-62,{t:27,w:600,a:'center',c:claro?'rgba(23,18,14,.5)':'rgba(255,255,255,.5)'});
+  },
+  texto(cena, D){ try{ return (RETRO.TEXTO[cena.id]||(()=>''))(D); }catch(e){ return ''; } },
+  async imagens(D){
+    const carrega=src=>new Promise(res=>{
+      if(!src) return res(null);
+      const im=new Image();
+      if(/^https?:/i.test(src) && src.indexOf(location.origin)!==0) im.crossOrigin='anonymous';
+      const tm=setTimeout(()=>res(null), 2500);
+      im.onload=()=>{ clearTimeout(tm); res(im.naturalWidth? im : null); };
+      im.onerror=()=>{ clearTimeout(tm); res(null); };
+      im.src=src;
+    });
+    const I={thumbs:{}};
+    const tarefas=[carrega(D.foto).then(x=>{ I.avatar=x; }), carrega(D.social.fa && D.social.fa.foto).then(x=>{ I.fa=x; }),
+      carrega('logo-word.png').then(x=>{ I.logoEscuro=x; }), carrega('logo-word-claro.png').then(x=>{ I.logoClaro=x; })];
+    D.topEx.forEach(e=>{ let s=null; try{ s=srcEx(e.id); }catch(err){ errAnota(err,'retro-thumb') } tarefas.push(carrega(s).then(x=>{ I.thumbs[e.id]=x; })); });
+    await Promise.all(tarefas);
+    return I;
+  },
+
+  async abre(ano){
+    ano=ano||RETRO.anoDestaque()||RETRO.anoPerfil();
+    if(!ano || !RETRO.elegivel(ano)){ UI.toast('A retrospectiva aparece a partir de '+RETRO.MIN_TREINOS+' treinos no ano.'); return; }
+    if(RETRO.el) RETRO.fecha(true);
+    try{ UI.fechaFolha(); }catch(e){ errAnota(e,'retro-folha') }
+    const ov=h('div',{id:'retro', role:'dialog', 'aria-modal':'true', 'aria-label':'Retrospectiva '+ano, tabindex:'-1'});
+    const cx=h('div',{class:'rt-cx'});
+    const carr=h('div',{class:'rt-carrega'}, h('i',{'aria-hidden':'true'}), h('b',{},'Montando a sua retrospectiva…'));
+    cx.append(carr); ov.append(cx);
+    document.body.appendChild(ov); document.body.classList.add('retro-on');
+    ['#topo','#main','#tabbar','#timerbar'].forEach(sel=>{ const el=$(sel); if(el) el.inert=true; });
+    RETRO.el=ov; RETRO._ano=ano; RETRO._pausas={}; RETRO._blobs={};
+    // as curtidas e comentarios do ano chegam frescos (sem segurar mais que 3,5 s)
+    if(S.auth && navigator.onLine) await Promise.race([Promise.resolve(FEED.carrega()).catch(e=>errAnota(e,'retro-feed')), new Promise(r=>setTimeout(r,3500))]);
+    if(RETRO.el!==ov) return;
+    let D=null;
+    try{ D=RETRO.dados(ano); }catch(e){ errAnota(e,'retro-dados'); }
+    if(!D){ RETRO.fecha(true); UI.toast('Não consegui montar a retrospectiva agora. Tenta de novo.'); return; }
+    RETRO._D=D; RETRO._cenas=RETRO.cenas(D);
+    RETRO._I=await RETRO.imagens(D);
+    if(RETRO.el!==ov) return;
+    carr.remove();
+    RETRO.monta(ov, cx);
+    RETRO.marcaVisto(ano);
+    RETRO.vai(0);
+    RETRO._ult=performance.now();
+    RETRO._raf=requestAnimationFrame(RETRO.quadro);
+    try{ ov.focus({preventScroll:true}); }catch(e){ errAnota(e,'retro-foco') }
+    try{ NOTIF.atualizaDot(); }catch(e){ errAnota(e,'retro-sino') }
+  },
+  monta(ov, cx){
+    const cv=h('canvas',{'aria-hidden':'true'});
+    const barras=RETRO._cenas.map(()=>h('div',{class:'rt-barra'}, h('i',{})));
+    const btPausa=h('button',{'aria-label':'Pausar','aria-pressed':'false',onclick:ev=>{ ev.stopPropagation(); RETRO.pausa(!RETRO._pausas.botao, 'botao'); }});
+    const svgX='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    const topo=h('div',{class:'rt-topo'},
+      h('div',{class:'rt-barras','aria-hidden':'true'}, ...barras),
+      h('div',{class:'rt-cab'}, h('span',{},'ForgeX · Retrospectiva '+RETRO._ano), btPausa,
+        h('button',{'aria-label':'Fechar a retrospectiva',onclick:ev=>{ ev.stopPropagation(); RETRO.fecha(); }, html:svgX})));
+    const zAnt=h('button',{class:'rt-zona ant','aria-label':'Story anterior',onclick:()=>{ if(performance.now()-RETRO._ignora<400) return; RETRO.ant(); }}, 'Anterior');
+    const zProx=h('button',{class:'rt-zona prox','aria-label':'Próximo story',onclick:()=>{ if(performance.now()-RETRO._ignora<400) return; RETRO.prox(); }}, 'Próximo');
+    const rod=h('div',{class:'rt-rod'});
+    const sr=h('div',{class:'rt-sr','aria-live':'polite'});
+    cx.append(cv, zAnt, zProx, topo, rod, sr);
+    Object.assign(RETRO, {_cv:cv, _barras:barras, _btPausa:btPausa, _topo:topo, _rod:rod, _sr:sr});
+    // segurar pausa; arrastar pra baixo fecha
+    const solta=ev=>{
+      const g=RETRO._toque; RETRO._toque=null; clearTimeout(RETRO._segT); if(!g) return;
+      const dy=(ev && ev.clientY!=null)? ev.clientY-g.y : 0;
+      if(g.arrasta){ RETRO._ignora=performance.now(); if(dy>110){ RETRO.fecha(); return; } ov.style.transform=''; ov.style.opacity=''; if(g.seg) RETRO.pausa(false,'segura'); return; }
+      if(g.seg){ RETRO._ignora=performance.now(); RETRO.pausa(false,'segura'); }
+    };
+    ov.addEventListener('pointerdown', ev=>{
+      if(ev.target.closest && ev.target.closest('.rt-cab button, .rt-rod button')) return;
+      RETRO._toque={x:ev.clientX, y:ev.clientY, seg:false, arrasta:false};
+      clearTimeout(RETRO._segT);
+      RETRO._segT=setTimeout(()=>{ const g=RETRO._toque; if(g && !g.arrasta){ g.seg=true; RETRO.pausa(true,'segura'); } }, 230);
+    });
+    ov.addEventListener('pointermove', ev=>{
+      const g=RETRO._toque; if(!g) return;
+      const dy=ev.clientY-g.y, dx=ev.clientX-g.x;
+      if(!g.arrasta && dy>14 && Math.abs(dy)>Math.abs(dx)*1.2){ g.arrasta=true; clearTimeout(RETRO._segT); RETRO.pausa(true,'segura'); g.seg=true; }
+      if(g.arrasta){ ov.style.transform='translateY('+Math.max(0,dy*0.6)+'px) scale('+Math.max(0.9,1-dy/2500)+')'; ov.style.opacity=String(Math.max(0.35,1-dy/600)); }
+    });
+    ov.addEventListener('pointerup', solta); ov.addEventListener('pointercancel', solta);
+    ov.addEventListener('touchmove', ev=>ev.preventDefault(), {passive:false});
+    ov.addEventListener('contextmenu', ev=>ev.preventDefault());
+    ov.addEventListener('keydown', ev=>{
+      if(ev.key==='ArrowRight'){ ev.preventDefault(); RETRO.prox(); }
+      else if(ev.key==='ArrowLeft'){ ev.preventDefault(); RETRO.ant(); }
+      else if(ev.key==='Escape'){ ev.preventDefault(); RETRO.fecha(); }
+      else if(ev.key===' ' && !(ev.target && ev.target.closest && ev.target.closest('button'))){ ev.preventDefault(); RETRO.pausa(!RETRO._pausas.botao,'botao'); }
+    });
+    RETRO._vis=()=>RETRO.pausa(document.hidden,'oculto');
+    document.addEventListener('visibilitychange', RETRO._vis);
+    RETRO._rm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  },
+  pausa(on, motivo){
+    if(on) RETRO._pausas[motivo]=1; else delete RETRO._pausas[motivo];
+    if(!RETRO.el) return;
+    RETRO.el.classList.toggle('pausa', !!RETRO._pausas.segura);
+    const b=RETRO._btPausa;
+    if(b){ const p=!!RETRO._pausas.botao; b.setAttribute('aria-pressed', p? 'true':'false'); b.setAttribute('aria-label', p? 'Continuar' : 'Pausar');
+      b.innerHTML= p? '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+                    : '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>'; }
+  },
+  pausado(){ return Object.keys(RETRO._pausas).length>0; },
+  vai(i){
+    const n=RETRO._cenas.length; i=Math.max(0, Math.min(n-1, i));
+    RETRO._i=i; RETRO._t=0;
+    RETRO._barras.forEach((b,j)=>{ b.firstChild.style.width= j<i? '100%' : '0%'; });
+    const cena=RETRO._cenas[i];
+    RETRO.el.classList.toggle('claro', cena.tema==='creme');
+    RETRO._sr.textContent=(i+1)+' de '+n+'. '+RETRO.texto(cena, RETRO._D);
+    RETRO.rodape(cena);
+    RETRO.pausa(RETRO._pausas.botao? true : false, 'botao');
+    if(cena.fim) RETRO.geraTodas();
+    else setTimeout(()=>{ if(RETRO.el && RETRO._i===i) RETRO.blob(i).catch(e=>errAnota(e,'retro-blob')); }, 2600);   // a imagem fica pronta pro compartilhar
+  },
+  prox(){ if(RETRO._i<RETRO._cenas.length-1) RETRO.vai(RETRO._i+1); else RETRO.fecha(); },
+  ant(){ if(RETRO._i===0) RETRO._t=0; else RETRO.vai(RETRO._i-1); },
+  rodape(cena){
+    const r=RETRO._rod; r.innerHTML='';
+    const icS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>';
+    const icD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>';
+    const bt=(txt, ic, p, fn)=>h('button',{class:p?'p':'',onclick:function(ev){ ev.stopPropagation(); fn(this); }}, h('span',{html:ic,style:'display:flex'}), h('span',{},txt));
+    r.append(bt('Compartilhar', icS, !!cena.fim, b=>RETRO.compartilha([RETRO._i], false, b)));
+    r.append(cena.fim? bt('Salvar todos', icD, false, b=>RETRO.compartilha(RETRO._cenas.map((_,i)=>i), true, b))
+                     : bt('Salvar', icD, false, b=>RETRO.compartilha([RETRO._i], true, b)));
+  },
+  medeChrome(){
+    const cv=RETRO._cv; if(!cv) return null;
+    const w=cv.clientWidth||1, hh=cv.clientHeight||1;
+    const tp=RETRO._topo? RETRO._topo.getBoundingClientRect().height : 90, rd=RETRO._rod? RETRO._rod.getBoundingClientRect().height : 100;
+    return {w, hh, tp:tp+6, rd:rd+4};
+  },
+  quadro(now){
+    if(!RETRO.el) return;
+    const dt=Math.min(0.1, Math.max(0,(now-RETRO._ult)/1000)); RETRO._ult=now;
+    const cena=RETRO._cenas[RETRO._i];
+    // pausado (segurando, botao, app em segundo plano, compartilhando) nao anda nem troca de story
+    if(!RETRO.pausado()){ RETRO._t+=dt; if(RETRO._t>=cena.dur && !cena.fim) RETRO.vai(RETRO._i+1); }
+    try{ RETRO.desenhaTela(); }catch(e){ errAnota(e,'retro-quadro'); }
+    const b=RETRO._barras[RETRO._i]; if(b) b.firstChild.style.width=Math.min(100, RETRO._t/RETRO._cenas[RETRO._i].dur*100).toFixed(2)+'%';
+    RETRO._raf=requestAnimationFrame(RETRO.quadro);
+  },
+  desenhaTela(){
+    const m=RETRO.medeChrome(); if(!m) return;
+    const cv=RETRO._cv, dpr=Math.min(2, window.devicePixelRatio||1), W=1080;
+    const pw=Math.round(m.w*dpr), ph=Math.round(m.hh*dpr);
+    if(cv.width!==pw || cv.height!==ph){ cv.width=pw; cv.height=ph; }
+    const c=cv.getContext('2d'), s=pw/W, H=ph/s;
+    c.setTransform(s,0,0,s,0,0);
+    const cena=RETRO._cenas[RETRO._i], p=RETRO._rm? 99 : (RETRO._pFixo!=null? RETRO._pFixo : RETRO._t);
+    RETRO.pinta(c, cena, W, H, p, {y0:m.tp*(W/m.w), y1:H-m.rd*(W/m.w)}, false);
+  },
+  // imagem 1080 x 1920 de uma cena (fica guardada pro compartilhar sair na hora)
+  async blob(i){
+    if(RETRO._blobs[i]) return RETRO._blobs[i];
+    const cv=document.createElement('canvas'); cv.width=1080; cv.height=1920;
+    const c=cv.getContext('2d');
+    RETRO.pinta(c, RETRO._cenas[i], 1080, 1920, 99, {y0:180, y1:1790}, true);
+    const b=await new Promise(r=>{ try{ cv.toBlob(r,'image/jpeg',0.92); }catch(e){ errAnota(e,'retro-toblob'); r(null); } });
+    if(b) RETRO._blobs[i]=b;
+    return b;
+  },
+  async geraTodas(){
+    if(RETRO._gerando) return RETRO._gerando;
+    RETRO._gerando=(async()=>{
+      for(let i=0;i<RETRO._cenas.length;i++){
+        if(!RETRO.el) break;
+        try{ await RETRO.blob(i); }catch(e){ errAnota(e,'retro-gera'); }
+        await new Promise(r=>setTimeout(r, 60));
+      }
+    })();
+    try{ await RETRO._gerando; }finally{ RETRO._gerando=null; }
+  },
+  arquivo(i, b){ return new File([b], 'forgex-retrospectiva-'+RETRO._ano+'-'+String(i+1).padStart(2,'0')+'.jpg', {type:'image/jpeg'}); },
+  baixa(arqs){
+    arqs.forEach((f,k)=>setTimeout(()=>{ const a=document.createElement('a'); const u=URL.createObjectURL(f); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 8000); }, k*350));
+  },
+  async compartilha(idx, salvar, bt){
+    if(bt && bt.disabled) return;
+    const txt0=bt? bt.innerHTML : '';
+    RETRO.pausa(true,'share');
+    try{
+      if(bt){ bt.disabled=true; }
+      const blobs=[];
+      for(let k=0;k<idx.length;k++){
+        if(bt && idx.length>1) bt.lastChild.textContent='Gerando '+(k+1)+' de '+idx.length+'…';
+        const b=await RETRO.blob(idx[k]); if(b) blobs.push(RETRO.arquivo(idx[k], b));
+      }
+      if(!blobs.length){ UI.toast('Não consegui gerar a imagem. Tenta de novo.'); return; }
+      const podeShare=!!(navigator.canShare && navigator.share && navigator.canShare({files:blobs}));
+      // salvar no iPhone/Android: a folha de compartilhar tem "Salvar imagem"; no computador, baixa
+      const celular=IOS || /Android/i.test(navigator.userAgent||'');
+      if(podeShare && (!salvar || celular)){
+        const dados=salvar? {files:blobs} : {files:blobs, text:'Minha retrospectiva '+RETRO._ano+' no ForgeX 💪'};
+        try{ await navigator.share(dados); if(salvar && IOS) UI.toast(blobs.length>1? 'Escolha “Salvar '+blobs.length+' imagens”' : 'Escolha “Salvar imagem”', true); }
+        catch(e){
+          if(e && e.name==='AbortError') return;
+          // o celular nao deixou abrir a folha (o toque "venceu" enquanto as imagens eram geradas): um toque novo resolve
+          if(e && e.name==='NotAllowedError'){ RETRO.confirma(dados, blobs.length); return; }
+          errAnota(e,'retro-share'); RETRO.baixa(blobs);
+        }
+      } else { RETRO.baixa(blobs); UI.toast(blobs.length>1? blobs.length+' imagens salvas ✓' : 'Imagem salva ✓', true); }
+    } finally {
+      if(bt){ bt.disabled=false; bt.innerHTML=txt0; }
+      RETRO.pausa(false,'share');
+    }
+  },
+  confirma(dados, n){
+    const r=RETRO._rod; if(!r) return;
+    r.innerHTML='';
+    r.append(h('button',{class:'p',onclick:async function(ev){ ev.stopPropagation(); try{ await navigator.share(dados); }catch(e){ if(!(e && e.name==='AbortError')) errAnota(e,'retro-share2'); } RETRO.rodape(RETRO._cenas[RETRO._i]); }},
+      n>1? 'Pronto: toque pra salvar as '+n+' imagens' : 'Pronto: toque pra compartilhar'));
+  },
+  fecha(semAnim){
+    const ov=RETRO.el; if(!ov) return;
+    RETRO.el=null; cancelAnimationFrame(RETRO._raf); clearTimeout(RETRO._segT);
+    document.body.classList.remove('retro-on');
+    ['#topo','#main','#tabbar','#timerbar'].forEach(sel=>{ const el=$(sel); if(el) el.inert=false; });
+    if(RETRO._vis) document.removeEventListener('visibilitychange', RETRO._vis);
+    if(semAnim) ov.remove(); else { ov.classList.add('sai'); setTimeout(()=>ov.remove(), 230); }
+    RETRO._blobs={};
+    try{ if(['inicio','notificacoes','perfil'].includes(UI.telaAtual)) UI.refaz(); NOTIF.atualizaDot(); }catch(e){ errAnota(e,'retro-fecha') }
+  },
+
+  // ---- entradas ----
+  cardInicio(){
+    const ano=RETRO.anoDestaque();
+    if(!ano || Number(S.cfg.retroOculta)===ano || !RETRO.elegivel(ano)) return null;
+    const viu=RETRO.jaViu(ano);
+    const card=h('div',{class:'card rtc'});
+    card.append(
+      h('div',{class:'rtc-brilho','aria-hidden':'true'}),
+      h('div',{class:'rtc-ano','aria-hidden':'true'}, String(ano)),
+      h('button',{class:'rtc-x','aria-label':'Dispensar o aviso da retrospectiva '+ano,onclick:ev=>{
+        ev.stopPropagation(); S.cfg.retroOculta=ano; S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg);
+        card.remove(); UI.toast('A retrospectiva continua no seu Perfil', true); }},'✕'),
+      h('div',{class:'rtc-tag'},'Retrospectiva '+ano),
+      h('div',{class:'rtc-tit'}, viu? 'Reveja o seu '+ano+' em stories' : 'Seu '+ano+' no ForgeX chegou'),
+      h('div',{class:'rtc-sub'}, RETRO.resumoCurto(ano).replace(' Veja o seu ano em stories.','')),
+      h('button',{class:'btn',onclick:()=>RETRO.abre(ano)}, viu? 'Ver de novo' : 'Ver minha retrospectiva'));
+    return card;
+  },
+  botaoPerfil(){
+    const ano=RETRO.anoPerfil(); if(!ano) return null;
+    return h('button',{class:'btn',style:'grid-column:1/-1',onclick:()=>RETRO.abre(ano)},'🎉 Retrospectiva '+ano);
+  }
+});
+
 /* ---------- rotinas públicas no perfil ---------- */
 function pubRotina(r){
   return { titulo:r.titulo, atualizado:agora(),
@@ -9469,7 +10668,7 @@ window.addEventListener('pageshow', ev=>{
 if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('message', ev=>{
     const d=ev.data||{};
-    if(d && d.tipo==='push-fg' && d.title && d.k!=='descanso'){ try{ UI.toast(d.title, true); }catch(e){ errAnota(e,'L8904') } }
+    if(d && d.tipo==='push-fg' && d.title && d.k!=='descanso'){ try{ UI.toast(d.title, true); }catch(e){ errAnota(e,'L8904') } try{ NOTIF.aoPush(d.k); }catch(e){ errAnota(e,'notif-push') } }
   });
 }
 function carregaScript(u){ return new Promise((res,rej)=>{ if(document.querySelector('script[src="'+u+'"]')) return res(); const s=document.createElement('script'); s.src=u; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
@@ -9866,7 +11065,14 @@ const ADMIN = {
         if(!title||!body){ UI.toast('Preencha título e mensagem'); return; }
         this.disabled=true; this.textContent='Enviando…';
         try{
-          await NET.putD('/broadcast/'+uid(), {title, body, de:S.perfil.user, ts:agora()});
+          const idAv=uid();
+          await NET.putD('/broadcast/'+idAv, {title, body, de:S.perfil.user, ts:agora()});
+          try{
+            await NET.putD('/config/avisos/'+idAv, {title, body, ts:agora()});
+            const av=await NET.get('/config/avisos')||{};
+            const velhos=Object.entries(av).sort((x,y)=>(Number(y[1]&&y[1].ts)||0)-(Number(x[1]&&x[1].ts)||0)).slice(15);
+            await Promise.all(velhos.map(([k])=>NET.putD('/config/avisos/'+k, null)));
+          }catch(e){ errAnota(e,'aviso-guarda') }
           UI.fechaFolha(); UI.toast('Aviso enviado a todos ✓', true);
         }catch(e){ this.disabled=false; this.textContent='Enviar agora'; UI.toast('Falhou. Tenta de novo.'); }
       }},'Enviar agora')]);
@@ -12141,53 +13347,393 @@ const SOCIALVIEW = {
     UI.folha(tipo==='seguidores'?'Seguidores':'Seguindo', linhas.length? linhas : [h('div',{class:'vazio'},'Ninguém por aqui ainda.')]);
   }
 };
+// Central de notificacoes (v11.48): tudo o que vira aviso no app, num lugar so. Curtidas (agrupadas por
+// treino), comentarios, novos seguidores e pedidos (conta privada), duelos (convite, aceite e resultado),
+// novidades de cada versao, avisos gerais, resumo da semana, relatorio do mes, recordes e a retrospectiva.
+// "Nova" = chegou depois da ultima visita (ou, pras novidades/avisos/retrospectiva, ainda nao foi vista).
+// O lembrete de treino e o fim do descanso ficam de fora: so valem na hora.
 const NOTIF = {
-  eventos(){
-    const me=S.auth?.uid; if(!me) return [];
-    const ev=[];
-    const titulos={}; Object.values(S.treinos).forEach(t=>{ if(!t.apagado) titulos[t.id]=t.titulo; });
-    Object.entries(FEED.curt[me]||{}).forEach(([tid,quem])=>Object.entries(quem||{}).forEach(([u,ts])=>{
-      if(u===me) return;
-      ev.push({tipo:'curtida', tid, titulo:titulos[tid]||'seu treino', uid:u, ts:(typeof ts==='number'? ts:0)});
-    }));
-    Object.entries(FEED.com[me]||{}).forEach(([tid,cs])=>Object.entries(cs||{}).forEach(([cid,c])=>{
-      if(!c || c.uid===me) return;
-      ev.push({tipo:'comentario', tid, titulo:titulos[tid]||'seu treino', uid:c.uid, user:c.user, txt:c.txt||'', ts:c.ts||0});
-    }));
-    return ev.sort((a,b)=>b.ts-a.ts);
+  MAX: 80,
+  _ult: 0, _carregando: null, _filtro: 'tudo', _snap: null,
+  _c: null,                                 // cache: {seg, segLista, ped, avisos, duelos}
+  ICO: {
+    curtida:'<path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>',
+    comentario:'<path d="M21 11.5a8.38 8.38 0 0 1-8.4 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.8a8.38 8.38 0 0 1-.9-3.7 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.4 8.5z"/>',
+    seguidor:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>',
+    pedido:'<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M17 11l2 2 4-4"/>',
+    duelo:'<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6M16 16l4 4M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4M7 17l-3 3M3 19l2 2"/>',
+    novidade:'<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="M19 3v4M17 5h4"/>',
+    aviso:'<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+    resumo:'<path d="M18 20V10M12 20V4M6 20v-6"/>',
+    relatorio:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    recorde:'<circle cx="12" cy="15" r="5"/><path d="M8.2 11.3L5 3h4l3 6 3-6h4l-3.2 8.3"/>',
+    retro:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+    sino:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'
   },
-  novas(){ const v=S.social.notifVisto||0; return NOTIF.eventos().filter(e=>e.ts>v).length; },
-  atualizaDot(){ const d=$('#ntf-dot'); if(d) d.style.display=NOTIF.novas()? 'block':'none'; },
+  svg(nome, cheio){ return '<svg viewBox="0 0 24 24" fill="'+(cheio?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(NOTIF.ICO[nome]||NOTIF.ICO.sino)+'</svg>'; },
+  // tipo -> [icone, categoria (filtro), cor do selo]
+  TIPOS: {curtida:['curtida','social','social'], comentario:['comentario','social','social'], seguidor:['seguidor','social','social'],
+    pedido:['pedido','social','social'], 'duelo-convite':['duelo','social','duelo'], 'duelo-aceito':['duelo','social','duelo'], 'duelo-fim':['duelo','social','duelo'],
+    novidade:['novidade','app','app'], aviso:['aviso','app','app'], resumo:['resumo','voce','voce'], relatorio:['relatorio','voce','voce'],
+    recorde:['recorde','voce','voce'], retro:['retro','voce','retro']},
+
+  cache(){
+    if(!NOTIF._c){ const c=LS.get('notifCache', null); NOTIF._c=(c && typeof c==='object')? c : {}; }
+    ['seg','ped','avisos'].forEach(k=>{ if(!NOTIF._c[k] || typeof NOTIF._c[k]!=='object') NOTIF._c[k]={}; });
+    if(!Array.isArray(NOTIF._c.segLista)) NOTIF._c.segLista=null;
+    if(!Array.isArray(NOTIF._c.duelos)) NOTIF._c.duelos=[];
+    return NOTIF._c;
+  },
+  guardaCache(){ try{ LS.set('notifCache', NOTIF.cache()); }catch(e){ errAnota(e,'notif-cache') } },
+  // ultima visita. Quem nunca abriu: conta como nova so a ultima semana (sem enxurrada de curtidas antigas)
+  base(){
+    let v=Number(S.social.notifVisto)||0;
+    if(!v){ v=agora()-7*864e5; S.social.notifVisto=v; salva('social'); }
+    return v;
+  },
+  vistos(){ const v=LS.get('notifIds', {}); return (v && typeof v==='object')? v : {}; },
+  marcaVistos(evs){
+    const v=NOTIF.vistos(); let mudou=false;
+    evs.forEach(e=>{ if(e.porId && !v[e.k]){ v[e.k]=agora(); mudou=true; } });
+    if(mudou) LS.set('notifIds', v);
+  },
+  criadoEm(){ const c=Number(S.perfil && S.perfil.criado)||0; return c>1e11? c : 0; },
+
   nomeDe(e){
+    const uid=e.uid, c=NOTIF.cache();
     if(e.user) return '@'+e.user;
-    const p=(FEED.perfis||{})[e.uid];
-    if(p && p.user) return '@'+p.user;
-    const s=S.social.seguindo[e.uid];
-    return s && s.user? '@'+s.user : 'Alguém';
+    const p=(FEED.perfis||{})[uid]; if(p && p.user) return '@'+p.user;
+    const s=(S.social.seguindo||{})[uid]; if(s && s.user) return '@'+s.user;
+    const g=c.seg[uid]; if(g && g.user) return '@'+g.user;
+    const q=c.ped[uid]; if(q && q.user) return '@'+q.user;
+    return 'Alguém';
   },
-  folha(){
-    const evs=NOTIF.eventos().slice(0,40);
-    const corpo=[];
-    if(!evs.length) corpo.push(h('div',{class:'f13 mut',style:'padding:10px 0'},'Curtidas e comentários nos seus treinos aparecem aqui.'));
-    evs.forEach(e=>{
-      corpo.push(h('button',{class:'med-row',style:'width:100%;text-align:left;align-items:flex-start',onclick:()=>{
-        UI.fechaFolha(); if(S.treinos[e.tid]) UI.vai('treinoDet',{id:e.tid});
-      }},
-        h('div',{class:'avatar',style:'width:34px;height:34px;font-size:14px;flex-shrink:0'},
-          h('span',{html: e.tipo==='curtida'? svgCoracao(true).replace('<svg','<svg width="16" height="16"') :
-            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.4 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.8a8.38 8.38 0 0 1-.9-3.7 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.4 8.5z"/></svg>'})),
-        h('div',{class:'esp',style:'min-width:0'},
-          h('div',{class:'f14',style:'line-height:1.5'},
-            h('span',{class:'b700'},NOTIF.nomeDe(e)),
-            e.tipo==='curtida'? ' curtiu ' : ' comentou em ',
-            h('span',{class:'b700'},e.titulo),
-            e.tipo==='comentario'? h('div',{class:'f13 mut',style:'margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},'"'+e.txt+'"'):null),
-          h('div',{class:'f11 mut2',style:'margin-top:2px'}, e.ts? dataRelativa(e.ts):''))));
+  fotoDe(uid){ const p=(FEED.perfis||{})[uid]; if(p && p.foto) return p.foto; const s=(S.social.seguindo||{})[uid]; return (s && s.foto) || null; },
+
+  // ----------------------------------------------------------------- os eventos
+  // ref (opcional): a ultima visita e o que ja tinha sido visto quando a tela abriu (os destaques ficam ate sair)
+  eventos(ref){
+    const me=S.auth && S.auth.uid, ev=[], c=NOTIF.cache(), criado=NOTIF.criadoEm();
+    const vistos=(ref && ref.vistos)||NOTIF.vistos(), base=(ref && ref.base)||NOTIF.base();
+    const titulos={}, apagados={};
+    Object.values(S.treinos||{}).forEach(t=>{ if(!t || !t.id) return; if(t.apagado) apagados[t.id]=1; else titulos[t.id]=t.titulo||'Treino'; });
+    const bloq=u=>{ try{ return MOD.bloqueado(u); }catch(e){ return false; } };
+    if(me){
+      // curtidas: uma linha por treino, com quem curtiu (mais recente primeiro)
+      Object.entries((FEED.curt||{})[me]||{}).forEach(([tid,quem])=>{
+        if(apagados[tid]) return;
+        const ls=Object.entries(quem||{}).filter(([u])=>u!==me && !bloq(u)).map(([u,ts])=>({u, ts:typeof ts==='number'? ts : 0})).sort((a,b)=>b.ts-a.ts);
+        if(!ls.length) return;
+        ev.push({k:'curt:'+tid, tipo:'curtida', ts:ls[0].ts, uid:ls[0].u, uids:ls.map(x=>x.u), tid, titulo:titulos[tid]||'seu treino'});
+      });
+      Object.entries((FEED.com||{})[me]||{}).forEach(([tid,cs])=>{
+        if(apagados[tid]) return;
+        Object.entries(cs||{}).forEach(([cid,co])=>{
+          if(!co || !co.uid || co.uid===me || bloq(co.uid)) return;
+          ev.push({k:'com:'+tid+':'+cid, tipo:'comentario', ts:Number(co.ts)||0, uid:co.uid, user:co.user, txt:String(co.txt||''), tid, titulo:titulos[tid]||'seu treino'});
+        });
+      });
+      // seguidores (a hora vem do /seguindo de quem seguiu) e pedidos da conta privada
+      const pend=c.ped||{};
+      (c.segLista||Object.keys(c.seg)).forEach(u=>{
+        const g=c.seg[u]; if(!g || !g.ts || pend[u] || bloq(u)) return;
+        ev.push({k:'seg:'+u, tipo:'seguidor', ts:g.ts, uid:u, user:g.user});
+      });
+      Object.entries(pend).forEach(([u,q])=>{ if(!q || bloq(u)) return; ev.push({k:'ped:'+u, tipo:'pedido', ts:Number(q.ts)||0, uid:u, user:q.user, nome:q.nome}); });
+      (c.duelos||[]).forEach(d=>{ if(d && d.k && agora()-d.ts<60*864e5) ev.push(Object.assign({}, d)); });
+    }
+    // novidades de cada versao (empilhadas), avisos gerais, retrospectiva: contam como novas ate serem vistas
+    (NOVIDADES.HIST||[]).forEach(hh=>ev.push({k:'nov:'+hh.id, tipo:'novidade', ts:Math.min(hh.ts, agora()), porId:true, h:hh, velha: criado && hh.ts < criado-864e5}));
+    Object.entries(c.avisos||{}).forEach(([id,a])=>{ if(a && a.title) ev.push({k:'avi:'+id, tipo:'aviso', ts:Math.min(Number(a.ts)||0, agora()), porId:true, a, velha: criado && (Number(a.ts)||0) < criado}); });
+    try{ const ano=RETRO.anoDestaque(); if(ano && RETRO.elegivel(ano)) ev.push({k:'retro:'+ano, tipo:'retro', ts:Math.min(RETRO.liberadaEm(ano), agora()), porId:true, ano, velha:RETRO.jaViu(ano)}); }catch(e){ errAnota(e,'notif-retro') }
+    // os seus numeros: resumo das ultimas semanas fechadas, relatorio dos ultimos meses e recordes do mes
+    try{
+      let ini=inicioSemana(agora());
+      for(let i=0;i<4;i++){
+        const d=new Date(ini); d.setDate(d.getDate()-7); ini=d.getTime();
+        const r=RESUMO.semana(ini); if(!r.n) continue;
+        const ent=new Date(ini); ent.setDate(ent.getDate()+7); ent.setHours(8,0,0,0);
+        if(ent.getTime()<=agora()) ev.push({k:'res:'+ini, tipo:'resumo', ts:ent.getTime(), ini, r});
+      }
+    }catch(e){ errAnota(e,'notif-resumo') }
+    try{
+      const hj=new Date();
+      for(let i=1;i<=2;i++){
+        const ref=new Date(hj.getFullYear(), hj.getMonth()-i, 1), y=ref.getFullYear(), m=ref.getMonth();
+        const n=Object.values(S.treinos||{}).filter(t=>{ if(!t || t.apagado || !t.inicio) return false; const d=new Date(t.inicio); return d.getFullYear()===y && d.getMonth()===m; }).length;
+        if(!n) continue;
+        ev.push({k:'rel:'+y+'-'+m, tipo:'relatorio', ts:new Date(y, m+1, 1, 8).getTime(), y, m, n});
+      }
+    }catch(e){ errAnota(e,'notif-rel') }
+    Object.values(S.treinos||{}).forEach(t=>{
+      if(!t || t.apagado || !(Number(t.recordes)>0)) return;
+      const ts=Number(t.fim)||Number(t.inicio)||0; if(agora()-ts>30*864e5) return;
+      ev.push({k:'rec:'+t.id, tipo:'recorde', ts, tid:t.id, n:Number(t.recordes), titulo:t.titulo||'Treino', propria:true});
     });
-    UI.folha('Notificações', corpo);
-    S.social.notifVisto=agora(); salva('social'); NOTIF.atualizaDot();
+    ev.forEach(e=>{
+      const tp=NOTIF.TIPOS[e.tipo]||['sino','app','app']; e.cat=tp[1]; e.cor=tp[2]; e.ico=tp[0];
+      // recorde e' coisa que a pessoa acabou de ver no fim do treino: aparece na lista, mas nao conta como nova
+      e.nova = e.propria? false : (e.porId? (!vistos[e.k] && !e.velha) : e.ts>base);
+    });
+    return ev.sort((a,b)=>b.ts-a.ts).slice(0, NOTIF.MAX);
+  },
+  novas(){ try{ return NOTIF.eventos().filter(e=>e.nova).length; }catch(e){ errAnota(e,'notif-novas'); return 0; } },
+  atualizaDot(){
+    const n=NOTIF.novas();
+    const d=$('#ntf-cont'); if(d){ d.textContent=n>9? '9+' : String(n); d.classList.toggle('on', n>0); }
+    const b=$('#ntf-bt'); if(b) b.setAttribute('aria-label', n? 'Notificações, '+n+(n===1?' nova':' novas') : 'Notificações');
+    return n;
+  },
+
+  // ----------------------------------------------------------------- rede
+  // duelos: o texto do aviso sai do objeto completo (placar oficial) e fica guardado pronto
+  dosDuelos(todos){
+    const eu=DUELO.meu(); if(!eu) return;
+    const out=[];
+    (todos||[]).forEach(d=>{
+      if(!d || !d.id) return;
+      const titulo=String(d.titulo||'Treino').slice(0,60), modo=(DUELO.MODOS[d.modo]||DUELO.MODOS.superacao).n;
+      try{
+        if(d.a!==eu && DUELO.podeEntrar(d)){
+          out.push({k:'duc:'+d.id, tipo:'duelo-convite', ts:Number(d.criado)||0, id:d.id, quem:DUELO.nome(d, d.a), titulo, modo, tres:DUELO.jog(d).length>2, ativo:d.status==='ativo'});
+        } else if(d.a===eu && d.status==='ativo' && !DUELO.estadoDe(d,eu) && !DUELO.terminou(d)){
+          const os=DUELO.outros(d).filter(u=>DUELO.entrou(d,u));
+          out.push({k:'dua:'+d.id, tipo:'duelo-aceito', ts:Number(d.inicio)||Number(d.criado)||0, id:d.id, quem:(os.length? os : DUELO.outros(d)).map(u=>DUELO.nome(d,u)).join(' e '), titulo, modo});
+        } else if(d.status==='fim' && d.resultado && DUELO.entrou(d, eu)){
+          const r=DUELO.resOficial(d); if(!r || !r.ordem) return;
+          const com=DUELO.outros(d).filter(u=>DUELO.entrou(d,u)).map(u=>DUELO.nome(d,u)).join(' e ')||'um amigo';
+          let como='fim';
+          if(r.wo) como= r.venc===eu? 'venceu' : 'desistiu';
+          else if(!r.venc) como='empate';
+          else if(r.ordem.length>2){ const pos=DUELO.posicao(d, r, eu); como= pos===1? 'venceu' : ('pos'+pos); }
+          else como= r.venc===eu? 'venceu' : 'perdeu';
+          out.push({k:'duf:'+d.id, tipo:'duelo-fim', ts:Number(d.fim)||Number(d.inicio)||Number(d.criado)||0, id:d.id, com, titulo, como, res:DUELO.textoRes(d, Object.assign({}, r), eu)});
+        }
+      }catch(e){ errAnota(e,'notif-duelo') }
+    });
+    NOTIF.cache().duelos=out; NOTIF.guardaCache();
+  },
+  async atualiza(forca){
+    if(!S.auth || !navigator.onLine) return;
+    if(NOTIF._carregando) return NOTIF._carregando;
+    if(!forca && agora()-NOTIF._ult<90000) return;
+    NOTIF._ult=agora();
+    const me=S.auth.uid, c=NOTIF.cache();
+    NOTIF._carregando=(async()=>{
+      const tarefas=[
+        NET.get('/seguidores/'+me).then(async v=>{
+          if(v==null && c.segLista==null) return;
+          const ls=Object.keys(v||{}); c.segLista=ls;
+          // a hora de cada seguidor novo: o /seguindo de quem seguiu guarda {user, nome, ts}
+          const falta=ls.filter(u=>!c.seg[u]).slice(0,30);
+          await Promise.all(falta.map(u=>NET.get('/seguindo/'+u+'/'+me).then(x=>{
+            c.seg[u]={ts:Number(x && x.ts)||0, user:(x && x.user)||null, nome:(x && x.nome)||''};
+          }).catch(e=>errAnota(e,'notif-seg'))));
+        }),
+        (PRIV.ligado()? PRIV.pedidos() : Promise.resolve({})).then(v=>{ c.ped=v||{}; }),
+        NET.get('/config/avisos').then(v=>{ c.avisos=(v && typeof v==='object')? v : {}; }),
+        DUELO.verConvites(true)
+      ];
+      await Promise.all(tarefas.map(p=>Promise.resolve(p).catch(e=>errAnota(e,'notif-atualiza'))));
+      NOTIF.guardaCache();
+    })();
+    try{ await NOTIF._carregando; }finally{ NOTIF._carregando=null; }
+    NOTIF.atualizaDot();
+  },
+  // chegou push com o app aberto: busca de novo e acende o sino
+  aoPush(k){
+    if(!['curtida','comentario','seguidor','duelo','broadcast'].includes(k)) return;
+    setTimeout(()=>{
+      Promise.resolve(FEED.carrega()).catch(e=>errAnota(e,'notif-push')).then(()=>NOTIF.atualiza(true)).then(()=>{ NOTIF.atualizaDot(); if(UI.telaAtual==='notificacoes') NOTIF.desenha(); });
+    }, 1200);
+  },
+
+  // ----------------------------------------------------------------- tela
+  folha(){ UI.vai('notificacoes'); },
+  quando(ts){
+    if(!ts) return '';
+    const m=Math.floor(Math.max(0, agora()-ts)/60000);
+    if(m<1) return 'agora';
+    if(m<60) return 'há '+m+' min';
+    const hh=Math.floor(m/60); if(hh<24) return 'há '+hh+' h';
+    const d=new Date(ts), h0=new Date(); h0.setHours(0,0,0,0); d.setHours(0,0,0,0);
+    const dias=Math.round((h0-d)/864e5);
+    if(dias<=1) return 'ontem';
+    if(dias<7) return 'há '+dias+' dias';
+    if(dias<30){ const s=Math.floor(dias/7); return s===1? 'há 1 semana' : 'há '+s+' semanas'; }
+    const ts2=new Date(ts); return ts2.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+(ts2.getFullYear()!==new Date().getFullYear()? ' de '+ts2.getFullYear() : '');
+  },
+  secao(ts){
+    const d=new Date(ts); d.setHours(0,0,0,0); const h0=new Date(); h0.setHours(0,0,0,0);
+    const dias=Math.round((h0-d)/864e5);
+    if(dias<=0) return 'Hoje'; if(dias===1) return 'Ontem'; if(dias<7) return 'Últimos 7 dias'; if(dias<30) return 'Últimos 30 dias'; return 'Mais antigas';
+  },
+  avatar(e){
+    if(['curtida','comentario','seguidor','pedido'].includes(e.tipo)){
+      const nome=NOTIF.nomeDe(e).replace('@','');
+      return h('div',{class:'ntf-av'}, avatarEl(NOTIF.fotoDe(e.uid), nome, 46),
+        h('span',{class:'ntf-tp ntf-c-'+e.cor, html:NOTIF.svg(e.ico, e.tipo==='curtida')}));
+    }
+    return h('div',{class:'ntf-av'}, h('div',{class:'ntf-ic ntf-c-'+e.cor, html:NOTIF.svg(e.ico)}));
+  },
+  linha(e){
+    const b=t=>h('b',{},t), l1=h('div',{class:'ntf-l1'}), sub=[];
+    let vai=null, acoes=null;
+    const nome=NOTIF.nomeDe(e);
+    const fmtD=x=>new Date(x).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+    switch(e.tipo){
+      case 'curtida': {
+        const ns=e.uids.map(u=>NOTIF.nomeDe({uid:u}));
+        l1.append(b(ns[0]));
+        if(ns.length===2) l1.append(' e ', b(ns[1]));
+        else if(ns.length>2) l1.append(', ', b(ns[1]), ' e mais '+(ns.length-2));
+        l1.append(ns.length>1? ' curtiram ' : ' curtiu ', b(e.titulo));
+        vai=()=>{ if(S.treinos[e.tid]) UI.vai('treinoDet',{id:e.tid}); };
+        break; }
+      case 'comentario':
+        l1.append(b(nome), ' comentou em ', b(e.titulo)); sub.push('“'+e.txt.slice(0,140)+'”');
+        vai=()=>{ if(S.treinos[e.tid]) UI.vai('treinoDet',{id:e.tid}); };
+        break;
+      case 'seguidor':
+        l1.append(b(nome), ' começou a te seguir');
+        vai=()=>UI.vai('perfilAmigo',{uid:e.uid});
+        if(S.perfil && S.perfil.user && !(S.social.seguindo||{})[e.uid] && nome!=='Alguém') acoes=[['Seguir de volta', true, async(bt)=>{
+          const p=Object.assign({user:(e.user||nome.replace('@',''))}, (FEED.perfis||{})[e.uid]||{});
+          bt.disabled=true; try{ await AMIGOS.seguir(e.uid, p); bt.textContent='Seguindo'; bt.classList.remove('btn-p'); }catch(err){ bt.disabled=false; UI.toast('Sem conexão agora'); }
+        }]];
+        break;
+      case 'pedido':
+        l1.append(b(nome), ' quer te seguir');
+        vai=()=>UI.vai('perfilAmigo',{uid:e.uid});
+        acoes=[['Aprovar', true, ()=>{ PRIV.aprova(e.uid); delete NOTIF.cache().ped[e.uid]; NOTIF.guardaCache(); UI.toast(nome+' aprovado', true); NOTIF.desenha(); }],
+               ['Recusar', false, ()=>{ PRIV.recusa(e.uid); delete NOTIF.cache().ped[e.uid]; NOTIF.guardaCache(); NOTIF.desenha(); }]];
+        break;
+      case 'duelo-convite': {
+        l1.append(b(e.quem), e.ativo? ' está num duelo e te chamou: ' : ' te desafiou: ', b(e.titulo));
+        sub.push(e.modo+(e.tres? ' · 3 pessoas' : ''));
+        const acha=()=>((DUELO._todos||[]).concat(DUELO._convites||[])).find(x=>x && x.id===e.id);
+        vai=()=>UI.vai('inicio');
+        acoes=[[e.ativo? 'Entrar' : 'Aceitar', true, ()=>{ const d=acha(); if(d) DUELO.aceitar(d); else UI.vai('inicio'); }],
+               ['Recusar', false, ()=>{ const d=acha(); if(d){ DUELO.recusar(d); NOTIF.cache().duelos=NOTIF.cache().duelos.filter(x=>x.k!==e.k); NOTIF.guardaCache(); NOTIF.desenha(); } else UI.vai('inicio'); }]];
+        break; }
+      case 'duelo-aceito': {
+        l1.append(b(e.quem), ' aceitou seu desafio'); sub.push(e.titulo+' · '+e.modo);
+        const acha=()=>((DUELO._todos||[]).concat(DUELO._convites||[])).find(x=>x && x.id===e.id);
+        vai=()=>UI.vai('inicio');
+        acoes=[['Entrar no duelo', true, ()=>{ const d=acha(); if(d){ DUELO.conecta(d.id, d); DUELO.comeca(d); } else UI.vai('inicio'); }]];
+        break; }
+      case 'duelo-fim':
+        if(e.como==='venceu') l1.append('🏆 Você venceu o duelo com ', b(e.com));
+        else if(e.como==='perdeu') l1.append(b(e.com), ' venceu o duelo');
+        else if(e.como==='empate') l1.append('Empate no duelo com ', b(e.com));
+        else if(/^pos\d/.test(e.como)) l1.append('Você ficou em ', b(e.como.slice(3)+'º lugar'), ' no duelo com ', b(e.com));
+        else l1.append('O duelo com ', b(e.com), ' terminou');
+        sub.push(e.titulo+(e.res? ' · '+e.res : ''));
+        vai=()=>UI.vai('duelo',{id:e.id});
+        break;
+      case 'novidade':
+        l1.append('Novidades no ForgeX: ', b(e.h.tit));
+        sub.push((e.h.itens||[]).map(x=>x[1]).join(' · '));
+        vai=()=>NOVIDADES.folhaHist(e.h);
+        break;
+      case 'aviso':
+        l1.append(b(String(e.a.title))); sub.push(String(e.a.body||''));
+        vai=()=>UI.folha(String(e.a.title), [h('div',{class:'f14',style:'line-height:1.6;padding:2px 2px 16px;white-space:pre-wrap'}, String(e.a.body||'')),
+          h('button',{class:'btn btn-p',onclick:()=>UI.fechaFolha()},'Fechar')]);
+        break;
+      case 'resumo':
+        l1.append(b('Sua semana'), ' de '+fmtD(e.ini)+' a '+fmtD(e.ini+6*864e5)+': '+e.r.n+(e.r.n===1? ' treino' : ' treinos'));
+        sub.push(CORE.fmtKg(e.r.vol)+' kg'+(e.r.min? ' · '+RESUMO.fmtMin(e.r.min) : '')+(e.r.rec? ' · '+e.r.rec+(e.r.rec===1?' recorde':' recordes') : ''));
+        vai=()=>RESUMO.folha(e.ini);
+        break;
+      case 'relatorio': {
+        const nm=new Date(e.y, e.m, 1).toLocaleDateString('pt-BR',{month:'long'});
+        l1.append('Seu relatório de ', b(nm), ' está pronto'); sub.push(e.n+(e.n===1?' treino':' treinos')+', volume, recordes e divisão muscular');
+        vai=()=>{ REL.y=e.y; REL.m=e.m; UI.vai('relatorioMensal'); };
+        break; }
+      case 'recorde':
+        l1.append('Você bateu ', b(e.n+(e.n===1? ' recorde' : ' recordes')), ' em ', b(e.titulo), ' 🥇');
+        vai=()=>{ if(S.treinos[e.tid]) UI.vai('treinoDet',{id:e.tid}); };
+        break;
+      case 'retro': {
+        l1.append(b('Sua retrospectiva '+e.ano+' chegou'), ' 🎉');
+        try{ const r=RETRO.resumoCurto(e.ano); if(r) sub.push(r); }catch(err){ errAnota(err,'notif-retro-sub') }
+        vai=()=>RETRO.abre(e.ano);
+        break; }
+    }
+    const tx=h('div',{class:'ntf-tx'}, l1, ...sub.map(s=>h('div',{class:'ntf-l2'}, s)), h('div',{class:'ntf-t'}, NOTIF.quando(e.ts)));
+    if(acoes) tx.append(h('div',{class:'ntf-acoes'}, ...acoes.map(([txt,p,fn])=>h('button',{class:'btn btn-mini'+(p?' btn-p':''),onclick:function(ev){ ev.stopPropagation(); fn(this); }}, txt))));
+    const novo=NOTIF._snap? NOTIF._snap.has(e.k) : e.nova;
+    const it=h('div',{class:'ntf-it'+(novo?' nova':''), 'data-k':e.k, onclick:()=>{ if(vai) vai(); }}, NOTIF.avatar(e), tx);
+    if(novo) it.setAttribute('aria-label', 'Nova: '+(l1.textContent||''));
+    return it;
+  },
+  desenha(){
+    const box=$('#ntf-lista'); if(!box) return;
+    const evs=NOTIF.eventos(NOTIF._ref);
+    if(!NOTIF._snap) NOTIF._snap=new Set(evs.filter(e=>e.nova).map(e=>e.k));
+    const conta={tudo:0, social:0, voce:0, app:0};
+    evs.forEach(e=>{ if(NOTIF._snap.has(e.k)){ conta.tudo++; conta[e.cat]++; } });
+    const fil=$('#ntf-filtros');
+    if(fil){
+      fil.innerHTML='';
+      [['tudo','Tudo'],['social','Social'],['voce','Você'],['app','App']].forEach(([k,rot])=>{
+        fil.append(h('button',{class:'chip'+(NOTIF._filtro===k?' on':''),'aria-pressed':NOTIF._filtro===k?'true':'false',onclick:()=>{ NOTIF._filtro=k; NOTIF.desenha(); }},
+          rot, conta[k]? h('span',{class:'n'}, String(conta[k])) : null));
+      });
+    }
+    box.innerHTML='';
+    const lista=evs.filter(e=>NOTIF._filtro==='tudo' || e.cat===NOTIF._filtro);
+    if(!lista.length){
+      const txt={tudo:'Curtidas, comentários, novos seguidores, duelos, resumo da semana e as novidades do app aparecem aqui.',
+        social:'Curtidas, comentários, seguidores e duelos aparecem aqui.', voce:'Resumo da semana, relatório do mês e recordes aparecem aqui.',
+        app:'As novidades do ForgeX e os avisos gerais aparecem aqui.'}[NOTIF._filtro];
+      box.append(h('div',{class:'ntf-vazio'}, h('div',{class:'ntf-ic',html:NOTIF.svg('sino')}), h('div',{class:'b800',style:'color:var(--tx);font-size:16px;margin-bottom:4px'},'Nada por aqui ainda'), txt));
+    }
+    let sec='';
+    lista.forEach(e=>{
+      const s=NOTIF.secao(e.ts);
+      if(s!==sec){ sec=s; box.append(h('div',{class:'ntf-sec'}, s)); }
+      try{ box.append(NOTIF.linha(e)); }catch(err){ errAnota(err,'notif-linha:'+e.tipo); }
+    });
+    box.append(h('button',{class:'ntf-rodape',onclick:()=>UI.vai('config')},'Escolher o que chega no celular'));
+    NOTIF.marcaVistos(lista);
   }
 };
+TELAS.notificacoes = function(){
+  // redesenho da mesma visita (ex.: recusou um duelo daqui): mantem os destaques e o filtro
+  const refaz=!!$('#ntf-lista') && !!NOTIF._ref;
+  UI.topo(UI.btVoltar(), h('div',{class:'topo-tit',style:'font-size:19px'},'Notificações'));
+  const m=$('#main'); m.innerHTML='';
+  if(!refaz){ NOTIF._ref={base:NOTIF.base(), vistos:NOTIF.vistos()}; NOTIF._snap=null; NOTIF._filtro='tudo'; }
+  const carr=refaz? null : h('div',{class:'ntf-carrega',id:'ntf-carr','aria-hidden':'true'});
+  m.append(h('div',{class:'ntf-filtros',id:'ntf-filtros',role:'group','aria-label':'Filtrar notificações'}), carr, h('div',{id:'ntf-lista'}));
+  // a lista sai com o que ja esta guardado; a rede chega logo depois e redesenha
+  NOTIF.desenha();
+  // a visita conta ja: o sino apaga, e os itens desta visita continuam destacados ate sair da tela
+  S.social.notifVisto=agora(); salva('social'); NOTIF.atualizaDot();
+  if(refaz) return;
+  const fim=()=>{ const c=$('#ntf-carr'); if(c) c.remove(); };
+  if(!S.auth || !navigator.onLine){ fim(); return; }
+  Promise.all([Promise.resolve(FEED.carrega()).catch(e=>errAnota(e,'notif-feed')), NOTIF.atualiza(true)]).then(()=>{
+    if(UI.telaAtual!=='notificacoes' || !$('#ntf-lista')) return;
+    // o que chegou agora tambem fica destacado
+    NOTIF.eventos(NOTIF._ref).forEach(e=>{ if(e.nova && NOTIF._snap) NOTIF._snap.add(e.k); });
+    S.social.notifVisto=agora(); salva('social');
+    fim(); NOTIF.desenha(); NOTIF.atualizaDot();
+  }).catch(e=>{ errAnota(e,'notif-tela'); fim(); });
+};
+// duelos: toda busca dos meus duelos (convites, lista, retrospecto) alimenta a central. Embrulhado AQUI, fora
+// do bloco do DUELO, porque aquele bloco e' copiado pro servidor (placar oficial) e precisa ficar igual.
+(function(){
+  const orig=DUELO.meus;
+  DUELO.meus=async function(){
+    const todos=await orig.apply(this, arguments);
+    DUELO._todos=todos;
+    try{ NOTIF.dosDuelos(todos); }catch(e){ errAnota(e,'notif-duelos') }
+    return todos;
+  };
+})();
 function thumbNome(n){
   const nn=BIB.norm(n);
   const x=BIB.lista.find(q=>q._nn===nn);
@@ -12326,6 +13872,9 @@ TELAS.boasVindas = function(){
   }catch(e){ errAnota(e,'L10901') } }, 2600);
   // o endereco virou #resumo com o app aberto (ex.: notificacao abrindo esta mesma janela): abre o resumo
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#resumo'){ history.replaceState(null, '', location.pathname+location.search); try{ UI.fechaFolha(); RESUMO.folha(); }catch(e){ errAnota(e,'resumo-hash') } } });
+  // central de notificacoes: o toque numa curtida/comentario/seguidor/aviso abre o app em #notif
+  window.addEventListener('hashchange', ()=>{ if(location.hash==='#notif'){ history.replaceState(null, '', location.pathname+location.search); try{ if(!S.ativo){ UI.fechaFolha(); UI.vai('notificacoes'); } }catch(e){ errAnota(e,'notif-hash') } } });
+  if(location.hash==='#notif'){ history.replaceState(null, '', location.pathname+location.search); setTimeout(()=>{ try{ if(TERMOS.aceitou() && !S.ativo && UI.telaAtual==='inicio') UI.vai('notificacoes'); }catch(e){ errAnota(e,'notif-abertura') } }, 900); }
   // resumo da semana: veio da notificacao (#resumo) ou e' a primeira abertura da semana (uma vez so)
   setTimeout(()=>{ try{
     const pelaNotif = location.hash==='#resumo';

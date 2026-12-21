@@ -28,7 +28,7 @@ def rodar(pw, R):
              ('estatisticas', "UI.vai('stats')"), ('top exercicios', "UI.vai('topExercicios')"), ('relatorio', "UI.vai('relatorioMensal')"),
              ('mapa semanal', "UI.vai('mapaSemanal')"), ('meus treinos', "UI.vai('meusTreinos')"), ('explorar', "UI.vai('explorar')"),
              ('fotos', "UI.vai('fotosProg')"), ('treino em andamento', "S.ativo=%s; salva('ativo'); UI.vai('ativo',null,false)" % json.dumps(ativo)),
-             ('busca de exercicio', "PICKER.abre(()=>{})")]
+             ('busca de exercicio', "PICKER.abre(()=>{})"), ('notificacoes', "UI.vai('notificacoes')")]
     for larg, alt, nome in ((393, 852, 'iPhone'), (360, 800, 'Android')):
         A = Ambiente(pw)
         try:

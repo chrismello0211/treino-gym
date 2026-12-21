@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.47.1';
+const EXPECTED_VERSION = '11.48.0';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -169,6 +169,21 @@ async function verifyServiceWorkerBehavior() {
     } catch (error) {
       fail('destino seguro de notificacao', error.message);
     }
+    // v11.48: curtida, comentario, seguidor e aviso geral abrem a central de notificacoes (o resumo continua em #resumo)
+    try {
+      const abre = async data => {
+        let task; openedUrl = null;
+        listeners.notificationclick({ notification: { data, close() {} }, waitUntil(value) { task = Promise.resolve(value); } });
+        await task; return openedUrl;
+      };
+      const curtida = await abre({ url: 'https://forgex.local/', tipo: 'curtida' });
+      const resumo = await abre({ url: './#resumo', tipo: 'resumo' });
+      const duelo = await abre({ url: 'https://forgex.local/', tipo: 'duelo' });
+      check(curtida === 'https://forgex.local/#notif' && resumo === 'https://forgex.local/#resumo' && duelo === 'https://forgex.local/',
+        'notificacao social abre a central de notificacoes', 'curtida=' + curtida + ' resumo=' + resumo + ' duelo=' + duelo);
+    } catch (error) {
+      fail('central de notificacoes pela notificacao', error.message);
+    }
   }
 }
 
@@ -257,6 +272,13 @@ check(indexHtml.includes('.feed-ex .thumb-ini{width:44px;height:44px') && indexH
 check(indexHtml.includes('const LEMB = {') && indexHtml.includes("onclick:()=>LEMB.folha()") && indexHtml.includes("passo('LEMB.agenda', ()=>LEMB.agenda());") && (() => { try { return read('functions/lembretes.js').includes("schedule: 'every 15 minutes'") && read('functions/index.js').includes("require('./lembretes')"); } catch (e) { return false; } })(), 'lembrete de treino e resumo semanal (app + funcao agendada)', 'item Futuro do plano');
 check(indexHtml.includes('planoAlto(e, s){') && indexHtml.includes('const R0 = ATIVO.ref(e, si0);') && indexHtml.includes("if(!comFoco && sobra>60 && !rolando && Date.now()-tecladoEm < 6000){"), 'carga-alvo da ficha fora da realidade nao vira sugestao nem e gravada; a tela nao e puxada durante a rolagem (sem tremor)', 'Rafael: ficha com 160 kg sugerida e gravada; celular tremendo ao rolar');
 check(indexHtml.includes('const RESUMO = {') && indexHtml.includes("location.hash==='#resumo'") && indexHtml.includes("onclick:()=>RESUMO.folha()},'📊 Resumo da semana'") && swSource.includes("tipo: dd.tipo||''") && (() => { try { return read('functions/lembretes.js').includes("'./#resumo'"); } catch (e) { return false; } })(), 'resumo da semana dentro do app: pela notificacao, uma vez por semana sozinho e pelo Perfil', 'a notificacao do resumo abria o app e nada aparecia');
+// v11.48: central de notificacoes (tudo o que vira aviso, num lugar so) e retrospectiva do ano
+check(indexHtml.includes('const NOTIF = {') && indexHtml.includes('TELAS.notificacoes = function') && indexHtml.includes("onclick:()=>UI.vai('notificacoes')") && indexHtml.includes('id="ntf-cont"')
+  && indexHtml.includes('DUELO.meus=async function') && indexHtml.includes("location.hash==='#notif'") && indexHtml.includes("'/config/avisos/'+idAv")
+  && indexHtml.includes('HIST: [') && indexHtml.includes('folhaHist(hh){'), 'central de notificacoes: curtidas, comentarios, seguidores, duelos, novidades, avisos, resumo e recordes', 'o sino so mostrava curtidas e comentarios');
+check(indexHtml.includes('const RETRO = {') && indexHtml.includes('RETRO.CENAS = {') && indexHtml.includes('RETRO.cardInicio()') && indexHtml.includes('RETRO.botaoPerfil()')
+  && indexHtml.includes('if(RETRO.el) RETRO.fecha();') && indexHtml.includes('[FOLHA2, FOTOVIEW, RETRO]') && indexHtml.includes("cv.toBlob(r,'image/jpeg',0.92)"),
+  'retrospectiva: stories, imagem pra compartilhar, card no Inicio, Perfil e voltar do Android', 'sem retrospectiva do ano');
 check(indexHtml.includes('const rs=await algum(ACAD.ESPELHOS.map(tenta));') && indexHtml.includes('async porNome(lat, lon){') && indexHtml.includes("_guarda(k, lista){"), 'busca de academia: varios servidores ao mesmo tempo, busca por nome e busca salva quando o mapa cai', 'busca de academia falhando com os servidores do Overpass fora do ar');
 check(indexHtml.includes("nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);") && indexHtml.includes("localStorage.getItem('tg_novidV')") && (() => { try { return read('functions/index.js').includes('quer te seguir'); } catch (e) { return false; } })(), 'novidades aparecem uma vez so (nuvem nao faz voltar); aviso "quer te seguir" na conta privada', 'a janela de novidades ja repetiu antes');
 {

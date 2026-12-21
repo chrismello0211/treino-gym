@@ -27,7 +27,8 @@ def rodar(pw, R):
         R.ok('feed: voltar de um treino devolve a pessoa ao mesmo cartao, no mesmo lugar', antes and depois is not None and abs(depois - antes['top']) < 30, (antes, depois))
         R.ok('rotulos dos numeros com 12 px ou mais (tela estreita)', p.evaluate("Math.min(...[...document.querySelectorAll('.fstat-k')].slice(0,6).map(e=>parseFloat(getComputedStyle(e).fontSize)))") >= 12)
         # um destaque por vez: com "Hora de evoluir?" no topo, o convite da meta some, o proximo treino fica
-        p.evaluate("window.scrollTo(0,0); PROGSUG._b0=PROGSUG.banner; PROGSUG.banner=()=>h('div',{id:'pgfake',class:'card'},'Hora de evoluir?'); UI.vai('inicio')"); p.wait_for_timeout(700)
+        # (fora de dezembro e janeiro: em dez/jan o card da retrospectiva ainda nao vista e' o destaque, ver t27)
+        p.evaluate("window.scrollTo(0,0); RETRO._agoraFixo=new Date(2027,2,10,12).getTime(); PROGSUG._b0=PROGSUG.banner; PROGSUG.banner=()=>h('div',{id:'pgfake',class:'card'},'Hora de evoluir?'); UI.vai('inicio')"); p.wait_for_timeout(700)
         txt = p.evaluate("document.getElementById('main').textContent")
         R.ok('um destaque por vez: com "Hora de evoluir?", o convite da meta some e o proximo treino fica', 'Hora de evoluir?' in txt and 'Defina uma meta semanal' not in txt and 'Próximo treino' in txt)
         p.evaluate("PROGSUG.banner=()=>null; UI.vai('inicio')"); p.wait_for_timeout(600)

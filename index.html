@@ -809,6 +809,78 @@ body.retro-on #toast{z-index:120}
 .rt-vid-bts button[disabled]{opacity:.6}
 @media (prefers-reduced-motion: reduce){ .rt-carrega .rt-cal{animation:none} .rt-vid{animation:none} }
 .rt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---- comentarios (v11.49) ---- */
+.heart.com .com-ico{position:relative;display:flex}
+.heart.com.tem{color:var(--brand2)}
+.heart.com .com-dot{position:absolute;top:-3px;right:-5px;width:10px;height:10px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 2px var(--surf);animation:comPulsa 1.8s ease-in-out infinite}
+@keyframes comPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.feed-com-prev{margin-top:10px;display:flex;flex-direction:column;gap:5px;cursor:pointer;border-radius:10px}
+.feed-com-prev[hidden]{display:none}
+.feed-com-prev:active{opacity:.7}
+.fcp-l{font-size:13.5px;line-height:1.4;color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fcp-l b{color:var(--tx);font-weight:800}
+.fcp-mais{font-size:13px;color:var(--tx3);font-weight:700}
+.cm-men{color:var(--brand2);font-weight:700}
+/* a folha dos comentarios: mais alta, lista rolando e a caixa de escrever presa embaixo */
+#folha.f-com .folha-corpo{display:flex;flex-direction:column;padding:0;min-height:min(66vh,620px)}
+body.kb #folha.f-com .folha-corpo{min-height:0}
+.cm-tit{display:inline-flex;align-items:baseline;gap:2px}
+.cm-n{color:var(--tx3);font-weight:700}
+.cm-sino{width:40px;height:40px;border-radius:50%;border:none;background:var(--brand-dim);color:var(--brand2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+.cm-sino[hidden]{display:none}
+.cm-sino svg{width:20px;height:20px}
+.cm-sino.mudo{background:var(--surf2);color:var(--tx3)}
+.cm-post{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.cm-post-t{font-weight:800;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-post-s{font-size:12px;color:var(--tx3);margin-top:1px}
+.cm-lista{flex:1 0 auto;display:flex;flex-direction:column;gap:14px;padding:14px 14px 10px}
+.cm-it{display:flex;gap:10px;align-items:flex-start}
+.cm-it.entra{animation:cmEntra .38s var(--ease,ease-out)}
+@keyframes cmEntra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.cm-av{flex-shrink:0;padding-top:2px}
+.cm-corpo{min-width:0;flex:1}
+.cm-bolha{display:inline-block;max-width:100%;background:var(--surf2);border-radius:6px 18px 18px 18px;padding:8px 13px 10px;transition:box-shadow .6s}
+.cm-it.meu .cm-bolha{background:var(--brand-dim)}
+.cm-it.novo .cm-bolha{box-shadow:0 0 0 1.5px var(--brand2)}
+.cm-nome{font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--tx)}
+.cm-autor{font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--brand);padding:2px 7px;border-radius:999px}
+.cm-txt{font-size:15px;line-height:1.45;word-break:break-word;white-space:pre-wrap;margin-top:2px;color:var(--tx)}
+.cm-acoes{display:flex;align-items:center;gap:14px;margin:3px 0 0 8px;font-size:12px;color:var(--tx3);flex-wrap:wrap}
+.cm-lnk{background:none;border:none;padding:6px 0;color:var(--tx3);font-weight:800;font-size:12px;cursor:pointer;min-height:32px}
+.cm-lnk.perigo{color:#FF453A}
+.cm-mais{letter-spacing:1px}
+.cm-vazio{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px 24px 34px;color:var(--tx3);font-size:14px}
+.cm-vazio[hidden]{display:none}
+.cm-vazio b{color:var(--tx);font-size:16px}
+.cm-vazio-ic{width:58px;height:58px;border-radius:50%;background:var(--brand-dim);color:var(--brand2);display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.cm-vazio-ic svg{width:28px;height:28px}
+.cm-novos{position:sticky;bottom:128px;align-self:center;z-index:2;border:none;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:13px;padding:8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.cm-novos[hidden]{display:none}
+.cm-compor{position:sticky;bottom:0;z-index:3;background:var(--surf);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+body.kb .cm-compor{padding-bottom:10px}
+.cm-reac{display:flex;gap:8px;overflow-x:auto;padding:0 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cm-reac::-webkit-scrollbar{display:none}
+.cm-reac button{flex-shrink:0;border:1px solid var(--line);background:var(--surf2);border-radius:999px;padding:6px 13px;font-size:15px;font-weight:700;color:var(--tx);cursor:pointer;min-height:36px}
+.cm-reac button:active{transform:scale(.94)}
+.cm-resp{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--tx3);padding:0 6px 8px}
+.cm-resp[hidden]{display:none}
+.cm-resp b{color:var(--tx)}
+.cm-linha{display:flex;align-items:center;gap:8px}
+.cm-inp{flex:1;min-width:0;height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--surf2);padding:0 16px;font-size:16px;color:var(--tx);outline:none}
+.cm-inp:focus{border-color:var(--brand2)}
+.cm-env{width:44px;height:44px;border-radius:50%;border:none;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:transform .15s,opacity .15s}
+.cm-env svg{width:21px;height:21px}
+.cm-env:disabled{opacity:.35;cursor:default}
+.cm-env:not(:disabled):active{transform:scale(.9)}
+.cm-env.indo{animation:cmIndo .6s ease-in-out infinite}
+@keyframes cmIndo{50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion: reduce){ .heart.com .com-dot,.cm-it.entra,.cm-env.indo{animation:none} }
+.cm-lista:empty{flex:0 0 auto;padding:0}
+.cm-dica{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.45;color:var(--tx2);background:var(--brand-dim);border-radius:12px;padding:8px 10px;margin:0 2px 10px;animation:cmEntra .3s var(--ease,ease-out)}
+.cm-dica[hidden]{display:none}
+.cm-dica-ic{color:var(--brand2);display:flex;flex-shrink:0}
+.cm-dica-ic svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -888,7 +960,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.48.1';
+const APP_VER='11.49.0';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -1720,6 +1792,7 @@ const NET = {
       }
       m = fun(S.fotosProg, nuvem.fotosProg, 'fotosProg') || m;
       if(nuvem.bloq){ S.social.bloq=Object.assign(S.social.bloq||{}, nuvem.bloq); salva('social'); }
+      if(nuvem.conversaMuda && typeof nuvem.conversaMuda==='object'){ try{ LS.set('comMudas', Object.assign(COMENT.mudas(), nuvem.conversaMuda)); }catch(e){ errAnota(e,'com-mudas') } }
       try{ SYNCATIVO.resolve(nuvem.ativo||null); }catch(e){ if(DEBUG) console.log('syncativo',e); }
       if(nuvem.app){
         if(nuvem.app.perfil && (!S.perfil || (nuvem.app.perfil.atualizado||0)>(S.perfil.atualizado||0))){ S.perfil=nuvem.app.perfil; salva('perfil'); m=true; }
@@ -2282,6 +2355,7 @@ const UI = {
     UI._focoAntes=document.activeElement instanceof HTMLElement?document.activeElement:null;
     UI._aoFechar = aoFechar || null;
     UI._folhaObrigatoria=!!(opts&&opts.obrigatoria);
+    { const fo=$('#folha'); if(UI._classeFolha){ fo.classList.remove(UI._classeFolha); UI._classeFolha=null; } if(opts && opts.classe){ fo.classList.add(opts.classe); UI._classeFolha=opts.classe; } }
     $('#folha-cab').innerHTML=''; $('#folha-corpo').innerHTML='';
     const cab=[h('div',{id:'folha-titulo',class:'b800',style:'font-size:17px'}, titulo), h('div',{class:'esp'})];
     if(acao instanceof Node) cab.push(acao);
@@ -4873,6 +4947,10 @@ const NOVIDADES = {
   // historico (v11.48): cada versao com novidade entra no TOPO desta lista e fica empilhada no sino.
   // A folha que abre sozinha continua sendo so a do V acima (subir o V e' decisao a parte).
   HIST: [
+    {id:'11.49', ts:new Date(2026,11,21,20).getTime(), tit:'Comentários de cara nova', itens:[
+      ['\ud83d\udcac','Comentários mais vivos','Balões com a foto de quem comentou, selo de autor, respostas e reações rápidas. O que a galera escreve aparece na hora.'],
+      ['\ud83d\udd14','Siga a conversa','Comentou num treino? Você recebe aviso quando alguém comentar depois. Pra silenciar uma conversa, toque no sininho dela.'],
+      ['\ud83d\udfe0','Destaque no feed','Treino com comentário fica com o balão laranja e mostra os últimos comentários. Chegou coisa nova numa conversa sua? Aparece um pontinho.']]},
     {id:'11.48.1', ts:new Date(2026,11,21,18).getTime(), tit:'Vídeo do seu ano', itens:[
       ['\ud83c\udfac','Vídeo da retrospectiva','Todos os stories animados num vídeo só, no formato de story, pronto pro Instagram ou WhatsApp. Fica no último story da retrospectiva.'],
       ['\u2728','Stories mais caprichados','Transição entre os stories, texto entrando palavra por palavra, fotos que revelam e números que contam junto com o desenho.']],
@@ -8388,9 +8466,10 @@ function cartaoFeed(i){
     quem.textContent = nomes.length? 'Curtido por '+nomes.slice(0,2).join(', ')+(nomes.length>2? ' e mais '+(nomes.length-2):'') : '';
   };
   pintaHeart();
-  const comBtn=h('button',{class:'heart',onclick:ev=>{ ev.stopPropagation(); COMENT.folha(dono, tid, t.titulo, pintaCom); }});
-  const pintaCom=()=>{ const n=COMENT.conta(dono,tid);
-    comBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.4 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.8a8.38 8.38 0 0 1-.9-3.7 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.4 8.5z"/></svg><span>'+(n||'Comentar')+'</span>'; };
+  const abreCom=ev=>{ if(ev) ev.stopPropagation(); COMENT.folha(dono, tid, t.titulo, pintaCom); };
+  const comBtn=h('button',{class:'heart com',onclick:abreCom});
+  const comPrev=h('div',{class:'feed-com-prev',hidden:'',onclick:abreCom});
+  const pintaCom=()=>{ COMENT.pintaBotao(comBtn, dono, tid); COMENT.pintaPrevia(comPrev, dono, tid); };
   pintaCom();
   const shareBtn=h('button',{class:'heart','aria-label':'Compartilhar treino',onclick:ev=>{ ev.stopPropagation();
     // usa o treino completo quando for meu; senão, monta um resumo compatível com o cartão
@@ -8400,6 +8479,7 @@ function cartaoFeed(i){
   }, html:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>'});
   card.appendChild(h('div',{class:'feed-acoes'}, heart, comBtn, shareBtn));
   card.appendChild(quem);
+  card.appendChild(comPrev);
   if(i.meu) card.addEventListener('click',()=>UI.vai('treinoDet',{id:tid}));
   else if((i.r||{}).v>=2) card.addEventListener('click',()=>UI.vai('treinoAmigo',{dono, tid}));
   return card;
@@ -13602,68 +13682,269 @@ const PRIV = {
   aprova(f){ NET.agenda('/aprovados/'+S.auth.uid+'/'+f, true); NET.agenda('/pedidos/'+S.auth.uid+'/'+f, null); },
   recusa(f){ NET.agenda('/pedidos/'+S.auth.uid+'/'+f, null); NET.agenda('/seguidores/'+S.auth.uid+'/'+f, null); NET.agenda('/aprovados/'+S.auth.uid+'/'+f, null); }
 };
+// Comentarios (v11.49): a conversa de cada treino. Baloes com a foto, "autor" no dono do treino, @mencoes em destaque,
+// Responder, respostas rapidas, o que os outros escrevem chega sozinho enquanto a tela esta aberta, e "seguir a conversa":
+// quem comentou recebe aviso quando chega comentario novo (push pelo servidor e item no sino). O sininho do topo silencia.
+// No cartao do treino: o balao fica laranja quando tem comentario, ganha um pontinho quando chegou coisa nova numa
+// conversa minha, e os 2 ultimos comentarios aparecem embaixo.
 const COMENT = {
-  conta(dono,tid){ return Object.keys(((FEED.com||{})[dono]||{})[tid]||{}).length; },
+  REACOES: ['\ud83d\udd25','\ud83d\udcaa','\ud83d\udc4f','\ud83d\ude80','Monstro!','Bora!'],
+  chave(dono,tid){ return dono+'_'+tid; },
+  lista(dono,tid){
+    const obj=((FEED.com||{})[dono]||{})[tid]||{};
+    return Object.entries(obj).map(([cid,c])=>Object.assign({cid}, c||{})).filter(c=>c.uid && !MOD.bloqueado(c.uid))
+      .sort((a,b)=>(Number(a.ts)||0)-(Number(b.ts)||0));
+  },
+  conta(dono,tid){ return COMENT.lista(dono,tid).length; },
+  // "novo" so vale nas conversas que sao minhas (meu treino ou onde comentei) e so do que chegou depois desta versao
+  base(){ let b=Number(LS.get('comBase',0))||0; if(!b){ b=agora(); LS.set('comBase', b); } return b; },
+  vistos(){ const v=LS.get('comVisto',{}); return (v && typeof v==='object')? v : {}; },
+  marcaVisto(dono,tid){
+    const ls=COMENT.lista(dono,tid); if(!ls.length) return;
+    const ts=Math.max(...ls.map(c=>Number(c.ts)||0)), v=COMENT.vistos(), k=COMENT.chave(dono,tid);
+    if((v[k]||0)>=ts) return;
+    v[k]=ts;
+    const ks=Object.keys(v); if(ks.length>500) ks.sort((a,b)=>v[a]-v[b]).slice(0, ks.length-500).forEach(x=>{ delete v[x]; });
+    LS.set('comVisto', v);
+  },
+  participo(dono,tid){ const me=S.auth && S.auth.uid; return !!me && (dono===me || COMENT.lista(dono,tid).some(c=>c.uid===me)); },
+  novos(dono,tid){
+    const me=S.auth && S.auth.uid; if(!me || !COMENT.participo(dono,tid)) return 0;
+    const ls=COMENT.lista(dono,tid);
+    let desde=Math.max(COMENT.base(), COMENT.vistos()[COMENT.chave(dono,tid)]||0);
+    ls.forEach(c=>{ if(c.uid===me) desde=Math.max(desde, Number(c.ts)||0); });
+    return ls.filter(c=>c.uid!==me && (Number(c.ts)||0)>desde).length;
+  },
+  // silenciar a conversa: fica no aparelho e na conta (o servidor confere antes de mandar o aviso)
+  mudas(){ const v=LS.get('comMudas',{}); return (v && typeof v==='object')? v : {}; },
+  estaMudo(dono,tid){ return !!COMENT.mudas()[COMENT.chave(dono,tid)]; },
+  defineMudo(dono,tid,on){
+    const m=COMENT.mudas(), k=COMENT.chave(dono,tid);
+    if(on) m[k]=agora(); else delete m[k];
+    LS.set('comMudas', m);
+    if(S.auth) NET.agenda('conversaMuda/'+k, on? m[k] : null);
+  },
+  // leitura que distingue "nao tem nada" (null) de "deu erro" (lanca): sem rede, a conversa nao some da tela
+  async le(p){
+    const tk=await NET.token(); if(!tk) throw new Error('sem sessao');
+    const r=await NET.fetchT(NET.caminho(p)+'?auth='+tk, {}, 12000);
+    if(!r.ok) throw new Error('comentarios '+r.status);
+    return await r.json();
+  },
+  // texto com @mencoes em destaque (sem innerHTML: o texto e' de outra pessoa)
+  texto(el, txt){
+    String(txt||'').split(/(@[A-Za-z0-9_.]{2,30})/).forEach((p,i)=>{ if(p) el.append(i%2? h('span',{class:'cm-men'},p) : document.createTextNode(p)); });
+    return el;
+  },
+  nome(c){ return c.user? '@'+c.user : (c.nome||'Atleta'); },
+  foto(uid){
+    if(S.auth && uid===S.auth.uid) return (S.perfil && S.perfil.foto)||null;
+    const p=(FEED.perfis||{})[uid]; if(p && p.foto) return p.foto;
+    const s=(S.social.seguindo||{})[uid]; return (s && s.foto)||null;
+  },
+  ICO: {
+    balao:'<path d="M21 11.5a8.38 8.38 0 0 1-8.4 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l2-5.8a8.38 8.38 0 0 1-.9-3.7 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.4 8.5z"/>',
+    envia:'<path d="M12 19V5M5 12l7-7 7 7"/>',
+    sino:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    mudo:'<path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18.6 13A17.9 17.9 0 0 1 18 8"/><path d="M6.3 6.3A6 6 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.3-5"/><path d="M2 2l20 20"/>'
+  },
+  svg(nome, cheio){ return '<svg viewBox="0 0 24 24" fill="'+(cheio? 'currentColor' : 'none')+'"'+(cheio? ' fill-opacity=".18"' : '')+' stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+COMENT.ICO[nome]+'</svg>'; },
+  // o botao do cartao
+  pintaBotao(bt, dono, tid){
+    const n=COMENT.conta(dono,tid), nv=COMENT.novos(dono,tid);
+    bt.className='heart com'+(n? ' tem' : '')+(nv? ' novo' : '');
+    bt.setAttribute('aria-label', n? n+(n===1? ' comentário' : ' comentários')+(nv? ', '+nv+(nv===1? ' novo' : ' novos') : '')+'. Abrir comentários' : 'Comentar');
+    bt.innerHTML='<span class="com-ico">'+COMENT.svg('balao', n>0)+(nv? '<i class="com-dot"></i>' : '')+'</span><span>'+(n||'Comentar')+'</span>';
+  },
+  // a previa no cartao: os 2 ultimos e "ver todos"
+  pintaPrevia(box, dono, tid){
+    box.innerHTML='';
+    const ls=COMENT.lista(dono,tid);
+    box.hidden=!ls.length; if(!ls.length) return;
+    ls.slice(-2).forEach(c=>box.append(h('div',{class:'fcp-l'}, h('b',{},COMENT.nome(c)), ' ', COMENT.texto(h('span',{}), c.txt))));
+    if(ls.length>2) box.append(h('div',{class:'fcp-mais'}, 'Ver os '+ls.length+' comentários'));
+  },
+
   folha(dono, tid, titulo, aoMudar){
-    const lista=h('div',{style:'max-height:44vh;overflow-y:auto'});
-    const temConta=!!(S.auth && S.perfil?.email);
-    const podeCom=!!S.perfil?.user;
-    const inp=h('input',{placeholder: podeCom? 'Escreva um comentário…': (temConta?'Defina seu nome de usuário para comentar':'Crie sua conta para comentar'), disabled:!podeCom});
-    const desenha=obj=>{
-      lista.innerHTML='';
-      const arr=Object.entries(obj||{}).map(([cid,c])=>Object.assign({cid},c)).sort((a,b)=>(a.ts||0)-(b.ts||0));
-      if(!arr.length){ lista.append(h('div',{class:'f13 mut',style:'padding:10px 0'},'Seja o primeiro a comentar.')); return; }
-      arr.filter(c=>!MOD.bloqueado(c.uid)).forEach(c=>{
-        const podeApagar = c.uid===S.auth?.uid || dono===S.auth?.uid;
-        const alheio = c.uid && c.uid!==S.auth?.uid;
-        lista.append(h('div',{class:'med-row',style:'align-items:flex-start'},
-          h('div',{style:'flex-shrink:0'}, avatarEl((((FEED.perfis||{})[c.uid])||{}).foto, c.nome||c.user, 32)),
-          h('div',{class:'esp',style:'min-width:0'},
-            h('div',{class:'f13 b700'},(c.user? '@'+c.user : (c.nome||'Atleta')),
-              h('span',{class:'f11 mut2',style:'font-weight:600'},'  ·  '+dataRelativa(c.ts||agora()))),
-            h('div',{class:'f14',style:'line-height:1.45;word-break:break-word'},c.txt||'')),
-          alheio? h('button',{class:'btn btn-mini',style:'width:30px;padding:4px;flex-shrink:0',title:'Denunciar',onclick:()=>{
-            UI.folha('Coment\u00e1rio de '+(c.user? '@'+c.user : (c.nome||'Atleta')), [
-              h('div',{class:'f13 mut',style:'padding:2px 2px 12px;line-height:1.6;word-break:break-word'}, c.txt||''),
-              h('button',{class:'menu-op',onclick:()=>{ UI.fechaFolha(); MOD.folhaDenuncia('comentario', c.uid, dono+'/'+tid+'/'+c.cid, (c.user? '@'+c.user : c.nome)); }},'\u26a0\ufe0f Denunciar coment\u00e1rio'),
-              ...MOD.menuPessoa(c.uid, (c.user? '@'+c.user : (c.nome||'Atleta')))]);
-          }},'\u22ee'):null,
-          podeApagar? h('button',{class:'btn btn-mini',style:'width:30px;padding:4px;flex-shrink:0','aria-label':'Excluir comentário de '+(c.user? '@'+c.user : (c.nome||'Atleta')),onclick:async ()=>{
-            try{
-              await NET.putD('/comentarios/'+dono+'/'+tid+'/'+c.cid, null);
-              if(FEED.com[dono] && FEED.com[dono][tid]) delete FEED.com[dono][tid][c.cid];
-              desenha((FEED.com[dono]||{})[tid]); if(aoMudar) aoMudar();
-            }catch(e){ UI.toast('Sem conexão agora'); }
-          }},'✕'):null));
-      });
+    const me=S.auth && S.auth.uid, temConta=!!(S.auth && S.perfil?.email), podeCom=!!S.perfil?.user, k=COMENT.chave(dono,tid);
+    const ehMeu=!!me && dono===me, donoNome= ehMeu? 'Você' : NOTIF.nomeDe({uid:dono});
+    const vistoAntes=Math.max(COMENT.base(), COMENT.vistos()[k]||0), desenhados=new Set();
+    let primeira=true, enviando=false;
+    const muda=()=>{ COMENT.marcaVisto(dono,tid); if(aoMudar){ try{ aoMudar(); }catch(e){ errAnota(e,'com-aomudar') } } };
+    const sc=()=>$('#folha-corpo');
+    const aberta=()=>lista.isConnected && $('#folha').classList.contains('on');
+
+    const cont=h('span',{class:'cm-n'});
+    const tit=h('span',{class:'cm-tit'}, 'Comentários', cont);
+    const sino=h('button',{type:'button',class:'cm-sino',hidden:''});
+    const lista=h('div',{class:'cm-lista',role:'list','aria-label':'Comentários'});
+    const vazio=h('div',{class:'cm-vazio'},
+      h('div',{class:'cm-vazio-ic',html:COMENT.svg('balao')}),
+      h('b',{}, 'Nenhum comentário ainda'),
+      h('span',{}, ehMeu? 'Quando a galera comentar, aparece aqui.' : 'Mande uma força pro treino de '+donoNome+'.'));
+    const novosBt=h('button',{type:'button',class:'cm-novos',hidden:''});
+    const post=h('div',{class:'cm-post'}, avatarEl(COMENT.foto(dono), donoNome.replace('@',''), 30),
+      h('div',{style:'min-width:0;flex:1'}, h('div',{class:'cm-post-t'}, titulo||'Treino'), h('div',{class:'cm-post-s'}, ehMeu? 'Seu treino' : 'Treino de '+donoNome)));
+
+    // ------ escrever
+    const inp=h('input',{class:'cm-inp',type:'text',enterkeyhint:'send',maxlength:'500',autocomplete:'off',
+      placeholder: podeCom? 'Escreva um comentário…' : (temConta? 'Defina seu nome de usuário para comentar' : 'Crie sua conta para comentar'),
+      'aria-label':'Escreva um comentário', disabled:!podeCom});
+    const btEnv=h('button',{type:'button',class:'cm-env','aria-label':'Enviar comentário',disabled:'',html:COMENT.svg('envia')});
+    const respBar=h('div',{class:'cm-resp',hidden:''});
+    const dica=h('div',{class:'cm-dica',hidden:'',role:'status'});
+    const atualizaEnv=()=>{ btEnv.disabled=enviando || !(inp.value||'').trim(); };
+    const insere=t=>{ const v=inp.value||''; inp.value=v+(v && !/\s$/.test(v)? ' ' : '')+t; atualizaEnv(); try{ inp.focus({preventScroll:true}); }catch(e){ errAnota(e,'com-foco') } };
+    const responde=c=>{
+      if(!podeCom || !c.user) return;
+      const marca='@'+c.user;
+      respBar.innerHTML='';
+      respBar.append(h('span',{}, 'Respondendo a ', h('b',{},marca)),
+        h('button',{type:'button',class:'cm-lnk','aria-label':'Cancelar a resposta',onclick:()=>{
+          respBar.hidden=true; if((inp.value||'').startsWith(marca+' ')) inp.value=inp.value.slice(marca.length+1); atualizaEnv(); }},'\u2715'));
+      respBar.hidden=false;
+      inp.value=marca+' '+String(inp.value||'').replace(/^@[A-Za-z0-9_.]+\s*/,'');
+      atualizaEnv();
+      try{ inp.focus({preventScroll:true}); inp.setSelectionRange(inp.value.length, inp.value.length); }catch(e){ errAnota(e,'com-resp') }
     };
-    UI.folha('Comentários',[
-      h('div',{class:'f13 mut',style:'margin-bottom:6px'},titulo),
-      lista, h('div',{style:'height:10px'}),
-      (!podeCom? h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:()=>{ UI.fechaFolha();
-        if(temConta) USERNAME.folha(()=>COMENT.folha(dono,tid,titulo,aoMudar));
-        else CONTA.folhaCriar();
-      }}, temConta?'Definir nome de usuário':'Criar conta'):null),
-      h('div',{style:'display:flex;gap:8px'}, inp,
-        h('button',{class:'btn btn-p',style:'width:auto;padding:0 16px',disabled:!podeCom,onclick:async ()=>{
-          const txt=(inp.value||'').trim(); if(!txt) return;
-          if(!FILTRO.passa(txt)){
-            UI.toast('Esse coment\u00e1rio tem linguagem que n\u00e3o \u00e9 permitida aqui');
-            return;
-          }
-          const cid=uid();
-          const c={uid:S.auth.uid, user:S.perfil.user, nome:S.perfil.nome||'', txt:txt.slice(0,500), ts:agora()};
-          try{
-            await NET.putD('/comentarios/'+dono+'/'+tid+'/'+cid, c);
-            FEED.com[dono]=FEED.com[dono]||{}; FEED.com[dono][tid]=FEED.com[dono][tid]||{}; FEED.com[dono][tid][cid]=c;
-            inp.value=''; desenha(FEED.com[dono][tid]); if(aoMudar) aoMudar();
-          }catch(e){ UI.toast('Sem conexão agora'); }
-        }},'Enviar'))]);
-    NET.get('/comentarios/'+dono+'/'+tid).then(v=>{
+    const compor= podeCom
+      ? h('div',{class:'cm-compor'},
+          h('div',{class:'cm-reac',role:'group','aria-label':'Respostas rápidas'}, ...COMENT.REACOES.map(r=>h('button',{type:'button',onclick:()=>insere(r)}, r))),
+          respBar, dica,
+          h('div',{class:'cm-linha'}, avatarEl((S.perfil||{}).foto, (S.perfil||{}).nome||(S.perfil||{}).user||'?', 34), inp, btEnv))
+      : h('div',{class:'cm-compor'},
+          h('button',{type:'button',class:'btn btn-p',onclick:()=>{ UI.fechaFolha(); if(temConta) USERNAME.folha(()=>COMENT.folha(dono,tid,titulo,aoMudar)); else CONTA.folhaCriar(); }},
+            temConta? 'Definir nome de usuário' : 'Criar conta'),
+          h('div',{class:'f12 mut',style:'text-align:center;margin-top:8px'}, temConta? 'Pra comentar, escolha um nome de usuário.' : 'Pra comentar, crie sua conta (é grátis).'));
+
+    // ------ cada comentario
+    const menu=c=>{
+      const nome=COMENT.nome(c);
+      UI.folha('Comentário de '+nome, [
+        h('div',{class:'f13 mut',style:'padding:2px 2px 12px;line-height:1.6;word-break:break-word'}, c.txt||''),
+        h('button',{class:'menu-op',onclick:()=>{ UI.fechaFolha(); MOD.folhaDenuncia('comentario', c.uid, dono+'/'+tid+'/'+c.cid, nome); }},'\u26a0\ufe0f Denunciar comentário'),
+        ...MOD.menuPessoa(c.uid, nome)]);
+    };
+    const apagaBt=c=>{
+      const b=h('button',{type:'button',class:'cm-lnk'},'Excluir'); let arm=0;
+      b.onclick=async()=>{
+        if(!arm){ arm=setTimeout(()=>{ arm=0; b.textContent='Excluir'; b.classList.remove('perigo'); }, 3500); b.textContent='Toque de novo pra excluir'; b.classList.add('perigo'); return; }
+        clearTimeout(arm); arm=0; b.disabled=true;
+        try{
+          await NET.putD('/comentarios/'+dono+'/'+tid+'/'+c.cid, null);
+          const m=((FEED.com||{})[dono]||{})[tid]; if(m) delete m[c.cid];
+          desenha(); muda(); UI.toast('Comentário excluído');
+        }catch(e){ b.disabled=false; UI.toast('Sem conexão agora'); }
+      };
+      return b;
+    };
+    const item=c=>{
+      const meu=c.uid===me, nome=COMENT.nome(c);
+      const acoes=h('div',{class:'cm-acoes'}, h('span',{class:'cm-quando'}, NOTIF.quando(Number(c.ts)||agora())));
+      if(podeCom && !meu && c.user) acoes.append(h('button',{type:'button',class:'cm-lnk',onclick:()=>responde(c)},'Responder'));
+      if(meu || ehMeu) acoes.append(apagaBt(c));
+      if(!meu) acoes.append(h('button',{type:'button',class:'cm-lnk cm-mais','aria-label':'Mais opções do comentário de '+nome,onclick:()=>menu(c)},'\u2022\u2022\u2022'));
+      const el=h('div',{class:'cm-it'+(meu? ' meu' : ''),role:'listitem','data-cid':c.cid},
+        h('div',{class:'cm-av'}, avatarEl(COMENT.foto(c.uid), (c.nome||c.user||'?'), 36)),
+        h('div',{class:'cm-corpo'},
+          h('div',{class:'cm-bolha'},
+            h('div',{class:'cm-nome'}, nome, c.uid===dono? h('span',{class:'cm-autor'},'autor') : null),
+            COMENT.texto(h('div',{class:'cm-txt'}), c.txt)),
+          acoes));
+      if(!meu && (Number(c.ts)||0)>vistoAntes && COMENT.participo(dono,tid)) el.classList.add('novo');
+      return el;
+    };
+
+    // ------ rolagem
+    const pertoDoFim=()=>{ const s=sc(); return !s || s.scrollHeight-s.scrollTop-s.clientHeight<140; };
+    const rolaFim=suave=>{ const s=sc(); novosBt.hidden=true; if(s) s.scrollTo({top:s.scrollHeight, behavior:suave? 'smooth' : 'auto'}); };
+    const aoRolar=()=>{ if(!novosBt.hidden && pertoDoFim()) novosBt.hidden=true; };
+    novosBt.onclick=()=>rolaFim(true);
+
+    // ------ desenhar (sem refazer o que ja esta na tela: so entra o que e' novo, com animacao)
+    const desenha=()=>{
+      const ls=COMENT.lista(dono,tid);
+      cont.textContent= ls.length? ' \u00b7 '+ls.length : '';
+      lista.querySelectorAll('.cm-it').forEach(el=>{ if(!ls.some(c=>c.cid===el.dataset.cid)){ desenhados.delete(el.dataset.cid); el.remove(); } });
+      let chegaram=0;
+      ls.forEach((c,i)=>{
+        if(desenhados.has(c.cid)) return;
+        const el=item(c);
+        if(!primeira){ el.classList.add('entra'); if(c.uid!==me) chegaram++; }
+        const prox=ls.slice(i+1).find(x=>desenhados.has(x.cid));
+        lista.insertBefore(el, prox? lista.querySelector('[data-cid="'+prox.cid+'"]') : null);
+        desenhados.add(c.cid);
+      });
+      vazio.hidden=!!ls.length;
+      pintaSino();
+      if(primeira){
+        primeira=false;
+        requestAnimationFrame(()=>{ const n1=lista.querySelector('.cm-it.novo'); if(n1){ try{ n1.scrollIntoView({block:'center'}); }catch(e){ errAnota(e,'com-rola') } } else rolaFim(false); });
+      } else if(chegaram){
+        if(pertoDoFim()) rolaFim(true);
+        else { novosBt.textContent='\u2193 '+chegaram+(chegaram===1? ' comentário novo' : ' comentários novos'); novosBt.hidden=false; }
+      }
+    };
+    const pintaSino=()=>{
+      const pode=COMENT.participo(dono,tid);
+      sino.hidden=!pode; if(!pode) return;
+      const mudo=COMENT.estaMudo(dono,tid);
+      sino.innerHTML=COMENT.svg(mudo? 'mudo' : 'sino');
+      sino.classList.toggle('mudo', mudo);
+      sino.setAttribute('aria-pressed', String(!mudo));
+      sino.setAttribute('aria-label', mudo? 'Conversa silenciada. Toque pra voltar a receber avisos' : 'Você recebe avisos desta conversa. Toque pra silenciar');
+      sino.title= mudo? 'Conversa silenciada' : 'Avisos desta conversa ligados';
+    };
+    sino.onclick=()=>{
+      const on=!COMENT.estaMudo(dono,tid); COMENT.defineMudo(dono,tid,on); pintaSino();
+      UI.toast(on? 'Conversa silenciada: você não recebe mais avisos dela' : 'Pronto: você recebe aviso quando alguém comentar aqui', true);
+    };
+
+    // ------ enviar
+    const envia=async()=>{
+      const txt=(inp.value||'').trim(); if(!txt || enviando || !podeCom) return;
+      if(!FILTRO.passa(txt)){ UI.toast('Esse comentário tem linguagem que não é permitida aqui'); return; }
+      enviando=true; atualizaEnv(); btEnv.classList.add('indo');
+      const cid=uid(), c={uid:me, user:S.perfil.user, nome:S.perfil.nome||'', txt:txt.slice(0,500), ts:agora()};
+      try{
+        await NET.putD('/comentarios/'+dono+'/'+tid+'/'+cid, c);
+        FEED.com[dono]=FEED.com[dono]||{}; FEED.com[dono][tid]=FEED.com[dono][tid]||{}; FEED.com[dono][tid][cid]=c;
+        inp.value=''; respBar.hidden=true;
+        desenha(); rolaFim(true); muda();
+        // na primeira vez: explica o "seguir a conversa" ali mesmo (um toast pode ser coberto por outro aviso)
+        if(!ehMeu && !LS.get('comDica', false)){
+          LS.set('comDica', true);
+          dica.innerHTML=''; dica.append(h('span',{class:'cm-dica-ic',html:COMENT.svg('sino')}), h('span',{}, 'Você vai receber aviso quando alguém responder. Pra silenciar, toque no sininho lá em cima.'));
+          dica.hidden=false; setTimeout(()=>{ dica.hidden=true; }, 9000);
+        }
+      }catch(e){ UI.toast('Sem conexão agora'); }
+      enviando=false; btEnv.classList.remove('indo'); atualizaEnv();
+    };
+    btEnv.onclick=envia;
+    inp.addEventListener('input', atualizaEnv);
+    inp.addEventListener('keydown', ev=>{ if(ev.key==='Enter' && !ev.shiftKey && !ev.isComposing){ ev.preventDefault(); envia(); } });
+
+    // ------ ao vivo: enquanto a tela esta aberta, busca de novo a cada 5 s (so com o app na frente)
+    const busca=async()=>{
+      let v; try{ v=await COMENT.le('/comentarios/'+dono+'/'+tid); }catch(e){ return; }
+      if(!aberta()) return;
       FEED.com[dono]=FEED.com[dono]||{}; FEED.com[dono][tid]=v||{};
-      desenha(v||{}); if(aoMudar) aoMudar();
-    });
-    desenha(((FEED.com||{})[dono]||{})[tid]);
+      desenha(); muda();
+    };
+    const ciclo=()=>{ clearTimeout(COMENT._t); COMENT._t=setTimeout(async()=>{ if(!aberta()) return; if(document.visibilityState==='visible') await busca(); ciclo(); }, 5000); };
+
+    UI.folha(tit, [post, lista, vazio, novosBt, compor], sino, ()=>{
+      clearTimeout(COMENT._t); const s=sc(); if(s) s.removeEventListener('scroll', aoRolar); muda();
+    }, {classe:'f-com'});
+    { const s=sc(); if(s) s.addEventListener('scroll', aoRolar, {passive:true}); }
+    desenha();
+    if(S.auth){
+      busca().then(ciclo);
+      // silenciada em outro aparelho? a conta manda
+      COMENT.le('/usuarios/'+S.auth.uid+'/conversaMuda/'+k).then(v=>{
+        const m=COMENT.mudas(); if(v) m[k]=v; else delete m[k]; LS.set('comMudas', m); if(aberta()) pintaSino();
+      }).catch(e=>errAnota(e,'com-mudo'));
+    }
   }
 };
 const FEED = {
@@ -13861,7 +14142,7 @@ const NOTIF = {
   },
   svg(nome, cheio){ return '<svg viewBox="0 0 24 24" fill="'+(cheio?'currentColor':'none')+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(NOTIF.ICO[nome]||NOTIF.ICO.sino)+'</svg>'; },
   // tipo -> [icone, categoria (filtro), cor do selo]
-  TIPOS: {curtida:['curtida','social','social'], comentario:['comentario','social','social'], seguidor:['seguidor','social','social'],
+  TIPOS: {curtida:['curtida','social','social'], comentario:['comentario','social','social'], conversa:['comentario','social','social'], seguidor:['seguidor','social','social'],
     pedido:['pedido','social','social'], 'duelo-convite':['duelo','social','duelo'], 'duelo-aceito':['duelo','social','duelo'], 'duelo-fim':['duelo','social','duelo'],
     novidade:['novidade','app','app'], aviso:['aviso','app','app'], resumo:['resumo','voce','voce'], relatorio:['relatorio','voce','voce'],
     recorde:['recorde','voce','voce'], retro:['retro','voce','retro']},
@@ -13920,6 +14201,23 @@ const NOTIF = {
         Object.entries(cs||{}).forEach(([cid,co])=>{
           if(!co || !co.uid || co.uid===me || bloq(co.uid)) return;
           ev.push({k:'com:'+tid+':'+cid, tipo:'comentario', ts:Number(co.ts)||0, uid:co.uid, user:co.user, txt:String(co.txt||''), tid, titulo:titulos[tid]||'seu treino'});
+        });
+      });
+      // conversas (v11.49): comentario novo no treino de um amigo onde eu comentei (agrupado por treino, o mais novo manda)
+      Object.entries(FEED.com||{}).forEach(([dono, porTreino])=>{
+        if(dono===me || bloq(dono)) return;
+        Object.entries(porTreino||{}).forEach(([tid, cs])=>{
+          const ls=Object.entries(cs||{}).map(([cid,co])=>Object.assign({cid}, co||{})).filter(co=>co.uid).sort((a,b)=>(Number(a.ts)||0)-(Number(b.ts)||0));
+          const meus=ls.filter(co=>co.uid===me); if(!meus.length) return;
+          try{ if(COMENT.estaMudo(dono, tid)) return; }catch(e){ errAnota(e,'notif-mudo') }
+          const desde=Number(meus[0].ts)||0;
+          const outros=ls.filter(co=>co.uid!==me && !bloq(co.uid) && (Number(co.ts)||0)>desde);
+          if(!outros.length) return;
+          const ult=outros[outros.length-1], uids=[];
+          outros.slice().reverse().forEach(co=>{ if(!uids.includes(co.uid)) uids.push(co.uid); });
+          const post=(FEED.amigos[dono]||[]).find(x=>x && x.id===tid);
+          ev.push({k:'conv:'+dono+':'+tid+':'+ult.cid, tipo:'conversa', ts:Number(ult.ts)||0, uid:ult.uid, user:ult.user, uids, txt:String(ult.txt||''),
+            dono, tid, titulo:(post && post.titulo)||'um treino'});
         });
       });
       // seguidores (a hora vem do /seguindo de quem seguiu) e pedidos da conta privada
@@ -14058,7 +14356,7 @@ const NOTIF = {
     if(dias<=0) return 'Hoje'; if(dias===1) return 'Ontem'; if(dias<7) return 'Últimos 7 dias'; if(dias<30) return 'Últimos 30 dias'; return 'Mais antigas';
   },
   avatar(e){
-    if(['curtida','comentario','seguidor','pedido'].includes(e.tipo)){
+    if(['curtida','comentario','conversa','seguidor','pedido'].includes(e.tipo)){
       const nome=NOTIF.nomeDe(e).replace('@','');
       return h('div',{class:'ntf-av'}, avatarEl(NOTIF.fotoDe(e.uid), nome, 46),
         h('span',{class:'ntf-tp ntf-c-'+e.cor, html:NOTIF.svg(e.ico, e.tipo==='curtida')}));
@@ -14081,8 +14379,24 @@ const NOTIF = {
         break; }
       case 'comentario':
         l1.append(b(nome), ' comentou em ', b(e.titulo)); sub.push('“'+e.txt.slice(0,140)+'”');
-        vai=()=>{ if(S.treinos[e.tid]) UI.vai('treinoDet',{id:e.tid}); };
+        vai=()=>{ if(S.treinos[e.tid]) COMENT.folha(S.auth.uid, e.tid, e.titulo, ()=>{}); };
         break;
+      case 'conversa': {
+        // o dono do treino entra como "o autor" (sem repetir o nome dele na frase)
+        const donoN=NOTIF.nomeDe({uid:e.dono}), so=e.uids.length===1 && e.uids[0]===e.dono;
+        if(so) l1.append(b(donoN), ' respondeu na conversa do treino ', b(e.titulo));
+        else {
+          // quem comentou (o mais recente primeiro); o dono, se respondeu, vai no fim como "o autor"
+          const ns=e.uids.filter(u=>u!==e.dono).map(u=>NOTIF.nomeDe({uid:u})), autor=e.uids.includes(e.dono);
+          l1.append(b(ns[0]));
+          if(ns.length===2) l1.append(autor? ', ' : ' e ', b(ns[1]));
+          else if(ns.length>2) l1.append(', ', b(ns[1]), (autor? ', ' : ' e ')+'mais '+(ns.length-2));
+          if(autor) l1.append(' e o autor');
+          l1.append(ns.length+(autor? 1 : 0)>1? ' também comentaram no treino de ' : ' também comentou no treino de ', b(donoN));
+        }
+        sub.push('“'+e.txt.slice(0,140)+'”');
+        vai=()=>COMENT.folha(e.dono, e.tid, e.titulo, ()=>{});
+        break; }
       case 'seguidor':
         l1.append(b(nome), ' começou a te seguir');
         vai=()=>UI.vai('perfilAmigo',{uid:e.uid});

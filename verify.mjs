@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.48.1';
+const EXPECTED_VERSION = '11.49.0';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -282,6 +282,13 @@ check(indexHtml.includes('const RETRO = {') && indexHtml.includes('RETRO.CENAS =
 check(indexHtml.includes('async video(o, prog){') && indexHtml.includes("{type:'video/mp4'}") && indexHtml.includes("box('avcC', desc)") && indexHtml.includes('RETRO.podeVideo().then(')
   && indexHtml.includes('pintaTrans(c, W, H, k, velha, nova){') && indexHtml.includes('RK.pal(c,'),
   'retrospectiva: video do ano (MP4 gerado no aparelho), transicao entre stories e texto palavra por palavra', 'sem o video do ano');
+{
+  const fnIdx = readFileSync(resolve(ROOT, 'functions/index.js'), 'utf8');
+  const fnConv = existsSync(resolve(ROOT, 'functions/conversa-logica.js')) ? readFileSync(resolve(ROOT, 'functions/conversa-logica.js'), 'utf8') : '';
+  check(indexHtml.includes('COMENT.pintaBotao(comBtn, dono, tid)') && indexHtml.includes("NET.agenda('conversaMuda/'+k") && indexHtml.includes("tipo:'conversa'")
+    && indexHtml.includes("{classe:'f-com'}") && fnIdx.includes("require('./conversa-logica')") && fnConv.includes('async function destinatarios('),
+    'comentarios: balao com destaque, folha nova, seguir/silenciar a conversa (app e servidor) e conversa no sino', 'sem os comentarios novos');
+}
 check(indexHtml.includes('const rs=await algum(ACAD.ESPELHOS.map(tenta));') && indexHtml.includes('async porNome(lat, lon){') && indexHtml.includes("_guarda(k, lista){"), 'busca de academia: varios servidores ao mesmo tempo, busca por nome e busca salva quando o mapa cai', 'busca de academia falhando com os servidores do Overpass fora do ar');
 check(indexHtml.includes("nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);") && indexHtml.includes("localStorage.getItem('tg_novidV')") && (() => { try { return read('functions/index.js').includes('quer te seguir'); } catch (e) { return false; } })(), 'novidades aparecem uma vez so (nuvem nao faz voltar); aviso "quer te seguir" na conta privada', 'a janela de novidades ja repetiu antes');
 {

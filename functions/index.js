@@ -1,7 +1,7 @@
 /* ForgeX — Notificações push
    Gatilhos no Realtime Database:
    - /curtidas/{dono}/{tid}/{quem}    -> push pro dono do treino
-   - /comentarios/{dono}/{tid}/{cid}  -> push pro dono do treino
+   - /comentarios/{dono}/{tid}/{cid}  -> push pro dono do treino e pra quem ja comentou nele (v11.49)
    - /seguidores/{uid}/{quem}         -> push pra quem ganhou seguidor
    - /descansos/{uid}                 -> push quando o descanso acaba (v11.22)
    Mensagens data-only: o service worker do app decide como exibir.
@@ -10,6 +10,7 @@ const { onValueCreated, onValueWritten } = require('firebase-functions/v2/databa
 const { initializeApp } = require('firebase-admin/app');
 const { getDatabase } = require('firebase-admin/database');
 const { getMessaging } = require('firebase-admin/messaging');
+const { destinatarios } = require('./conversa-logica');
 
 initializeApp();
 const INST = 'iron-gym-aa932-default-rtdb';
@@ -64,20 +65,31 @@ exports.pushCurtida = onValueCreated(
   }
 );
 
+// comentario novo: avisa o dono do treino e quem ja comentou nele (a conversa). Quem recebe: conversa-logica.js
 exports.pushComentario = onValueCreated(
   { ref: '/comentarios/{dono}/{tid}/{cid}', instance: INST },
   async (event) => {
     const c = event.data.val() || {};
-    const { dono, tid } = event.params;
-    if (!c.uid || c.uid === dono) return null;
-    const titulo = await tituloDe(dono, tid);
-    const arroba = c.user ? '@' + c.user : await arrobaDe(c.uid);
-    return manda(dono, {
-      tipo: 'comentario', tid,
-      title: `${arroba} comentou em ${titulo}`,
-      body: String(c.txt || '').slice(0, 120),
-      url: URL_APP
+    const { dono, tid, cid } = event.params;
+    if (!c.uid) return null;
+    const db = getDatabase();
+    const val = async (p) => (await db.ref(p).get()).val();
+    const [tituloFeed, arroba, todos, userDono, privado] = await Promise.all([
+      val(`feed/${dono}/${tid}/titulo`),
+      c.user ? Promise.resolve('@' + c.user) : arrobaDe(c.uid),
+      val(`comentarios/${dono}/${tid}`),
+      val(`perfis/${dono}/user`),
+      val(`perfis/${dono}/privado`)
+    ]);
+    const lista = await destinatarios({
+      dono, tid, cid, c, todos: todos || {}, tituloFeed, arroba,
+      arrobaDono: userDono ? '@' + userDono : null, privado: privado === true,
+      mudo: async (u, chave) => !!(await val(`usuarios/${u}/conversaMuda/${chave}`)),
+      bloqueio: async (a, b) => !!(await val(`usuarios/${a}/bloq/${b}`)) || !!(await val(`usuarios/${b}/bloq/${a}`)),
+      aprovado: async (d, u) => (await val(`aprovados/${d}/${u}`)) === true
     });
+    await Promise.all(lista.map((x) => manda(x.uid, Object.assign({ url: URL_APP }, x.data))));
+    return null;
   }
 );
 

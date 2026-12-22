@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import * as vm from 'node:vm';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const EXPECTED_VERSION = '11.49.0';
+const EXPECTED_VERSION = '11.49.1';
 const SITE_BASE = new URL('https://forgex.local/');
 const failures = [];
 const successes = [];
@@ -290,6 +290,9 @@ check(indexHtml.includes('async video(o, prog){') && indexHtml.includes("{type:'
     'comentarios: balao com destaque, folha nova, seguir/silenciar a conversa (app e servidor) e conversa no sino', 'sem os comentarios novos');
 }
 check(indexHtml.includes('const rs=await algum(ACAD.ESPELHOS.map(tenta));') && indexHtml.includes('async porNome(lat, lon){') && indexHtml.includes("_guarda(k, lista){"), 'busca de academia: varios servidores ao mesmo tempo, busca por nome e busca salva quando o mapa cai', 'busca de academia falhando com os servidores do Overpass fora do ar');
+check(indexHtml.includes('GRADE: 0.025,') && indexHtml.includes('const r=ACAD.RAIO+ACAD.FOLGA, c=ap.lat+\',\'+ap.lon') && indexHtml.includes('const ap=ACAD._aprox(lat, lon), d=0.045+ACAD.GRADE/2;')
+  && (() => { try { return read('privacidade.html').includes('arredondada para uma área de uns 3 km') && read('excluir-conta.html').includes('id="apagar-dados"'); } catch (e) { return false; } })(),
+  'loja: a busca de academias so manda a posicao arredondada (~3 km) e a pagina de exclusao explica como apagar parte dos dados', 'posicao exata saindo do aparelho (o que foi declarado na Google Play e\' aproximada)');
 check(indexHtml.includes("nc.novid=Math.max(Number(nc.novid)||0, Number(S.cfg.novid)||0);") && indexHtml.includes("localStorage.getItem('tg_novidV')") && (() => { try { return read('functions/index.js').includes('quer te seguir'); } catch (e) { return false; } })(), 'novidades aparecem uma vez so (nuvem nao faz voltar); aviso "quer te seguir" na conta privada', 'a janela de novidades ja repetiu antes');
 {
   let rg = null; try { rg = JSON.parse(read('regras-firebase.json')).rules; } catch (e) {}

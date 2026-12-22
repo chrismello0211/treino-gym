@@ -960,7 +960,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.49.0';
+const APP_VER='11.49.1';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -4688,6 +4688,13 @@ const ACAD = {
             'https://z.overpass-api.de/api/interpreter',
             'https://overpass.kumi.systems/api/interpreter'],
   RAIO: 4000,
+  // v11.49.1: a posicao sai do aparelho arredondada nessa grade (0,025 grau = uns 2,8 km), nunca a exata
+  GRADE: 0.025,
+  FOLGA: 2000,        // metros a mais na consulta: cobre o deslocamento maximo do arredondamento
+  _aprox(lat, lon){
+    const g=ACAD.GRADE, r=v=>Number((Math.round(v/g)*g).toFixed(4));
+    return {lat:r(lat), lon:r(lon)};
+  },
   conhecidas(){
     const m=new Map();
     const poe=(a,peso)=>{
@@ -4771,7 +4778,9 @@ const ACAD = {
       const lo=el.lon!=null? el.lon : (el.center&&el.center.lon);
       if(la==null) return;
       const end=[tg['addr:street'], tg['addr:housenumber'], tg['addr:suburb']].filter(Boolean).join(', ');
-      out.push({ id:'osm:'+el.type+'/'+el.id, n:nome.slice(0,70), lat:la, lon:lo, end:end||'', km:ACAD.dist(lat,lon,la,lo) });
+      const km=ACAD.dist(lat,lon,la,lo);
+      if(km!=null && km>ACAD.RAIO/1000) return;         // veio pela folga da consulta, mas esta fora do raio
+      out.push({ id:'osm:'+el.type+'/'+el.id, n:nome.slice(0,70), lat:la, lon:lo, end:end||'', km });
     });
     return ACAD._unicos(out);
   },
@@ -4784,7 +4793,8 @@ const ACAD = {
   // vez, ate 45 s esperando servidores fora do ar). Se nenhum responder: busca por nome (Nominatim) e, por
   // ultimo, a busca guardada desta regiao.
   async porPerto(lat, lon){
-    const r=ACAD.RAIO, c=lat+','+lon, chave=ACAD._chave(lat, lon);
+    const ap=ACAD._aprox(lat, lon);
+    const r=ACAD.RAIO+ACAD.FOLGA, c=ap.lat+','+ap.lon, chave=ACAD._chave(lat, lon);
     const q='[out:json][timeout:20];('
       +'node["leisure"="fitness_centre"](around:'+r+','+c+');'
       +'way["leisure"="fitness_centre"](around:'+r+','+c+');'
@@ -4819,7 +4829,8 @@ const ACAD = {
   },
   // rede de seguranca: busca por nome no Nominatim (rapido, mas acha menos que o Overpass)
   async porNome(lat, lon){
-    const d=0.045, vb=[lon-d, lat+d, lon+d, lat-d].join(',');
+    const ap=ACAD._aprox(lat, lon), d=0.045+ACAD.GRADE/2;
+    const vb=[ap.lon-d, ap.lat+d, ap.lon+d, ap.lat-d].map(v=>v.toFixed(4)).join(',');
     // o Nominatim pede no maximo 1 consulta por segundo: duas, uma depois da outra
     const res=[];
     for(const tm of ['academia','fitness']){
@@ -4829,7 +4840,9 @@ const ACAD = {
     }
     const out=[];
     res.forEach(lst=>(lst||[]).forEach(x=>{ const nome=String(x.name||'').trim(); if(!nome) return;
-      const la=Number(x.lat), lo=Number(x.lon); out.push({id:'osm:'+x.osm_type+'/'+x.osm_id, n:nome.slice(0,70), lat:la, lon:lo, end:'', km:ACAD.dist(lat,lon,la,lo)}); }));
+      const la=Number(x.lat), lo=Number(x.lon), km=ACAD.dist(lat,lon,la,lo);
+      if(km!=null && km>5) return;                     // a caixa e' maior que antes: corta o que ficou longe
+      out.push({id:'osm:'+x.osm_type+'/'+x.osm_id, n:nome.slice(0,70), lat:la, lon:lo, end:'', km}); }));
     return ACAD._unicos(out);
   },
   _chave(lat, lon){ return (Math.round(lat*50)/50).toFixed(2)+','+(Math.round(lon*50)/50).toFixed(2); },     // regiao de ~2 km

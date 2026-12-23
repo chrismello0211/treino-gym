@@ -881,6 +881,12 @@ body.kb .cm-compor{padding-bottom:10px}
 .cm-dica[hidden]{display:none}
 .cm-dica-ic{color:var(--brand2);display:flex;flex-shrink:0}
 .cm-dica-ic svg{width:16px;height:16px}
+/* iPhone com a tela presa na altura do teclado (PRESO): a pagina fica parada e quem rola e' o #main */
+html.preso,html.preso body{height:100%;overflow:hidden}
+html.preso #main{position:fixed;top:0;left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+/* rotulo transparente por cima do botao: o toque de verdade no switch do sistema vibra no iPhone (VIB.tac) */
+.tac{position:absolute;inset:-4px;z-index:1;opacity:0;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tac input{position:absolute;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0;border:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -960,7 +966,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.49.1';
+const APP_VER='11.49.2';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -2022,6 +2028,15 @@ const PR_ROT = {kg:'Peso', vol:'Volume', rm:'1RM', reps:'Reps'};
 /* ---------- utilidades de UI ---------- */
 const $ = s=>document.querySelector(s);
 const $$ = s=>Array.from(document.querySelectorAll(s));
+// quem rola a pagina: quase sempre a janela. No iPhone instalado, quando o Safari prende a tela na altura do teclado
+// (modulo PRESO), quem rola passa a ser o #main ate ele se acertar. Toda leitura e escrita de rolagem passa por aqui.
+const ROLA = {
+  alvo:null,
+  y(){ return (ROLA.alvo? ROLA.alvo.scrollTop : window.scrollY) || 0; },
+  para(y){ if(ROLA.alvo) ROLA.alvo.scrollTop=y; else window.scrollTo(0, y); },
+  por(dy){ ROLA.para(ROLA.y()+dy); },
+  max(){ return Math.max(0, ROLA.alvo? ROLA.alvo.scrollHeight-ROLA.alvo.clientHeight : document.body.scrollHeight-window.innerHeight); }
+};
 // O append nativo escreve o texto "null"/"false" quando recebe vazio (bug do "null" no feed e no
 // placar). No app isso nunca e' desejado: vazio e' ignorado, como ja faz a funcao h().
 (function(){ [Element.prototype, DocumentFragment.prototype].forEach(P=>{ const ap=P.append;
@@ -2228,7 +2243,7 @@ const UI = {
     }catch(e){ errAnota(e,'L1934') }
     const dirFx = UI._semAnim ? '' : (UI._dirFx || ((empilha && UI.telaAtual)? 'fx-ir' : ''));
     UI._dirFx='';
-    if(empilha && UI.telaAtual) UI.pilha.push([UI.telaAtual, UI.args, window.scrollY||0, UI._ancora()]);
+    if(empilha && UI.telaAtual) UI.pilha.push([UI.telaAtual, UI.args, ROLA.y(), UI._ancora()]);
     UI.telaAtual = tela; UI.args = args||null;
     UI._rolagemAlvo = rolagem||0;          // o feed do Inicio desenha o suficiente pra chegar ate aqui
     try{ TELAS[tela](args||{}); }catch(e){ telaComErro(tela, e); }
@@ -2242,11 +2257,11 @@ const UI = {
       const poe=()=>{
         if(ancora){ const el=[...document.querySelectorAll('#main [data-fid]')].find(x=>x.getAttribute('data-fid')===ancora.id);
           // posicao pela estrutura da pagina (offsetTop): a animacao de entrada desloca a posicao VISUAL e enganava a conta
-          if(el){ let y=0, q=el; while(q){ y+=q.offsetTop||0; q=q.offsetParent; } window.scrollTo(0, Math.max(0, y - ancora.top)); return; } }
-        window.scrollTo(0, Math.min(alvo, Math.max(0, document.body.scrollHeight-window.innerHeight)));
+          if(el){ let y=0, q=el; while(q){ y+=q.offsetTop||0; q=q.offsetParent; } ROLA.para(Math.max(0, y - ancora.top)); return; } }
+        ROLA.para(Math.min(alvo, ROLA.max()));
       };
       poe(); requestAnimationFrame(poe); setTimeout(poe, 60); setTimeout(poe, 220);
-    } else window.scrollTo(0,0);
+    } else ROLA.para(0);
     $$('#tabbar .tab').forEach(t=>{
       const on=t.dataset.tab===tela;
       t.classList.toggle('on',on);
@@ -2256,7 +2271,7 @@ const UI = {
     document.body.classList.toggle('tela-ativo', tela==='ativo');
     document.body.classList.toggle('tela-boas-vindas', tela==='boasVindas');
   },
-  guardaLugarAtivo(){ try{ UI._lugarAtivo={id:S.ativo.id, y:window.scrollY||0}; localStorage.setItem('tg_ativoY', JSON.stringify(UI._lugarAtivo)); }catch(e){ errAnota(e,'L1960') } },
+  guardaLugarAtivo(){ try{ UI._lugarAtivo={id:S.ativo.id, y:ROLA.y()}; localStorage.setItem('tg_ativoY', JSON.stringify(UI._lugarAtivo)); }catch(e){ errAnota(e,'L1960') } },
   lugarAtivo(){ if(UI._lugarAtivo) return UI._lugarAtivo; try{ return JSON.parse(localStorage.getItem('tg_ativoY')||'null'); }catch(e){ return null; } },
   volta(){ const ant = UI.pilha.pop(); UI._dirFx='fx-voltar'; if(ant) UI.vai(ant[0], ant[1], false, ant[2]||0, ant[3]||null); else UI.vai('treino', null, false); },
   // o cartao do feed que esta no topo da tela (para o voltar devolver a pessoa ao MESMO cartao, nao so ao mesmo numero)
@@ -2264,10 +2279,10 @@ const UI = {
   refaz(){
     // limpeza defensiva: remove qualquer clone de drag preso e reseta opacidades
     if(window.__tgDrag){ window.__tgDrag=false; document.querySelectorAll('[style*="z-index:9999"]').forEach(el=>el.remove()); document.body.style.userSelect=''; document.body.style.webkitUserSelect=''; }
-    const y=window.scrollY||0;
+    const y=ROLA.y();
     UI._rolagemAlvo = y;
     if(UI.telaAtual){ try{ TELAS[UI.telaAtual](UI.args||{}); }catch(e){ telaComErro(UI.telaAtual, e); } }
-    if(y>0){ const poe=()=>window.scrollTo(0, Math.min(y, Math.max(0, document.body.scrollHeight-window.innerHeight)));
+    if(y>0){ const poe=()=>ROLA.para(Math.min(y, ROLA.max()));
       poe(); requestAnimationFrame(poe); }
   },
   topo(...els){ const t=$('#topo-in'); t.innerHTML=''; els.flat().forEach(e=>{ if(e==null||e===false) return; t.appendChild(e instanceof Node? e : document.createTextNode(String(e))); }); },
@@ -2331,7 +2346,7 @@ const UI = {
     UI._confT=setTimeout(()=>{
       const f=$('#folha'); if(!f || !f.classList.contains('on')) return;
       if(typeof ARRASTAFOLHA!=='undefined' && ARRASTAFOLHA.g){ UI._confereFolha(tentativa); return; }   // arrastando de proposito: espera
-      const vv=window.visualViewport, fundo=vv? vv.height+vv.offsetTop : window.innerHeight;
+      const vv=window.visualViewport, fundo=(vv && !PRESO.sinal())? vv.height+vv.offsetTop : window.innerHeight;
       const r=f.getBoundingClientRect(), visivel = r.height>0 && r.top < fundo-60;
       if(visivel) return;
       if(!tentativa){
@@ -2417,15 +2432,15 @@ $('#veu').addEventListener('click', UI.fechaFolha);
 // sobe pro topo quadro a quadro: a rolagem suave do navegador para no meio quando a tela muda durante a
 // animacao (o Perfil carrega partes sozinho); encostar o dedo interrompe, como nos apps nativos
 function rolaProTopo(){
-  const y0=window.scrollY||0; if(y0<=0) return;
-  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ window.scrollTo(0,0); return; }
+  const y0=ROLA.y(); if(y0<=0) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ ROLA.para(0); return; }
   const t0=performance.now(), dur=Math.min(520, 240+y0/6); let parou=false;
   const para=()=>{ parou=true; };
   window.addEventListener('touchstart', para, {once:true, passive:true});
   const passo=tq=>{
     if(parou) return;
     const k=Math.min(1, (tq-t0)/dur), e=1-Math.pow(1-k, 3);
-    window.scrollTo(0, Math.round(y0*(1-e)));
+    ROLA.para(Math.round(y0*(1-e)));
     if(k<1) requestAnimationFrame(passo); else window.removeEventListener('touchstart', para);
   };
   requestAnimationFrame(passo);
@@ -2434,7 +2449,7 @@ $$('#tabbar .tab').forEach(t=>t.addEventListener('click', ()=>{
   const aba=t.dataset.tab;
   // tocar de novo na aba em que ja esta (como no Instagram): sobe pro topo; ja no topo do Inicio, atualiza o feed
   if(UI.telaAtual===aba && !UI.pilha.length && !document.querySelector('.folha.on')){
-    if((window.scrollY||0)>4){ rolaProTopo(); return; }
+    if(ROLA.y()>4){ rolaProTopo(); return; }
     if(aba==='inicio' && S.auth){ try{ PUXA.atualiza(); return; }catch(e){ errAnota(e,'L2135') } }
   }
   // (o reajuste da tela do Safari devolve a rolagem pro lugar: por isso so roda ao trocar de aba de verdade)
@@ -2600,14 +2615,29 @@ const VIB = {
     lb.setAttribute('aria-hidden','true');
     lb.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;z-index:-1;pointer-events:none';
     const cb=document.createElement('input');
-    cb.type='checkbox'; cb.setAttribute('switch',''); cb.tabIndex=-1;
+    cb.type='checkbox'; cb.setAttribute('switch','');       // sem tabIndex: com ele o Safari passa o foco pra ca a cada toque
     lb.appendChild(cb); document.body.appendChild(lb);
     VIB._sw=lb; return lb;
+  },
+  // iOS 26.5 em diante: vibrar por codigo deixou de funcionar; so um toque de verdade num "switch" do sistema vibra.
+  // Entao o botao ganha por cima um rotulo transparente ligado a um switch: o dedo toca o rotulo, o switch vira (e
+  // vibra) e o clique dele segue pro botao, uma vez so. No Android nada muda (navigator.vibrate).
+  _tacEm:0,
+  tac(el){
+    if(!el || !S.cfg.vibra || !IOS || typeof navigator.vibrate==='function') return el;
+    const lb=document.createElement('label'), cb=document.createElement('input');
+    lb.className='tac'; lb.setAttribute('aria-hidden','true');
+    cb.type='checkbox'; cb.setAttribute('switch','');
+    lb.appendChild(cb);
+    lb.addEventListener('click', ev=>{ if(ev.target===cb) VIB._tacEm=Date.now(); else ev.stopPropagation(); });
+    el.appendChild(lb);
+    return el;
   },
   v(p){
     if(!S.cfg.vibra) return;
     try{
       if(typeof navigator.vibrate==='function'){ navigator.vibrate(p); return; }
+      if(Date.now()-VIB._tacEm<350) return;                      // o proprio toque ja vibrou
       const n = Array.isArray(p) ? Math.ceil(p.length/2) : 1;   // pulsos do padrao
       const lb = VIB._ios();
       try{ lb.click(); }catch(e){ errAnota(e,'L2310') }            // sincrono: ainda dentro do toque
@@ -3542,6 +3572,7 @@ const ATIVO = {
       if(x.t!=='peso_reps' && !s.reps){ UI.toast('Preencha o valor antes de concluir'); return; }
       if(pcEx){ const pc=pesoCorporalAtual(); if(pc>0) s.pc=pc; if(!s.kg) s.kg=''; }
       delete s._sugKg; delete s._sugReps;
+      if(temFocoDeTexto()) document.activeElement.blur();          // antes de desativar os campos da linha
       s.ok=true; SOM.check(); VIB.v(12);
       // decidido no primeiro toque deste exercício NESTE treino e congelado.
       // Recalcular a cada série fazia a 2ª série virar "estreia" sozinha.
@@ -3615,13 +3646,13 @@ const ATIVO = {
     if(row && s.ok){ row.classList.remove('pulo'); void row.offsetWidth; row.classList.add('pulo'); setTimeout(()=>row.classList.remove('pulo'), 450); }
     if(row){ row.classList.toggle('feita', !!(s.ok||s.pr));
       const num=e.series.filter(q=>q.tipo!=='W').indexOf(s)+1;
-      const chk=row.querySelector('.scheck'); if(chk){ chk.textContent=s.ok?'✓':'○'; chk.setAttribute('aria-pressed',String(!!s.ok)); chk.setAttribute('aria-label',(s.ok?'Desfazer conclusão da série ':'Marcar série ')+(num||1)+' de '+x.n+(s.ok?'':' como concluída')); }
+      const chk=row.querySelector('.scheck'); if(chk){ chk.textContent=s.ok?'✓':'○'; VIB.tac(chk); chk.setAttribute('aria-pressed',String(!!s.ok)); chk.setAttribute('aria-label',(s.ok?'Desfazer conclusão da série ':'Marcar série ')+(num||1)+' de '+x.n+(s.ok?'':' como concluída')); }
       const stp=row.querySelector('.stipo');
       if(stp){ const tem=stp.querySelector('.prm');
         if(s.pr && s.pr.length && !tem) stp.appendChild(h('sup',{class:'prm'},MEDALHA));
         else if((!s.pr || !s.pr.length) && tem) tem.remove();
         stp.setAttribute('aria-label','Série '+(num||1)+(s.pr&&s.pr.length?' com recorde; ver detalhes':'; ajustar tipo e RPE')); }
-      row.querySelectorAll('input').forEach(inp=>{ inp.disabled=!!s.ok; if(s.ok) inp.classList.remove('sugerido'); }); }
+      row.querySelectorAll('input:not([switch])').forEach(inp=>{ inp.disabled=!!s.ok; if(s.ok) inp.classList.remove('sugerido'); }); }
     ATIVO.pinta();
   },
   pinta(){ // atualiza stats + progresso sem redesenhar tudo
@@ -3674,15 +3705,15 @@ const ATIVO = {
       const delta=Math.ceil(topoLivre-r.top), rs=row.getBoundingClientRect();
       if(rs.bottom+delta>baseLivre) return;                          // subir esconderia a serie marcada
       const brilha=()=>{ el.classList.remove('pr-novo'); void el.offsetWidth; el.classList.add('pr-novo'); };
-      const y0=window.scrollY||0, alvo=Math.max(0, y0-delta);
-      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ window.scrollTo(0, alvo); brilha(); return; }
+      const y0=ROLA.y(), alvo=Math.max(0, y0-delta);
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){ ROLA.para(alvo); brilha(); return; }
       const t0=performance.now(), dur=260; let parou=false;
       const para=()=>{ parou=true; };
       window.addEventListener('touchstart', para, {once:true, passive:true});
       const passo=tq=>{
         if(parou) return;
         const k=Math.min(1,(tq-t0)/dur), e=1-Math.pow(1-k,3);
-        window.scrollTo(0, Math.round(y0+(alvo-y0)*e));
+        ROLA.para(Math.round(y0+(alvo-y0)*e));
         if(k<1) requestAnimationFrame(passo); else { window.removeEventListener('touchstart', para); brilha(); }
       };
       requestAnimationFrame(passo);
@@ -4000,13 +4031,13 @@ TELAS.ativo = function(){
     const num=e.series.filter(q=>q.tipo!=='W').indexOf(s)+1;
     const nomeEx=BIB.ex(e.exId).n;
     row.classList.toggle('feita', !!(s.ok||s.pr));
-    const chk=row.querySelector('.scheck'); if(chk){ chk.textContent=s.ok?'✓':'○'; chk.setAttribute('aria-pressed',String(!!s.ok)); chk.setAttribute('aria-label',(s.ok?'Desfazer conclusão da série ':'Marcar série ')+(num||1)+' de '+nomeEx+(s.ok?'':' como concluída')); }
+    const chk=row.querySelector('.scheck'); if(chk){ chk.textContent=s.ok?'✓':'○'; VIB.tac(chk); chk.setAttribute('aria-pressed',String(!!s.ok)); chk.setAttribute('aria-label',(s.ok?'Desfazer conclusão da série ':'Marcar série ')+(num||1)+' de '+nomeEx+(s.ok?'':' como concluída')); }
       const stp=row.querySelector('.stipo');
       if(stp){ const tem=stp.querySelector('.prm');
         if(s.pr && s.pr.length && !tem) stp.appendChild(h('sup',{class:'prm'},MEDALHA));
         else if((!s.pr || !s.pr.length) && tem) tem.remove();
         stp.setAttribute('aria-label','Série '+(num||1)+(s.pr&&s.pr.length?' com recorde; ver detalhes':'; ajustar tipo e RPE')); }
-    row.querySelectorAll('input').forEach(inp=>inp.disabled=!!s.ok);
+    row.querySelectorAll('input:not([switch])').forEach(inp=>inp.disabled=!!s.ok);
   }
   function linha(e,s,si,x){
     const numerada=e.series.filter(q=>q.tipo!=='W').indexOf(s)+1;
@@ -4047,7 +4078,7 @@ TELAS.ativo = function(){
             return inp;
           })()
         : h('input',{type:'number',inputmode:'numeric','aria-label':'Repetições da série '+(numerada||1)+' de '+x.n,value:(s.reps==null?'':s.reps),placeholder:phReps,oninput:ev=>{s.reps=ev.target.value;salva('ativo');ATIVO.pinta();},disabled:s.ok}),
-      h('button',{class:'scheck','aria-pressed':String(!!s.ok),'aria-label':(s.ok?'Desfazer conclusão da série ':'Marcar série ')+(numerada||1)+' de '+x.n+(s.ok?'':' como concluída'),onclick:()=>{ if(ATIVO.cron&&ATIVO.cron.s===s) ATIVO.paraCron(); ATIVO.marca(e,s,row); }}, s.ok?'✓':'○'));
+      VIB.tac(h('button',{class:'scheck','aria-pressed':String(!!s.ok),'aria-label':(s.ok?'Desfazer conclusão da série ':'Marcar série ')+(numerada||1)+' de '+x.n+(s.ok?'':' como concluída'),onclick:()=>{ if(ATIVO.cron&&ATIVO.cron.s===s) ATIVO.paraCron(); ATIVO.marca(e,s,row); }}, s.ok?'✓':'○')));
     if(s.pr) row.classList.add('feita');
     (function(){
       let sx=0, sy=0, dx=0, mov=false;
@@ -5061,7 +5092,8 @@ function diagnostico(){
     'Tela: '+window.innerWidth+'x'+window.innerHeight
       +(window.visualViewport? (' · visivel '+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)
         +' · sobra '+Math.round(Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop))+'px'
-        +(Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop)>60? ' <<< VIEWPORT PRESO':'')) : ''),
+        +(PRESO.sinal()? ' <<< TELA PRESA NO TECLADO':'')) : ''),
+    'Tela presa: '+(ROLA.alvo? 'contida agora · ' : '')+(()=>{ try{ return JSON.parse(localStorage.getItem('tg_preso')||'[]').join(' | ')||'nunca'; }catch(_x){ return 'nunca'; } })(),
     'Fila: '+(S.fila||[]).length+' pendente(s)'+((S.fila||[]).length? ' · 1º: '+S.fila[0].path : ''),
     'Treino ativo: '+(S.ativo? (S.ativo.titulo+' · estreias: '+JSON.stringify(S.ativo._estr||{})) : 'nenhum'),
     'Erros de envio: '+JSON.stringify(LS.get('filaErr', []).slice(-6)),
@@ -7853,7 +7885,7 @@ function dragOrdena(container, aoSoltar){
     clone.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;z-index:9999;pointer-events:none;opacity:.97;margin:0;transform:translate3d(0,0,0) scale(1.02);box-shadow:0 18px 44px rgba(0,0,0,.55);will-change:transform';
     document.body.appendChild(clone);
     alvo.style.opacity='.25';
-    cy0=r.top+r.height/2; scrollY0=window.scrollY;
+    cy0=r.top+r.height/2; scrollY0=ROLA.y();
     const ls=cards();
     iOrig=ls.indexOf(alvo); iDest=iOrig;
     altAlvo=r.height+(parseFloat(getComputedStyle(alvo).marginBottom)||0);
@@ -7875,11 +7907,11 @@ function dragOrdena(container, aoSoltar){
   function passo(){
     if(!ativo || !clone) return;
     clone.style.transform='translate3d(0,'+(lastCY-sy)+'px,0) scale(1.02)';
-    const py=cy0+(lastCY-sy)+(window.scrollY-scrollY0);
+    const py=cy0+(lastCY-sy)+(ROLA.y()-scrollY0);
     let d=0;
     for(let q=0;q<slots.length;q++){ if(q===iOrig) continue; if(py>slots[q].cy) d++; }
     if(d!==iDest){ iDest=d; aplicaShifts(); }
-    if(lastCY<90) scrollBy(0,-12); else if(lastCY>innerHeight-90) scrollBy(0,12);
+    if(lastCY<90) ROLA.por(-12); else if(lastCY>innerHeight-90) ROLA.por(12);
     requestAnimationFrame(passo);
   }
   function move(ev){
@@ -8326,7 +8358,7 @@ function desenhaFeed(box, pronto){
   // posicoes pela estrutura da pagina (offsetTop), imunes a animacao de entrada da tela
   const topoDoc=el=>{ let y=0; while(el){ y+=el.offsetTop||0; el=el.offsetParent; } return y; };
   let anc=null;
-  try{ const c=[...box.querySelectorAll('[data-fid]')].find(el=>el.getBoundingClientRect().bottom>90); if(c) anc={id:c.getAttribute('data-fid'), rel:topoDoc(c)-(window.scrollY||0)}; }catch(e){ errAnota(e,'feed-ancora') }
+  try{ const c=[...box.querySelectorAll('[data-fid]')].find(el=>el.getBoundingClientRect().bottom>90); if(c) anc={id:c.getAttribute('data-fid'), rel:topoDoc(c)-ROLA.y()}; }catch(e){ errAnota(e,'feed-ancora') }
   box.innerHTML='';
   FEED.hidrata();
   const its=FEED.itens();
@@ -8349,14 +8381,14 @@ function desenhaFeed(box, pronto){
   const lote=()=>{ const fim=Math.min(its.length, ate+LOTE);
     for(let ix=ate; ix<fim; ix++){ box.insertBefore(cartaoFeed(its[ix]), sent); if(ix===0 && sug) box.insertBefore(sug, sent); }
     ate=fim; if(ate>=its.length){ sent.remove(); if(io) io.disconnect(); } };
-  const alvo=Math.max(UI._rolagemAlvo||0, window.scrollY||0) + 2*window.innerHeight;
+  const alvo=Math.max(UI._rolagemAlvo||0, ROLA.y()) + 2*window.innerHeight;
   lote();
-  while(ate<its.length && box.isConnected && (box.getBoundingClientRect().bottom + (window.scrollY||0)) < alvo) lote();
+  while(ate<its.length && box.isConnected && (box.getBoundingClientRect().bottom + ROLA.y()) < alvo) lote();
   const segue=()=>{ if(ate<its.length && sent.isConnected && sent.getBoundingClientRect().top < window.innerHeight+900){ lote(); requestAnimationFrame(segue); } };
   if(ate<its.length){ try{ io=new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)) segue(); }, {rootMargin:'900px 0px'}); io.observe(sent); }catch(e){ while(ate<its.length) lote(); } }
   FEED._lotes={total:its.length, desenhados:()=>ate};
   if(anc){ try{ const el=[...box.querySelectorAll('[data-fid]')].find(x=>x.getAttribute('data-fid')===anc.id);
-    if(el){ const alvoY=Math.max(0, topoDoc(el)-anc.rel); if(Math.abs(alvoY-(window.scrollY||0))>2) window.scrollTo(0, alvoY); } }catch(e){ errAnota(e,'feed-ancora') } }
+    if(el){ const alvoY=Math.max(0, topoDoc(el)-anc.rel); if(Math.abs(alvoY-ROLA.y())>2) ROLA.para(alvoY); } }catch(e){ errAnota(e,'feed-ancora') } }
 }
 function sugeridosCard(){
   if(!FEED.perfis || !S.auth) return null;
@@ -11126,9 +11158,14 @@ function pubRotina(r){
 // O iOS as vezes nao devolve a altura do layout depois que o teclado fecha.
 // Os elementos fixos (abas, cronometro, topo) ficam presos na altura que o
 // teclado deixou e a tela vira aquela bagunca. Isto detecta e recupera.
+// So conta campo que abre teclado. Ate a v11.49.1 qualquer INPUT contava, e o botao escondido da vibracao (VIB._ios)
+// ficava com o foco depois de cada serie marcada no iPhone: o app achava que o teclado continuava aberto e desligava a
+// correcao da barra, ate fechar o app.
+const SEM_TECLADO=/^(checkbox|radio|range|button|submit|reset|file|color|image|hidden|date|time|datetime-local|month|week)$/i;
 function temFocoDeTexto(){
-  const a=document.activeElement;
-  return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
+  const a=document.activeElement; if(!a || a.disabled || a.readOnly) return false;
+  if(a.tagName==='INPUT') return !SEM_TECLADO.test(a.type||'text') && a.inputMode!=='none';
+  return a.tagName==='TEXTAREA' || a.isContentEditable===true;
 }
 let _recT=0;
 // fotos: o banco aceita no maximo 300.000 caracteres por foto. Reduz qualidade e depois tamanho ate caber.
@@ -11169,8 +11206,10 @@ const FOTOFIT = {
 // sem teclado, compensa ate o Safari se corrigir.
 const BASEFIX = {
   lift:0,
+  zera(){ if(BASEFIX.lift){ BASEFIX.lift=0; document.documentElement.style.setProperty('--lift','0px'); } },
   confere(){
     try{
+      if(ROLA.alvo || PRESO.sinal()){ BASEFIX.zera(); return; }     // esse caso e' do PRESO
       let s=document.getElementById('sonda-base');
       if(!s){ s=document.createElement('div'); s.id='sonda-base'; s.setAttribute('aria-hidden','true');
         s.style.cssText='position:fixed;left:0;bottom:0;width:1px;height:1px;pointer-events:none;visibility:hidden'; document.body.appendChild(s); }
@@ -11190,17 +11229,89 @@ const BASEFIX = {
     }catch(e){ errAnota(e,'L8847') }
   }
 };
+// iPhone instalado, iOS 26 e 27: se a tela e' bloqueada (ou o app sai da frente) com o teclado aberto, o Safari as vezes
+// nao fica sabendo que o teclado fechou e continua guardando a altura dele (WebKit 297779 e 301857). A area visivel fica
+// curta (visualViewport.height) e tudo que e' fixo anda junto com a rolagem, ate a altura do teclado: as barras param no
+// meio da tela e o topo some. So fechando o app voltava. Com isso CONFIRMADO, e sem campo de texto em uso:
+//   1. pede pro Safari deixar o teclado fora da conta da tela (interactive-widget, iOS 27.3 em diante): volta na hora;
+//   2. se ele nao conhece esse pedido, a janela para de rolar e quem rola e' o #main (ROLA.alvo). Sem rolagem da janela
+//      nao ha pra onde as barras andarem. No proximo teclado que abre e fecha direito, volta ao normal sozinho.
+// Fora desse estado nada muda, e no Android nunca entra.
+const PRESO = {
+  desde:0, metaEm:0, meta:false, base:'', dedo:false, dedoEm:0, _t:0,
+  sinal(){
+    const vv=window.visualViewport;
+    return !!(IOS_APP && vv && !temFocoDeTexto() && Math.abs((vv.scale||1)-1)<0.02 && window.innerHeight-vv.height>120);
+  },
+  confere(){
+    if(!IOS_APP) return;
+    try{
+      clearTimeout(PRESO._t);
+      const daqui=ms=>{ PRESO._t=setTimeout(PRESO.confere, ms); }, t=Date.now();
+      const quieto=(!PRESO.dedo || t-PRESO.dedoEm>4000) && t-(window._rolouEm||0)>250 && !window.__tgDrag;   // nunca com o dedo na tela
+      if(!PRESO.sinal()){
+        PRESO.desde=0;
+        if(ROLA.alvo && !temFocoDeTexto()){ if(quieto) PRESO.sai(); else daqui(300); }
+        return;
+      }
+      if(ROLA.alvo) return;                                                    // ja contido: espera o Safari se acertar
+      if(!PRESO.desde){                                                         // pode ser so o teclado terminando de fechar
+        const a=document.activeElement;                                         // campo desativado ainda com o foco segura o teclado
+        if(a && a!==document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) a.blur();
+        PRESO.desde=t; daqui(450); return;
+      }
+      if(t-PRESO.desde<400){ daqui(150); return; }
+      if(!PRESO.meta){ PRESO.anota('preso'); PRESO.poeMeta(true); daqui(450); return; }
+      if(t-PRESO.metaEm<400){ daqui(150); return; }
+      if(quieto) PRESO.entra(); else daqui(300);
+    }catch(e){ errAnota(e,'preso'); }
+  },
+  poeMeta(liga){
+    const m=document.querySelector('meta[name="viewport"]'); if(!m || PRESO.meta===liga) return;
+    if(!PRESO.base) PRESO.base=m.getAttribute('content')||'';
+    PRESO.meta=liga; PRESO.metaEm=Date.now();
+    m.setAttribute('content', PRESO.base+(liga? ', interactive-widget=overlays-content' : ''));
+  },
+  entra(){
+    const m=$('#main'); if(!m || ROLA.alvo) return;
+    const y=ROLA.y();
+    document.documentElement.classList.add('preso');
+    ROLA.para(0); ROLA.alvo=m; ROLA.para(y);
+    m.addEventListener('scroll', PRESO.avisa, {passive:true});
+    BASEFIX.zera(); PRESO.anota('contido');
+  },
+  sai(){
+    const m=ROLA.alvo; if(!m) return;
+    const y=ROLA.y();
+    m.removeEventListener('scroll', PRESO.avisa);
+    ROLA.alvo=null; document.documentElement.classList.remove('preso');
+    ROLA.para(y); PRESO.anota('solto');
+  },
+  avisa(){ window.dispatchEvent(new Event('scroll')); },      // quem escuta a rolagem da janela continua sabendo
+  // fica no diagnostico tecnico (Ajustes): se voltar a acontecer, da pra ver o que o iPhone informou
+  anota(oque){
+    try{
+      const vv=window.visualViewport||{}, l=JSON.parse(localStorage.getItem('tg_preso')||'[]');
+      l.push([new Date().toISOString().slice(5,19), oque, UI.telaAtual||'', window.innerHeight, Math.round(vv.height||0), Math.round(vv.offsetTop||0), Math.round(ROLA.y())].join(' '));
+      localStorage.setItem('tg_preso', JSON.stringify(l.slice(-10)));
+    }catch(e){ errAnota(e,'preso-anota'); }
+  }
+};
+document.addEventListener('focusin', ()=>{ if(temFocoDeTexto()) PRESO.poeMeta(false); });   // o teclado vai abrir: conta normal
+document.addEventListener('touchstart', ()=>{ PRESO.dedo=true; PRESO.dedoEm=Date.now(); }, {passive:true, capture:true});
+['touchend','touchcancel'].forEach(t=>document.addEventListener(t, ev=>{ PRESO.dedo=!!(ev.touches && ev.touches.length); }, {passive:true, capture:true}));
 function recuperaViewport(forcado){
+  if(ROLA.alvo){ document.body.classList.remove('kb'); document.documentElement.style.setProperty('--kb','0px'); return; }   // tela contida: nao ha o que remedir
   const agoraMs=Date.now();
   if(!forcado && agoraMs-_recT<400) return;   // nao martelar
   _recT=agoraMs;
-  const y=window.scrollY||0;
+  const y=ROLA.y();
   const de=document.documentElement;
   // um respiro minusculo na altura obriga o Safari a remedir o viewport
   de.style.height='100.02%';
   requestAnimationFrame(()=>{
     de.style.height='';
-    if(Date.now()-(window._rolouEm||0) > 300) window.scrollTo(0, y);   // a pessoa comecou a rolar: nao puxa de volta
+    if(Date.now()-(window._rolouEm||0) > 300) ROLA.para(y);   // a pessoa comecou a rolar: nao puxa de volta
     try{
       document.body.classList.remove('kb');
       de.style.setProperty('--kb','0px');
@@ -11225,6 +11336,7 @@ function recuperaViewport(forcado){
     document.documentElement.style.setProperty('--kb', kb+'px');
     document.body.classList.toggle('kb', kb>60);
     if(!rolando) BASEFIX.confere();
+    PRESO.confere();
     if(!comFoco && sobra>60 && !rolando && Date.now()-tecladoEm < 6000){
       if(!presoDesde) presoDesde=Date.now();
       else if(Date.now()-presoDesde>500) { presoDesde=0; recuperaViewport(); }
@@ -11242,7 +11354,7 @@ document.addEventListener('focusin', ()=>{ BASEFIX.confere(); });
 // o app fechado no meio do treino tambem volta pro mesmo exercicio
 window.addEventListener('scroll', ()=>{ if(UI.telaAtual==='ativo' && S.ativo){ clearTimeout(UI._lugarT); UI._lugarT=setTimeout(()=>UI.guardaLugarAtivo(), 400); } }, {passive:true});
 window.addEventListener('orientationchange', ()=>setTimeout(()=>recuperaViewport(true), 300));
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) setTimeout(()=>recuperaViewport(true), 150); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ setTimeout(()=>recuperaViewport(true), 150); [350, 900].forEach(ms=>setTimeout(PRESO.confere, ms)); } });
 window.addEventListener('pageshow', ev=>{
   setTimeout(()=>recuperaViewport(true), 100);
   if(ev && ev.persisted){ try{ UI.refaz(); }catch(e){ errAnota(e,'L8899') } }   // voltou do cache do navegador: desenha de novo
@@ -12434,11 +12546,11 @@ const ASSIST = {
   abre(){ ASSIST.reset(); UI.vai('assistente'); },
   prox(){ const at=ASSIST.passos[ASSIST.passo];
     if(at==='cardio'){ ASSIST.iniciarGeracao(); return; }
-    if(ASSIST.passo<ASSIST.passos.length-1){ ASSIST.passo++; UI.refaz(); window.scrollTo(0,0); } },
-  iniciarGeracao(){ ASSIST.gera(); ASSIST.passo=ASSIST.passos.indexOf('resultado'); ASSIST.gerando=true; UI.refaz(); window.scrollTo(0,0); },
+    if(ASSIST.passo<ASSIST.passos.length-1){ ASSIST.passo++; UI.refaz(); ROLA.para(0); } },
+  iniciarGeracao(){ ASSIST.gera(); ASSIST.passo=ASSIST.passos.indexOf('resultado'); ASSIST.gerando=true; UI.refaz(); ROLA.para(0); },
   volta(){ ASSIST._limpaTimers();
-    if(ASSIST.gerando){ ASSIST.gerando=false; ASSIST.passo=ASSIST.passos.indexOf('cardio'); UI.refaz(); window.scrollTo(0,0); return; }
-    if(ASSIST.passo>0){ ASSIST.passo--; UI.refaz(); window.scrollTo(0,0); } else UI.volta(); },
+    if(ASSIST.gerando){ ASSIST.gerando=false; ASSIST.passo=ASSIST.passos.indexOf('cardio'); UI.refaz(); ROLA.para(0); return; }
+    if(ASSIST.passo>0){ ASSIST.passo--; UI.refaz(); ROLA.para(0); } else UI.volta(); },
 
   gera(){
     const r=ASSIST.resp=ASSIST.normaliza(ASSIST.resp);
@@ -13147,7 +13259,7 @@ ASSIST._telaGerando = function(m){
   acende(0);
   msgs.forEach((t,i)=>{ if(i>0) ASSIST._genTimers.push(setTimeout(()=>{ acende(i); done(i-1); }, i*dt)); });
   ASSIST._genTimers.push(setTimeout(()=>done(msgs.length-1), (msgs.length-1)*dt+320));
-  ASSIST._genTimers.push(setTimeout(()=>{ ASSIST.gerando=false; if(UI.telaAtual==='assistente'){ UI.refaz(); window.scrollTo(0,0); } }, total));
+  ASSIST._genTimers.push(setTimeout(()=>{ ASSIST.gerando=false; if(UI.telaAtual==='assistente'){ UI.refaz(); ROLA.para(0); } }, total));
 };
 
 // textos do relatório: cada decisão com o porquê e os estudos
@@ -13273,7 +13385,7 @@ ASSIST._resultado = function(m){
   });
   m.append(
     h('button',{class:'btn btn-p',style:'margin-top:8px',onclick:()=>ASSIST.salvar()},'Salvar ficha nas minhas rotinas'),
-    h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ ASSIST.gera(); UI.refaz(); window.scrollTo(0,0); }},'🔁 Gerar de novo (outros exercícios)'),
+    h('button',{class:'btn',style:'margin-top:10px',onclick:()=>{ ASSIST.gera(); UI.refaz(); ROLA.para(0); }},'🔁 Gerar de novo (outros exercícios)'),
     h('div',{class:'f12 mut2',style:'text-align:center;margin-top:12px;line-height:1.5'},'Ao salvar, os treinos viram a pasta "'+f.nome+'" nas suas rotinas. Depois é só editar cargas, séries e o que quiser.'));
   // referências
   const usadas=[]; ASSIST.secoes(f).forEach(s=>s.refs.forEach(k=>{ if(usadas.indexOf(k)<0) usadas.push(k); })); ['pelland','schoenfeld17'].forEach(k=>{ if(usadas.indexOf(k)<0) usadas.push(k); });
@@ -14071,7 +14183,7 @@ PUXA.solta=function(){
 document.addEventListener('touchstart', ev=>{
   PUXA.g=null;
   if(PUXA.ocupado || UI.telaAtual!=='inicio' || !S.auth || !ev.touches || ev.touches.length!==1) return;
-  if((window.scrollY||0)>0 || document.querySelector('.folha.on')) return;
+  if(ROLA.y()>0 || document.querySelector('.folha.on')) return;
   const tq=ev.touches[0]; if(tq.clientX<=24) return;               // borda esquerda: gesto de voltar
   if(ev.target && ev.target.closest && ev.target.closest('input,textarea,select,canvas')) return;
   PUXA.g={x:tq.clientX, y:tq.clientY, ok:false, d:0};
@@ -14080,7 +14192,7 @@ document.addEventListener('touchmove', ev=>{
   const g=PUXA.g; if(!g) return;
   const tq=ev.touches[0], dy=tq.clientY-g.y, dx=Math.abs(tq.clientX-g.x);
   if(!g.ok){
-    if((dx>12 && dx>dy) || dy<0 || (window.scrollY||0)>0){ PUXA.g=null; return; }
+    if((dx>12 && dx>dy) || dy<0 || ROLA.y()>0){ PUXA.g=null; return; }
     if(dy<=10) return; g.ok=true;
   }
   g.d=Math.min(110, dy*0.5);

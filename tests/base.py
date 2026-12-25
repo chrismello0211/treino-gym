@@ -132,7 +132,8 @@ def cfg_base(**extra):
 
 
 def semente(uid=None, user='chris', nome='Chris', **extra):
-    s = {'tg_cfg': cfg_base(), 'tg_perfil': {'nome': nome, 'user': user, 'criado': 1}}
+    # tg_ativa1: ja viu a folha da primeira abertura (quem testa ela e' o t33)
+    s = {'tg_cfg': cfg_base(), 'tg_perfil': {'nome': nome, 'user': user, 'criado': 1}, 'tg_ativa1': 1}
     if uid:
         s['tg_auth'] = {'uid': uid, 'idToken': 'tok-' + uid, 'refreshToken': 'x', 'exp': AGORA + 10 ** 9}
     s.update(extra)

@@ -72,7 +72,7 @@ h1,h2,h3{margin:0}
 .topo-in{display:flex;align-items:center;gap:10px;min-height:40px}
 .topo-tit{font-size:24px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .topo-tit small{font-size:13px;font-weight:600;color:var(--tx2);display:block;margin-top:1px}
-main{padding:calc(var(--sat) + 66px) 16px calc(var(--sab) + 92px);max-width:640px;margin:0 auto}
+main{--livre-topo:calc(var(--sat) + 66px);--livre-base:calc(var(--sab) + 92px);padding:var(--livre-topo) 16px var(--livre-base);max-width:640px;margin:0 auto}
 .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 10px);z-index:45;
   display:flex;gap:4px;background:rgba(20,23,28,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   border:1px solid var(--line);border-radius:26px;padding:6px}
@@ -166,14 +166,14 @@ body.tela-ativo #timerbar{bottom:calc(var(--sab) + 12px)}
 /* toast */
 #toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(var(--sab) + 150px);z-index:80;
   background:var(--surf3);border:1px solid var(--line);border-radius:14px;padding:11px 18px;font-weight:700;font-size:14.5px;
-  opacity:0;pointer-events:none;transition:all .2s;max-width:88vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  opacity:0;pointer-events:none;transition:all .2s;width:max-content;max-width:88vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 #toast.rec{border-color:var(--warn);color:var(--warn)}
 #syncbar{display:none;font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--tx3);
   padding:4px 16px 0;text-align:center;line-height:1.3}
 #syncbar.on{display:block}
 #syncbar.erro{color:var(--warn)}
-body.com-sync main{padding-top:calc(var(--sat) + 84px)}
+body.com-sync main{--livre-topo:calc(var(--sat) + 84px)}
 #toast.com-bt{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left}
 #toast .bt-desf{background:none;border:none;color:var(--brand2);font-weight:800;font-size:14px;padding:4px 2px;cursor:pointer;flex-shrink:0}
 
@@ -400,6 +400,10 @@ canvas.graf{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit
 .nov-i{font-size:19px;line-height:1.2;flex-shrink:0;width:26px;text-align:center}
 .nov-t{font-weight:700;font-size:14.5px}
 .nov-d{font-size:12.5px;color:var(--tx3);line-height:1.5;margin-top:3px}
+.at1-l{width:100%;align-items:center;background:none;border:none;border-top:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer;min-height:64px}
+.at1-l .nov-t,.at1-l .nov-d{display:block}
+.at1-n{font-size:14px;font-weight:800;color:var(--brand2);line-height:1.4}
+.at1-s{display:inline-block;vertical-align:-3px;margin-left:7px;color:var(--azul)}
 .fstat-ico{display:flex;width:20px;height:20px;color:var(--tx3);margin-bottom:7px}
 .fstat-ico svg{width:20px;height:20px}
 .fstat.rec .fstat-ico{color:#F5B300}
@@ -649,7 +653,7 @@ body.claro .boas-hero{background:linear-gradient(180deg,rgba(232,80,0,.07),rgba(
   .boas-vindas{padding-top:6px!important}
   .boas-hero{padding:10px 8px 14px}
   body.tela-boas-vindas #topo{display:none}
-  body.tela-boas-vindas main{padding-top:calc(var(--sat) + 12px)}
+  body.tela-boas-vindas main{--livre-topo:calc(var(--sat) + 12px)}
 }
 @media (max-height:700px){.boas-vindas{padding-top:4px!important}.boas-hero{padding-top:8px;padding-bottom:12px}}
 /* iPhone: campo com fonte < 16px faz o Safari dar zoom sozinho ao tocar, e o
@@ -884,7 +888,9 @@ body.kb .cm-compor{padding-bottom:10px}
 .cm-dica-ic svg{width:16px;height:16px}
 /* iPhone com a tela presa na altura do teclado (PRESO): a pagina fica parada e quem rola e' o #main */
 html.preso,html.preso body{height:100%;overflow:hidden}
-html.preso #main{position:fixed;top:0;left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch}
+html.preso #main{position:fixed;top:0;left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;padding-top:0;padding-bottom:0}
+html.preso #main::before,html.preso #main::after{content:'';display:block;height:var(--livre-topo)}
+html.preso #main::after{height:var(--livre-base)}
 /* rotulo transparente por cima do botao: o toque de verdade no switch do sistema vibra no iPhone (VIB.tac) */
 .tac{position:absolute;inset:-4px;z-index:1;opacity:0;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tac input{position:absolute;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0;border:0;pointer-events:none}
@@ -971,7 +977,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.51.0';
+const APP_VER='11.52.0';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -2352,7 +2358,7 @@ const UI = {
   },
   // rede de seguranca: o menu aberto tem que estar VISIVEL. Se nao estiver (deslocamento que sobrou,
   // tela do iPhone deslocada pelo teclado), reposiciona; em ultimo caso fecha (nunca tela escura e travada)
-  _confereFolha(tentativa){
+  _confereFolha(tentativa, esperas){
     clearTimeout(UI._confT);
     UI._confT=setTimeout(()=>{
       const f=$('#folha'); if(!f || !f.classList.contains('on')) return;
@@ -2360,6 +2366,8 @@ const UI = {
       const vv=window.visualViewport, fundo=(vv && !PRESO.sinal())? vv.height+vv.offsetTop : window.innerHeight;
       const r=f.getBoundingClientRect(), visivel = r.height>0 && r.top < fundo-60;
       if(visivel) return;
+      // ainda subindo (celular lento, poucos quadros por segundo): espera a animacao acabar antes de julgar
+      if((esperas||0)<8 && f.getAnimations && f.getAnimations().length){ UI._confereFolha(tentativa, (esperas||0)+1); return; }
       if(!tentativa){
         UI._limpaFolha(); document.body.classList.remove('kb'); document.documentElement.style.setProperty('--kb','0px');
         try{ recuperaViewport(true); }catch(e){ errAnota(e,'L2038') }
@@ -2721,6 +2729,22 @@ const NATIVO = {
   poeWidget(){ NATIVO.pede('widget'); },
   // permissao de avisos (Android 13+): sem ela a contagem nao aparece. O app conta o resultado num novo "oi"
   pedeAvisos(){ NATIVO._pediu=true; NATIVO.pede('avisos'); },
+  // o mesmo, esperando a resposta (true/false). O app so avisa sozinho quando algo muda: quando a pergunta fecha (a pagina
+  // volta a ter o foco), o site confere com ele, e o "nao" tambem chega na hora
+  perguntaAvisos(){
+    return new Promise(ok=>{
+      const t0=Date.now(); let saiu=false, voltou=0, i0=null;
+      const t=setInterval(()=>{
+        const n=Date.now(), fim=v=>{ clearInterval(t); ok(v); };
+        if(NATIVO.info.notif===true) return fim(true);
+        if(!document.hasFocus() || document.hidden){ saiu=true; voltou=0; return; }
+        if(!saiu){ if(n-t0>9000) fim(false); return; }       // a pergunta nem abriu
+        if(!voltou){ voltou=n; i0=NATIVO.info; NATIVO.oi(); return; }
+        if(NATIVO.info!==i0 || n-voltou>4000) fim(false);
+      }, 200);
+      NATIVO.pede('avisos');
+    });
+  },
   convida(){
     if(!NATIVO.on() || NATIVO.info.notif!==false || LS.get('natConv', 0)) return;
     LS.set('natConv', 1);
@@ -7724,6 +7748,11 @@ TELAS.config = function(){
       GOOGLE.pode()? h('div',{style:'margin-bottom:8px'}, GOOGLE.botao('Continuar com o Google', ()=>GOOGLE.vai('entrar'))) : null,
       h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:CONTA.folhaCriar},'Criar conta com e-mail'),
       h('button',{class:'btn',style:'margin-bottom:8px',onclick:CONTA.folhaEntrar},'Entrar em uma conta'),
+      h('button',{class:'menu-op',onclick:()=>{ PUSHDEV.on()? PUSH.desativa() : PUSH.ativa(); }},
+        'Notificações push', h('span',{class:'esp'}), h('span',{class:'chip'+(PUSHDEV.on()?' on':'')}, PUSHDEV.on()?'Ligado':'Desligado')),
+      h('button',{class:'menu-op',onclick:()=>LEMB.folha()},
+        'Lembrete e resumo semanal', h('span',{class:'esp'}),
+        h('span',{class:'chip'+((LEMB.cfg().treino.on||LEMB.cfg().resumo.on)?' on':'')}, LEMB.resumoTxt())),
       h('button',{class:'menu-op perigo',onclick:()=>CONTA.apagar()},'Apagar meus dados e esta conta'));
   }
   m.appendChild(cardConta);
@@ -8710,6 +8739,7 @@ function cardSemana(semConvite){
 
 TELAS.inicio = function(){
   setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-inicio') } }, 900);   // aviso de exercicios juntados
+  ATIVA1.tenta();
   UI.topo(h('div',{class:'topo-tit'},'Início'),
     h('button',{class:'btn btn-mini',id:'ntf-bt',style:'width:46px;height:44px;position:relative','aria-label':'Notificações',onclick:()=>UI.vai('notificacoes'),
       html:'<svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ntf-cont" id="ntf-cont" aria-hidden="true"></span>'}),
@@ -12187,25 +12217,47 @@ const PUSH = {
     PUSH._m = firebase.messaging();
     return PUSH._m;
   },
+  // O pedido ao navegador e' a primeira espera: no iPhone ele so vale dentro do toque. Volta 'ok', 'negada', 'falhou' ou 'sem'
+  async liga(){
+    if(!S.auth || !PUSH.suportado()) return 'sem';
+    let perm='';
+    try{ perm = await Notification.requestPermission(); }catch(e){ errAnota(e,'push-pede'); }
+    if(perm!=='granted') return 'negada';
+    PUSHDEV.set({quer:1});                         // a pessoa ja deixou: se a rede falhar daqui pra frente, a proxima abertura termina
+    // internet ruim nao segura a pessoa na tela: o registro continua por baixo
+    return Promise.race([PUSH.registra(), new Promise(ok=>setTimeout(()=>ok('falhou'), 10000))]);
+  },
+  // registra este aparelho pra receber avisos (a permissao ja foi dada)
+  async registra(){
+    try{
+      const m = await PUSH.sdk();
+      const reg = await navigator.serviceWorker.ready;
+      const tok = await m.getToken({vapidKey:FB.vapid, serviceWorkerRegistration:reg});
+      if(!tok) return 'falhou';
+      await NET.putD('/usuarios/'+S.auth.uid+'/fcm/'+tok, {ts:agora(), ua:(navigator.userAgent||'').slice(0,80)});
+      PUSHDEV.set({on:1, tok});
+      return 'ok';
+    }catch(e){ errAnota(e,'push-registra'); return 'falhou'; }
+  },
+  // recusou uma vez: o navegador nao pergunta de novo, entao diz onde liberar
+  comoLibera(){
+    return NATIVO.on()? 'Libere as notificações do ForgeX nas configurações do celular'
+      : IOS_APP? 'Libere em Ajustes do iPhone, Notificações, ForgeX'
+      : 'Libere as notificações deste site nas configurações do navegador';
+  },
   async ativa(){
-    if(!S.auth || !S.perfil?.user){ UI.toast('Crie sua conta com e-mail primeiro'); return; }
+    if(!S.auth){ UI.toast('Sem conexão agora. Tente de novo em instantes.'); return; }
     if(!PUSH.suportado()){ UI.toast(PUSH.iphone()? 'Atualize o iOS (16.4+) e abra pelo app instalado' : 'Este navegador não suporta notificações'); return; }
     if(PUSH.iphone() && !PUSH.instalado()){
       UI.folha('Quase lá',[h('div',{class:'f14 mut',style:'padding:4px 2px 14px;line-height:1.7'},
         'No iPhone, as notificações só funcionam pelo app instalado. Toque em Compartilhar no Safari → "Adicionar à Tela de Início", abra o ForgeX por lá e ative nas configurações.')]);
       return;
     }
-    try{
-      const perm = await Notification.requestPermission();
-      if(perm!=='granted'){ UI.toast('Permissão de notificação negada'); return; }
-      const m = await PUSH.sdk();
-      const reg = await navigator.serviceWorker.ready;
-      const tok = await m.getToken({vapidKey:FB.vapid, serviceWorkerRegistration:reg});
-      if(!tok){ UI.toast('Não consegui registrar. Tenta de novo em instantes.'); return; }
-      PUSHDEV.set({on:1, tok});
-      await NET.putD('/usuarios/'+S.auth.uid+'/fcm/'+tok, {ts:agora(), ua:(navigator.userAgent||'').slice(0,80)});
-      UI.toast('Notificações ativadas ✓', true); UI.refaz();
-    }catch(e){ if(DEBUG)console.log('push', e); UI.toast('Falhou ao ativar. Tenta de novo.'); }
+    // no app da loja a pergunta e' do Android (13 em diante)
+    if(NATIVO.on() && NATIVO.info.notif===false && !(await NATIVO.perguntaAvisos())){ UI.toast(PUSH.comoLibera(), true); return; }
+    const r=await PUSH.liga();
+    if(r==='ok'){ UI.toast('Notificações ativadas ✓', true); UI.refaz(); }
+    else UI.toast(r==='negada'? PUSH.comoLibera() : 'Falhou ao ativar. Tente de novo.', r==='negada');
   },
   async desativa(){
     const tok=PUSHDEV.tok();
@@ -12215,6 +12267,8 @@ const PUSH = {
     UI.toast('Notificações desativadas', true); UI.refaz();
   },
   async renova(){
+    // ligou, mas a rede falhou antes de registrar o aparelho: termina agora, sem perguntar nada
+    if(!PUSHDEV.on() && PUSHDEV.get().quer && S.auth && PUSH.suportado() && Notification.permission==='granted'){ await PUSH.registra(); return; }
     if(!PUSHDEV.on() || !S.auth || !PUSH.suportado()) return;
     if(Notification.permission!=='granted'){ PUSHDEV.set({on:0}); return; }
     try{
@@ -12231,6 +12285,115 @@ const PUSH = {
     }catch(e){ errAnota(e,'L9361') }
   }
 };
+/* ---------- primeira abertura: o que ligar ----------
+   Aparece UMA vez por aparelho, assim que a pessoa entra (com nome, conta ou Google), e nunca mais. Sem isso os avisos so
+   existiam escondidos nos Ajustes. Quem ja mexeu neles neste aparelho (ligou ou desligou) nao ve. O lembrete de treino
+   fica de fora de proposito: quem quiser liga nos Ajustes. No iPhone, o Safari so entrega avisos ao app instalado: quem
+   esta no navegador ve, tambem uma vez, como instalar. */
+const ATIVA1 = {
+  _t:0, _t0:0,
+  visto(){ return !!LS.get('ativa1', 0); },
+  // 'avisos': da pra ligar aqui; 'instalar': iPhone no navegador; '': nada a oferecer
+  tipo(){
+    if('on' in PUSHDEV.get()) return '';
+    if(IOS && !IOS_APP) return 'instalar';
+    if(!PUSH.suportado()) return '';
+    // no app da loja quem manda e' a permissao do Android, que a gente ainda pode pedir
+    return (Notification.permission!=='denied' || NATIVO.on())? 'avisos' : '';
+  },
+  ehApp(){       // aberto pelo app da loja? A conversa com ele leva uns segundos pra comecar
+    try{
+      if(NATIVO.on() || /^android-app:\/\/io\.github\.chrismello0211\.forgex/.test(document.referrer||'')) sessionStorage.setItem('tg_app','1');
+      return sessionStorage.getItem('tg_app')==='1';
+    }catch(e){ return NATIVO.on(); }
+  },
+  // chamada sempre que o Inicio e' desenhado
+  tenta(){
+    if(ATIVA1.visto()) return;
+    clearTimeout(ATIVA1._t); ATIVA1._t0=Date.now();
+    ATIVA1._t=setTimeout(ATIVA1.ve, 1200);
+  },
+  ve(){
+    try{
+      if(ATIVA1.visto() || UI.telaAtual!=='inicio') return;
+      const daqui=ms=>{ if(Date.now()-ATIVA1._t0<60000) ATIVA1._t=setTimeout(ATIVA1.ve, ms); };
+      if(S.ativo || !(S.perfil && S.perfil.nome)) return;
+      // nunca por cima de outra janela, e so com internet pra registrar o aparelho
+      if(document.hidden || !TERMOS.aceitou() || $('#folha').classList.contains('on') || !S.auth || !navigator.onLine){ daqui(1500); return; }
+      if(ATIVA1.ehApp() && !NATIVO.on() && Date.now()-ATIVA1._t0<7000){ daqui(400); return; }
+      const t=ATIVA1.tipo(); if(!t) return;
+      LS.set('ativa1', agora());
+      if(t==='instalar') ATIVA1.folhaInstalar(); else ATIVA1.folha();
+    }catch(e){ errAnota(e,'ativa1'); }
+  },
+  linha(ico, tit, txt, on, toca){
+    return h('button',{type:'button',class:'nov-l at1-l','aria-pressed':String(!!on),onclick:toca},
+      h('span',{class:'nov-i'}, ico),
+      h('span',{class:'esp',style:'min-width:0'}, h('span',{class:'nov-t'}, tit), h('span',{class:'nov-d'}, txt)),
+      h('span',{class:'chip'+(on?' on':'')}, on?'Ligado':'Desligado'));
+  },
+  folha(){
+    const conta=!!(S.perfil && S.perfil.user), q={push:true, resumo:true, desc:null, saude:false};   // desc: null enquanto a linha nao apareceu
+    const lista=h('div',{}), bt=h('button',{class:'btn btn-p',id:'at1-liga',style:'margin:16px 0 8px',onclick:()=>ATIVA1.liga(q, bt)});
+    let app=false, saude=false;
+    const desenha=()=>{
+      app=NATIVO.on(); saude=app && SAUDE.st==='ok' && !SAUDE.ligada();
+      if(app && q.desc===null){ q.desc=true; LS.set('natConv', 1); }     // o convite do primeiro treino perguntaria a mesma coisa
+      // no app da loja o fim do descanso tem linha propria; curtidas e duelos so existem pra quem tem conta
+      const chega= conta? (app? 'Curtidas' : 'Fim do descanso, curtidas')+', comentários, seguidores e duelos.' : app? 'Novidades do ForgeX.' : 'Fim do descanso e novidades do ForgeX.';
+      lista.innerHTML='';
+      lista.append(
+        ATIVA1.linha('🔔','Notificações', chega, q.push, ()=>{ q.push=!q.push; if(!q.push) q.resumo=false; desenha(); }),
+        ATIVA1.linha('📊','Resumo semanal','Segunda às 8h: seus treinos, volume e recordes da semana.', q.resumo, ()=>{ q.resumo=!q.resumo; if(q.resumo) q.push=true; desenha(); }));
+      if(app) lista.append(ATIVA1.linha('⏱️','Descanso na tela bloqueada','A contagem com −15, +15 e pular, sem desbloquear o celular.', q.desc, ()=>{ q.desc=!q.desc; desenha(); }));
+      if(saude) lista.append(ATIVA1.linha('❤️','Conexão Saúde','O peso da balança e os batimentos do relógio aparecem no ForgeX.', q.saude, ()=>{ q.saude=!q.saude; desenha(); }));
+      bt.textContent=(q.push||q.desc||q.saude)? 'Ativar' : 'Continuar sem ativar';
+    };
+    desenha();
+    // a conversa com o app da loja pode comecar com a folha ja aberta: as linhas dele entram quando ele responde
+    const vigia=setInterval(()=>{
+      if(!lista.isConnected || !$('#folha').classList.contains('on')){ clearInterval(vigia); return; }
+      if(!bt.disabled && (app!==NATIVO.on() || saude!==(NATIVO.on() && SAUDE.st==='ok' && !SAUDE.ligada()))) desenha();
+    }, 500);
+    UI.folha('Ative os avisos',[
+      h('div',{class:'f14 mut',style:'padding:2px 2px 8px;line-height:1.6'},'Escolha o que quer ligar neste aparelho. Dá pra mudar depois em Ajustes.'),
+      lista, bt,
+      h('button',{class:'btn',onclick:()=>UI.fechaFolha()},'Agora não'),
+      LEMB.cfg().treino.on? null : h('div',{class:'f12 mut2',style:'text-align:center;margin-top:12px;line-height:1.5'},'Quer um lembrete nos dias de treino? Ele fica em Ajustes, desligado até você ligar.')]);
+  },
+  async liga(q, bt){
+    if(q.desc!==null) LS.set('natDesc', q.desc? 1 : 0);
+    if(!(q.push||q.desc||q.saude)){ UI.fechaFolha(); return; }
+    if(bt.disabled) return; bt.disabled=true; bt.textContent='Ativando…';
+    let r='';
+    try{
+      if(NATIVO.on() && (q.push||q.desc) && NATIVO.info.notif===false && !(await NATIVO.perguntaAvisos())) r='negada';
+      // no iPhone este pedido so vale dentro do toque: ate aqui nada pode ter esperado
+      if(q.push && !r) r=await PUSH.liga();
+      if(q.resumo){ LEMB.cfg().resumo.on=true; S.cfg.atualizado=agora(); salva('cfg'); NET.agenda('app/cfg', S.cfg); LEMB.agenda(); }
+    }catch(e){ errAnota(e,'ativa1-liga'); r='falhou'; }
+    if(bt.isConnected) UI.fechaFolha();            // ela pode ter fechado antes, e aberto outra coisa
+    if(r==='negada') UI.toast('Sem a permissão, os avisos não chegam. Dá pra ligar depois em Ajustes.', true);
+    else if(r==='falhou') UI.toast('A internet falhou. O ForgeX termina de ativar na próxima abertura.', true);
+    else if(r==='sem') UI.toast('Não deu pra ativar agora. Tente de novo em Ajustes.', true);
+    else if(q.push||q.desc) UI.toast('Avisos ativados ✓', true);
+    if(q.saude) setTimeout(()=>{ if(!$('#folha').classList.contains('on')) SAUDE.folha(); }, 700);      // la explica o que le, antes do Android perguntar
+  },
+  folhaInstalar(){
+    // Safari; Chrome e outros do iPhone; ou a janela de dentro de outro app (Instagram etc.), que nao instala nada
+    const ua=navigator.userAgent, outro=/CriOS|FxiOS|EdgiOS|OPT\//.test(ua), dentro=!outro && !/Safari\//.test(ua);
+    const passo=(n,t,d,ico)=>h('div',{class:'nov-l'}, h('span',{class:'nov-i at1-n'}, String(n)), h('div',{style:'min-width:0'}, h('div',{class:'nov-t'}, t, ico||null), d? h('div',{class:'nov-d'}, d) : null));
+    const seta=h('span',{class:'at1-s','aria-hidden':'true',html:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 6.5L12 2.5l4 4M7 10H5v11h14V10h-2"/></svg>'});
+    UI.folha('Instale no seu '+(/iPhone|iPod/.test(ua)? 'iPhone' : 'iPad'),[
+      h('div',{class:'f14 mut',style:'padding:2px 2px 8px;line-height:1.6'},'Com o app instalado você recebe os avisos (fim do descanso, curtidas, resumo semanal) e usa o ForgeX em tela cheia.'),
+      dentro? passo('•','Abra esta página no Safari','Toque nos três pontinhos e escolha abrir no navegador.') : null,
+      passo(1, outro? 'Toque em Compartilhar' : 'Toque em Compartilhar no Safari', outro? 'O botão com a seta pra cima, ao lado do endereço.' : 'Se não aparecer, toque antes nos três pontinhos.', seta),
+      passo(2,'Escolha "Adicionar à Tela de Início"'),
+      passo(3,'Abra pelo ícone novo', S.perfil && S.perfil.email? 'Entre com a mesma conta: seus treinos vêm junto.' : 'Crie sua conta antes de instalar: é ela que leva seus treinos pro app.'),
+      h('button',{class:'btn btn-p',style:'margin-top:16px',onclick:()=>UI.fechaFolha()},'Entendi')]);
+  }
+};
+
 async function autocuraNuvem(){
   // roda em silêncio no boot: detecta perda de dados públicos e republica sem pedir nada ao usuário
   if(!S.auth || !S.perfil?.user) return;
@@ -14059,7 +14222,7 @@ const CONTA = {
     NET._gen++; NET.sincronizando=false; NET._desde=0;      // um envio da conta antiga no meio do caminho para aqui: a fila nova sai com o login novo
     // Dados da conta nunca atravessam uma troca de usuário. Mantemos apenas
     // identidade deste aparelho, preferências locais de push e o catálogo-base.
-    const manter=new Set(['tg_dev','tg_pushDev','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV','tg_resumoVisto','tg_unifV','tg_unifPend','tg_unifIni','tg_unifN']);
+    const manter=new Set(['tg_dev','tg_pushDev','tg_ativa1','tg_natConv','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV','tg_resumoVisto','tg_unifV','tg_unifPend','tg_unifIni','tg_unifN']);
     Object.keys(localStorage).filter(k=>k.startsWith('tg_')&&!manter.has(k)).forEach(k=>localStorage.removeItem(k));
     const cfgAnt=S.cfg||{};
     S.perfil=null; S.rotinas={}; S.pastas={}; S.treinos={}; S.prs={}; S.custom={}; S.medidas={};
@@ -15398,6 +15561,7 @@ TELAS.boasVindas = function(){
   try{ await BIB.carrega(); }catch(e){ errAnota(e,'L10888') }
   $('#fantasma').remove();
   let doGoogle=null; try{ doGoogle=GOOGLE.chegou(); }catch(e){ errAnota(e,'google-volta') }
+  ATIVA1.ehApp();                 // ainda da pra ver de onde veio; depois da ida ao Google, nao
   if(!S.perfil || !S.perfil.nome){ UI.vai('boasVindas',null,false); }
   else if(!TERMOS.aceitou()){ setTimeout(()=>{ try{ TERMOS.folhaObrigatoria(); }catch(e){ errAnota(e,'L10891') } }, 700); }
   else if(S.ativo){ UI.vai('ativo',null,false); }

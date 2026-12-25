@@ -25,7 +25,7 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t01_telas | Todas as telas abrem sem erro e sem vazar, em iPhone e Android |
 | t02_aparelhos | Barra de abas visivel no Android; compensacao do cronometro so no iPhone |
 | t03_editar_treino | Editar treino finalizado com toques reais: busca, adicionar, aviso de exercicio vazio, salvar |
-| t04_menu_preso | O menu nunca fica preso fora da tela |
+| t04_menu_preso | O menu nunca fica preso fora da tela; em celular lento, a janela que ainda esta subindo nao fecha |
 | t05_alvos_toque | Alvos de toque de 44 pontos no treino em andamento e no feed |
 | t06_imagens | Imagem que nao carrega mostra substituto, nunca o icone quebrado |
 | t07_duelo | Duelo com 3 celulares, convites e regra do placar |
@@ -50,10 +50,11 @@ O fluxo `.github/workflows/publicar.yml` roda o validador e esta bateria a cada 
 | t26_notificacoes | Central de notificacoes: curtidas agrupadas, comentarios, seguidores e pedidos, duelos, novidades, avisos, resumo, relatorio e recordes; contador, filtros, acoes e abertura pela notificacao |
 | t27_retrospectiva | Retrospectiva do ano: numeros conferidos, stories (avancar com transicao, voltar, pausar, arrastar e voltar do Android), imagens de compartilhar, video do ano (MP4 gerado no aparelho: painel, progresso, toca no navegador, compartilhar, cancelar e aparelho sem suporte), card no Inicio, Perfil e sino |
 | t28_comentarios | Comentarios: balao com destaque e previa no cartao, folha nova (autor, @mencoes, Responder, reacoes, enviar, excluir com 2 toques, ao vivo), seguir/silenciar a conversa, conversa no sino, bloqueado some, sem nome de usuario, e quem o servidor avisa (dono, conversa, silenciados, bloqueios, conta privada) |
-| t29_tela_presa | iPhone que ficou com a tela na altura do teclado: as barras nao param no meio da tela; e vibracao no toque |
+| t29_tela_presa | iPhone que ficou com a tela na altura do teclado: as barras nao param no meio da tela (abas, cronometro e a de tempo e volume do treino); e vibracao no toque |
 | t30_nativo | App da loja (Android): ponte com o aplicativo, descanso na tela bloqueada, pular e +15 dos dois lados, widget, convites, e nada disso aparecendo no iPhone ou no navegador |
 | t31_google | Entrar com o Google: ida e volta, conta nova, conta que ja existia, juntar e trocar de conta, criar senha, excluir confirmando com o Google e erros |
 | t32_saude | Conexao Saude (Android): ligar e desligar, o que vai pra la, peso da balanca, batimentos e calorias no treino, recusas, troca de conta, e nada disso no iPhone ou no navegador |
+| t33_primeira_vez | Primeira abertura: a folha que oferece os avisos aparece uma vez por aparelho (iPhone instalado, iPhone no Safari, navegador, app da loja), escolhas, recusa, internet que falha no meio, quem nao deve ver e telas pequenas |
 
 ## Ao mudar a versao
 

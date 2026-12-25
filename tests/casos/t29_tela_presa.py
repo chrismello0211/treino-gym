@@ -124,6 +124,39 @@ def rodar(pw, R):
         R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])
     finally:
         A.fecha()
+    # ---- treino aberto com a tela presa: a barra Tempo/Volume/Series fica embaixo do topo (descia a margem inteira da pagina)
+    A = Ambiente(pw)
+    try:
+        at = dict(ATIVO, inicio=AGORA - 3031000, ex=[{'exId': e, 'descanso': 75, 'notas': '', 'series': [serie('20', '10', ok=i < 2) for i in range(4)]} for e in ex_de_peso(6)])
+        p = _iphone(A, False, semente('CHRIS', tg_ativo=at, tg_cfg=cfg_base(vibra=True, som=False)), SEM_VIBRAR)
+        p.evaluate("document.documentElement.style.cssText += ';--sat:62px;--sab:34px'")          # area segura de um iPhone 17
+        p.evaluate("UI.vai('ativo',null,false)"); p.wait_for_timeout(500)
+        # um botao preso embaixo, como os do assistente, no fim da pagina
+        p.evaluate("(()=>{ const b=h('div',{id:'zz-base',style:'position:sticky;bottom:14px;height:40px'},'x'); $('#main').append(b); })()")
+        MEDE = "(()=>{ const r=s=>{ const b=document.querySelector(s).getBoundingClientRect(); return [Math.round(b.top), Math.round(b.bottom)]; }; return {barra:r('#main .card[style*=\"position:sticky\"]'), base:r('#zz-base'), topo:r('#topo'), y:Math.round(ROLA.y()), max:Math.round(ROLA.max()), preso:document.documentElement.classList.contains('preso')}; })()"
+        no_topo = p.evaluate(MEDE)
+        p.evaluate("ROLA.para(700)"); p.wait_for_timeout(500)
+        certo = p.evaluate(MEDE)
+        R.ok('treino normal: a barra para embaixo do topo', certo['barra'][0] == 120 and certo['barra'][0] <= certo['topo'][1] and not certo['preso'], certo)
+        ex0 = p.evaluate("Math.round(document.querySelectorAll('#main .srow')[8].getBoundingClientRect().top)")
+        p.evaluate("__ios.poe(%d)" % TECLADO)
+        p.wait_for_function("document.documentElement.classList.contains('preso')", timeout=5000); p.wait_for_timeout(200)
+        r = p.evaluate(MEDE)
+        R.ok('tela presa: a barra de cima no mesmo lugar', _perto(r['barra'], certo['barra'], 1), (certo['barra'], r['barra']))
+        R.ok('...o botao preso embaixo tambem', _perto(r['base'], certo['base'], 1), (certo['base'], r['base']))
+        R.ok('...e o conteudo nem se mexe', abs(p.evaluate("Math.round(document.querySelectorAll('#main .srow')[8].getBoundingClientRect().top)") - ex0) <= 1 and abs(r['max'] - certo['max']) <= 2, (r['max'], certo['max']))
+        for dy in (-380, 260):
+            _arrasta(p, dy); p.wait_for_timeout(150); r2 = p.evaluate(MEDE)
+            R.ok('...nem rolando com o dedo (%d)' % dy, _perto(r2['barra'], certo['barra'], 1) and r2['y'] != r['y'], r2); r = r2
+        p.evaluate("document.body.classList.add('com-sync')"); p.wait_for_timeout(100)
+        R.ok('...nem com a faixa de sincronizando', _perto(p.evaluate(MEDE)['barra'], certo['barra'], 1), p.evaluate(MEDE)); p.evaluate("document.body.classList.remove('com-sync')")
+        p.evaluate("ROLA.para(0)"); p.wait_for_timeout(200)
+        R.ok('no comeco da pagina, igual ao normal', _perto(p.evaluate(MEDE)['barra'], no_topo['barra'], 1), (no_topo['barra'], p.evaluate(MEDE)['barra']))
+        p.evaluate("ROLA.para(ROLA.max())"); p.wait_for_timeout(200); fim = p.evaluate("Math.round(innerHeight-document.querySelector('#zz-base').getBoundingClientRect().bottom)")
+        R.ok('no fim da pagina, o conteudo nao fica atras das abas', fim >= 100, fim)
+        R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])
+    finally:
+        A.fecha()
     # ---- iOS 27.3 em diante: basta pedir pro Safari ignorar o teclado
     A = Ambiente(pw)
     try:

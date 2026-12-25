@@ -41,6 +41,10 @@ def rodar(pw, R):
         p.evaluate(TOQUE, ['touchend', [[x, y + 300]], '#folha-cab']); p.wait_for_timeout(500)
         e = p.evaluate(EST)
         R.ok('arrastar 300 px pra baixo fecha o menu e o veu', not e['aberto'] and not e['veu'], e)
+        # celular lento: a subida demora a comecar. A conferencia espera a animacao em vez de fechar a janela
+        p.add_style_tag(content='#folha.on{transition-delay:1400ms !important}'); p.wait_for_timeout(200)
+        p.evaluate(abre); p.wait_for_timeout(1150); m = p.evaluate(EST); p.wait_for_timeout(1500); e = p.evaluate(EST)
+        R.ok('celular lento: a janela que ainda esta subindo nao e fechada', m['aberto'] and m['topo'] > topo0 + 100 and e['aberto'] and e['topo'] == topo0, [m, e])
         R.ok('sem erros de JavaScript', not p.erros, p.erros[:2])
     finally:
         A.fecha()

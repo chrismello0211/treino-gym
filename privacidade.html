@@ -91,6 +91,7 @@ strong{color:var(--text)}
 <tr><td>Preferências do app (tema, unidade de peso, meta semanal, tempo de descanso, exercícios que você costuma trocar)</td><td>Sempre</td></tr>
 <tr><td>Identificador anônimo da conta gerado automaticamente</td><td>Sempre</td></tr>
 <tr><td>E-mail e credencial de acesso gerenciada pelo Firebase Authentication</td><td>Só se você criar conta com e-mail; o ForgeX não lê nem guarda sua senha em texto</td></tr>
+<tr><td>Primeiro nome e e-mail da sua conta Google</td><td>Só se você entrar com o Google. O ForgeX não recebe sua senha do Google, não copia sua foto e não pede acesso a mais nada da conta</td></tr>
 <tr><td>Nome de usuário, foto de perfil, bio e link</td><td>Só se você preencher</td></tr>
 <tr><td>Medições corporais (peso, percentual de gordura, circunferências)</td><td>Só se você registrar</td></tr>
 <tr><td>Fotos de treino e fotos de progresso corporal</td><td>Só se você adicionar</td></tr>
@@ -109,7 +110,7 @@ strong{color:var(--text)}
 </div>
 
 <h2>2. Onde os dados ficam</h2>
-<p>Os dados ficam salvos no seu aparelho e sincronizados com o <strong>Firebase Realtime Database</strong>, da Google, que atua como operador dos dados. O acesso por e-mail é processado pelo <strong>Firebase Authentication</strong>. A conta é criada de forma anônima na primeira vez que você abre o app. Se você criar conta com e-mail, ela deixa de ser anônima e passa a poder ser acessada de outro aparelho.</p>
+<p>Os dados ficam salvos no seu aparelho e sincronizados com o <strong>Firebase Realtime Database</strong>, da Google, que atua como operador dos dados. O acesso por e-mail ou pelo Google é processado pelo <strong>Firebase Authentication</strong>. A conta é criada de forma anônima na primeira vez que você abre o app. Se você criar conta com e-mail ou com o Google, ela deixa de ser anônima e passa a poder ser acessada de outro aparelho.</p>
 <p>Regras de segurança no servidor limitam quem lê o quê. Suas <strong>fotos de progresso corporal, medições, notas e histórico de treinos ficam privados</strong> e só a sua conta consegue acessá-los.</p>
 
 <h2>3. O que outras pessoas veem</h2>
@@ -138,13 +139,29 @@ strong{color:var(--text)}
 <tr><td>Fotos / câmera</td><td>Anexar foto ao treino, ao perfil, a um exercício ou registrar progresso</td><td>Não</td></tr>
 <tr><td>Notificações</td><td>Avisar quando o descanso acaba e receber recados do app</td><td>Não</td></tr>
 <tr><td>Localização aproximada</td><td>Listar academias perto de você, só quando você toca no botão</td><td>Não</td></tr>
+<tr><td>Conexão Saúde (Health Connect), só no Android</td><td>Mandar seus treinos e medidas para os seus outros apps de saúde e trazer o peso da balança e os batimentos do relógio. <a href="#saude-android">Detalhes abaixo</a></td><td>Não</td></tr>
 </table>
 </div>
 <p>Todas são opcionais e pedidas apenas no momento em que você usa o recurso. Negar qualquer uma delas não impede o uso do app.</p>
 
+<h2 id="saude-android">Conexão Saúde do Android (Health Connect)</h2>
+<p>Só existe no aplicativo Android, e só funciona se você ligar em Ajustes. Você escolhe item por item na tela do próprio Android e pode mudar ou desligar quando quiser.</p>
+<div class="table-wrap" role="region" aria-label="Dados da Conexão Saúde" tabindex="0">
+<table>
+<tr><th scope="col">Dado</th><th scope="col">O que o ForgeX faz</th><th scope="col">Onde fica</th></tr>
+<tr><td>Treinos que você termina no ForgeX</td><td>Grava nome, início, fim e um resumo (exercícios, séries e carga total)</td><td>Na Conexão Saúde do seu aparelho</td></tr>
+<tr><td>Peso e gordura corporal que você registra no ForgeX</td><td>Grava</td><td>Na Conexão Saúde do seu aparelho</td></tr>
+<tr><td>Peso e gordura corporal de outros apps, como o da sua balança</td><td>Lê e coloca nas suas Medições</td><td>No aparelho e na sua conta do ForgeX, como as outras medições. Só você vê</td></tr>
+<tr><td>Batimentos e calorias no horário de um treino</td><td>Lê e mostra no detalhe do treino</td><td>Só no aparelho. Não vai para a sua conta, para o feed nem para a imagem de compartilhar</td></tr>
+</table>
+</div>
+<p>Usamos esses dados <strong>apenas</strong> para mostrar esses recursos a você. Eles não são vendidos, não são usados em anúncios, não servem para avaliar crédito ou seguro, não são passados a terceiros e não aparecem para outras pessoas. O uso das informações recebidas da Conexão Saúde segue a política de permissões do Health Connect do Google Play, incluindo os requisitos de uso limitado (Limited Use).</p>
+<p>Para desligar: Ajustes, No seu Android, Conexão Saúde, Desligar. O que já foi gravado continua na Conexão Saúde do aparelho, que é sua: para apagar, abra a Conexão Saúde nas configurações do Android. As medições que vieram dela podem ser apagadas uma a uma em Medições, ou todas junto com a conta.</p>
+
 <h2>6. Notificações</h2>
 <p>Se você ativar notificações, guardamos um token do aparelho para conseguir enviá-las. Desativar em Ajustes remove o token. Sair da conta também remove.</p>
 <p>Para o aviso de fim do descanso chegar mesmo com o app minimizado ou o celular bloqueado, quando um descanso começa o app envia ao servidor o horário em que ele termina, o nome do exercício e o token deste aparelho. O servidor usa isso só para mandar o aviso na hora certa, e o registro é apagado assim que o aviso é enviado ou quando você pula o descanso.</p>
+<p>No aplicativo Android, a contagem na tela bloqueada e o aviso do fim do descanso são feitos pelo próprio aparelho, sem passar pelo servidor. O widget da tela inicial também usa só dados guardados no aparelho: os dias treinados na semana, a sequência e o nome do próximo treino.</p>
 
 <h2>7. Denúncias e moderação</h2>
 <p>Quando você denuncia um conteúdo, guardamos o motivo, a referência ao conteúdo denunciado e o identificador de quem denunciou, para conseguir analisar e agir. Denúncias são analisadas em até 24 horas.</p>

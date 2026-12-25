@@ -3,9 +3,9 @@
    - estáticos (ícones/manifesto): cache primeiro
    - GIFs dos exercícios (g/*.webp): cache primeiro com preenchimento sob demanda (academia sem sinal feliz)
    - Firebase/externos: não intercepta */
-const CACHE='tg-v11.49.2', GCACHE='tg-gifs-v1';
+const CACHE='tg-v11.51.0', GCACHE='tg-gifs-v1';
 const CACHE_PREFIX='tg-';
-const SHELL=['./','./index.html','./exercicios.json','./manifest.webmanifest','./privacidade.html','./termos.html','./excluir-conta.html','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png','./logo-forgex.png','./logo-forgex-claro.png','./logo-word.png','./logo-word-claro.png'];
+const SHELL=['./','./index.html','./exercicios.json','./manifest.webmanifest','./privacidade.html','./termos.html','./excluir-conta.html','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./badge-96.png','./apple-touch-icon.png','./logo-forgex.png','./logo-forgex-claro.png','./logo-word.png','./logo-word-claro.png'];
 
 self.addEventListener('install',e=>{ self.skipWaiting();
   // Um arquivo temporariamente indisponível não deve impedir os demais de
@@ -66,7 +66,7 @@ self.addEventListener('push', e=>{
     await self.registration.showNotification(title,{
       body: dd.body||'',
       icon:'icon-192.png',
-      badge:'icon-192.png',
+      badge:'badge-96.png',
       // descanso usa sempre a mesma etiqueta: o novo substitui o velho
       tag: ehDesc ? 'forgex-descanso' : (dd.tipo? (dd.tipo+':'+(dd.tid||dd.quem||'')) : undefined),
       renotify: ehDesc || undefined,

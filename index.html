@@ -243,7 +243,8 @@ details.pasta[open] summary .seta{transform:rotate(90deg)}
 .gal-vazia{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;color:var(--tx2);font-size:13px;line-height:1.45}
 /* bio e link ocupam a largura toda: texto longo quebra em vez de vazar */
 /* estatisticas do perfil: colunas do tamanho do conteudo, rotulo numa linha so */
-.stats3.pf-stats{justify-content:space-between}
+.stats3.pf-stats,.stats3.td-stats{justify-content:space-between}
+.stats3.td-stats>*,.stats3.td-stats>*:first-child{flex:0 1 auto}
 .stats3.pf-stats>div,.stats3.pf-stats>div:first-child{flex:0 1 auto;min-width:0}
 .stats3.pf-stats .k{white-space:nowrap}
 /* duelo */
@@ -887,6 +888,10 @@ html.preso #main{position:fixed;top:0;left:0;right:0;bottom:0;overflow-x:hidden;
 /* rotulo transparente por cima do botao: o toque de verdade no switch do sistema vibra no iPhone (VIB.tac) */
 .tac{position:absolute;inset:-4px;z-index:1;opacity:0;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .tac input{position:absolute;left:0;top:0;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0;border:0;pointer-events:none}
+.bt-goo{display:flex;align-items:center;justify-content:center;gap:10px;background:#FFFFFF;color:#1F1F1F;border:1px solid #747775;font-weight:700}
+.bt-goo:active{background:#F1F3F4}
+.goo-gira{width:34px;height:34px;border-radius:50%;border:3px solid var(--surf3);border-top-color:var(--brand);animation:googira .8s linear infinite}
+@keyframes googira{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -966,7 +971,7 @@ let DEBUG=false;
   window.__errbar_mostra=mostra;
 })();
 
-const APP_VER='11.49.2';
+const APP_VER='11.51.0';
 // Registro dos erros TRATADOS (antes engolidos em silencio): aparecem no diagnostico como "Erros tratados".
 // Funcao declarada (nao const): fica disponivel desde o inicio do script, inclusive em codigo que roda antes daqui.
 function errAnota(e, onde){
@@ -1505,6 +1510,9 @@ function salva(campo,opts){
   if(campo==='ativo' && !(opts&&opts.semSync)){
     setTimeout(()=>{ try{ SYNCATIVO.agenda(); }catch(e){ errAnota(e,'L1231') } },0);
   }
+  // widget do app Android: treino, ficha, meta ou tema mudou (no treino aberto, so quando ele comeca ou acaba)
+  if(NATIVO.on() && (campo==='treinos' || campo==='rotinas' || campo==='cfg' || (campo==='ativo' && NATIVO._at!==!!S.ativo))){ NATIVO._at=!!S.ativo; NATIVO.widget(); }
+  if((campo==='treinos' || campo==='medidas') && SAUDE.ligada()) SAUDE.agenda();
   // comecou, descartou ou concluiu um treino: o lembrete do dia fica sabendo na hora (v11.46.4)
   if(campo==='ativo') setTimeout(()=>{ try{ LEMB.ativoMudou(); }catch(e){ errAnota(e,'LEMB.ativo') } },0);
   return ok;
@@ -1562,12 +1570,14 @@ const NET = {
   async token(){
     if(!S.auth) return null;
     if(S.auth.idToken && Date.now() < S.auth.exp) return S.auth.idToken;
+    const de=S.auth.uid;
     try{
       const r = await NET.fetchT('https://securetoken.googleapis.com/v1/token?key='+FB.key,{
         method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(S.auth.refreshToken)}, 15000);
       if(!r.ok) throw 0;
       const d = await r.json();
+      if(!S.auth || S.auth.uid!==de) return null;       // a conta trocou enquanto a renovacao vinha: ela nao serve pra nova
       S.auth.idToken=d.id_token; S.auth.refreshToken=d.refresh_token;
       S.auth.exp=Date.now()+(d.expires_in-300)*1000; salva('auth');
       return S.auth.idToken;
@@ -1760,11 +1770,12 @@ const NET = {
     const estrito=!!(opts&&opts.estrito);
     if(!S.auth){ if(estrito) throw new Error('Sessão inválida. Entre novamente.'); return false; }
     if(!navigator.onLine){ if(estrito) throw new Error('Sem conexão. Seus dados locais foram preservados.'); return false; }
+    const de=S.auth.uid, trocou=()=>!S.auth || S.auth.uid!==de;      // resposta atrasada da conta antiga nunca entra na nova (v11.50)
     try{
-      const tk = await NET.token(); if(!tk) throw new Error('Não foi possível validar a sessão.');
-      const r = await fetch(FB.db+'/usuarios/'+S.auth.uid+'.json?auth='+tk);
+      const tk = await NET.token(); if(!tk || trocou()) throw new Error('Não foi possível validar a sessão.');
+      const r = await fetch(FB.db+'/usuarios/'+de+'.json?auth='+tk);
       if(!r.ok) throw new Error('Não foi possível baixar os dados da conta.');
-      const nuvem = await r.json(); if(!nuvem) return true;
+      const nuvem = await r.json(); if(trocou()) throw new Error('A conta mudou durante o download.'); if(!nuvem) return true;
       // fusão por entidade: mais novo vence
       const fun = (localMap, remotoMap, campo)=>{
         let mudou=false;
@@ -1802,7 +1813,7 @@ const NET = {
       try{ SYNCATIVO.resolve(nuvem.ativo||null); }catch(e){ if(DEBUG) console.log('syncativo',e); }
       if(nuvem.app){
         if(nuvem.app.perfil && (!S.perfil || (nuvem.app.perfil.atualizado||0)>(S.perfil.atualizado||0))){ S.perfil=nuvem.app.perfil; salva('perfil'); m=true; }
-        if(S.perfil && !S.perfil.user && S.auth){ try{ const pub=await NET.get('/perfis/'+S.auth.uid); if(pub && pub.user){ S.perfil.user=pub.user; if(pub.foto && !S.perfil.foto) S.perfil.foto=pub.foto; salva('perfil'); m=true; } }catch(e){ errAnota(e,'L1517') } }
+        if(S.perfil && !S.perfil.user && S.auth){ try{ const pub=await NET.get('/perfis/'+S.auth.uid); if(trocou()) return false; if(pub && pub.user){ S.perfil.user=pub.user; if(pub.foto && !S.perfil.foto) S.perfil.foto=pub.foto; salva('perfil'); m=true; } }catch(e){ errAnota(e,'L1517') } }
         if(nuvem.app.cfg && (nuvem.app.cfg.atualizado||0)>(S.cfg.atualizado||0)){
           const nc=Object.assign({}, nuvem.app.cfg); delete nc.push; delete nc.pushTok;   // isso e' do aparelho
           // "ja vi as novidades" so sobe: os ajustes de outro aparelho nao fazem a janela voltar
@@ -2645,8 +2656,299 @@ const VIB = {
     }catch(e){ errAnota(e,'L2312') }
   }
 };
+/* ---------- app Android: a parte nativa ----------
+   No app da Play Store o site continua sendo este, aberto pelo Chrome em tela cheia. O app confere que o endereco e'
+   dele (assetlinks) e entrega uma "porta" de mensagens. Por ela o site conta que o descanso comecou (a contagem aparece
+   na tela bloqueada) e manda os numeros do widget. Sem app, com app antigo ou no iPhone nao existe porta, e nada muda. */
+const NATIVO = {
+  p:null, info:{}, _w:0, _wu:'', _pediu:false,
+  on(){ return !!NATIVO.p; },
+  // escolha deste aparelho (nao sincroniza): descanso na tela bloqueada
+  quer(){ return LS.get('natDesc', 1)!==0; },
+  podeDesc(){ return NATIVO.on() && NATIVO.info.notif===true && NATIVO.quer(); },
+  vai(o){
+    if(!NATIVO.p) return false;
+    try{ NATIVO.p.postMessage(JSON.stringify(o)); return true; }catch(e){ errAnota(e,'nativo-vai'); return false; }
+  },
+  oi(){ NATIVO.vai({t:'oi', v:1, ver:APP_VER, on:!document.hidden}); },
+  liga(porta){
+    NATIVO.p=porta; NATIVO._wu='';                 // porta nova: a antiga morreu junto com a conversa anterior
+    porta.onmessage=ev=>{ try{ NATIVO.recebe(JSON.parse(ev.data)); }catch(e){ errAnota(e,'nativo-recebe') } };
+    NATIVO.oi();
+  },
+  recebe(m){
+    if(!m || typeof m!=='object') return;
+    if(m.t==='oi'){
+      const antes=NATIVO.info; NATIVO.info=m;
+      NATIVO.widget();
+      SAUDE.oi(m);
+      const e=m.desc;
+      // a conversa caiu e voltou com o mesmo descanso correndo: acerta o que mudou por la enquanto isso
+      if(DESC.fim && DESC.nat && e && e.id===DESC.nid) DESC.doNativo(e);
+      else if(DESC.fim && DESC.nat && (!e || e.id!==DESC.nid)){ DESC.nat=false; DESC.nid=null; if(DESC.fim-agora()>1500) DESC.avisa(); else DESC.tic(); }
+      // a pagina recarregou no meio do descanso: o app guardou a contagem
+      else if(e && e.estado==='rodando' && !DESC.fim && S.ativo && e.fim-agora()>1500) DESC.retoma(e);
+      // sobrou uma contagem de um treino que ja nao existe
+      else if(e && e.estado==='rodando' && !DESC.fim && !S.ativo) NATIVO.vai({t:'desc-x'});
+      // a conversa comecou (ou voltou) com um descanso ja correndo aqui
+      else if(DESC.fim && !DESC.nat && DESC.fim-agora()>1500) DESC.avisa();
+      if(NATIVO._pediu && antes.notif===false && m.notif===true) UI.toast('Pronto: o descanso vai contar na tela bloqueada', true);
+      if(m.notif===true) NATIVO._pediu=false;
+      if(UI.telaAtual==='config' && (antes.notif!==m.notif || antes.widget!==m.widget || antes.app!==m.app)) UI.refaz();
+    }
+    else if(/^saude/.test(m.t||'')) SAUDE.recebe(m);
+    else if(m.t==='desc-ok') DESC.nativoOk(m);
+    else if(m.t==='desc') DESC.doNativo(m.e);
+  },
+  // ---- widget da tela inicial: a semana, a sequencia e o proximo treino
+  dadosWidget(){
+    const w=inicioSemana(agora()), d=new Date(w), p2=n=>String(n).padStart(2,'0'), dias=[0,0,0,0,0,0,0];
+    Object.values(S.treinos||{}).forEach(t=>{ if(t && !t.apagado && t.inicio>=w && t.inicio<w+7*864e5) dias[(new Date(t.inicio).getDay()+6)%7]++; });
+    const meta=S.cfg.metaSem||0, px=S.ativo? {id:'', titulo:S.ativo.titulo} : proximaRotina();
+    return {t:'widget', sem:d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()), dias, n:treinosNaSemana(w), meta, seq:calcStreak(meta),
+      prox: px? {id:String(px.id||''), tit:String(px.titulo||'Treino').slice(0,60)} : null, ativo:!!S.ativo, tema:S.cfg.tema==='claro'? 'claro' : 'escuro'};
+  },
+  widget(){
+    if(!NATIVO.on()) return;
+    clearTimeout(NATIVO._w);
+    NATIVO._w=setTimeout(()=>{ try{
+      const j=NATIVO.dadosWidget(), tx=JSON.stringify(j);
+      if(tx!==NATIVO._wu && NATIVO.vai(j)) NATIVO._wu=tx;
+    }catch(e){ errAnota(e,'nativo-widget') } }, 700);
+  },
+  // so uma tela do app pode pedir certas coisas ao Android: este endereco abre ela por cima, e ela some sozinha
+  pede(oque){ location.href='intent://pedido/'+oque+'#Intent;scheme=forgex;package=io.github.chrismello0211.forgex;end'; },
+  poeWidget(){ NATIVO.pede('widget'); },
+  // permissao de avisos (Android 13+): sem ela a contagem nao aparece. O app conta o resultado num novo "oi"
+  pedeAvisos(){ NATIVO._pediu=true; NATIVO.pede('avisos'); },
+  convida(){
+    if(!NATIVO.on() || NATIVO.info.notif!==false || LS.get('natConv', 0)) return;
+    LS.set('natConv', 1);
+    UI.folha('Descanso na tela bloqueada',[
+      h('div',{class:'f14 mut',style:'padding:4px 2px 14px;line-height:1.7'},'O ForgeX pode mostrar a contagem do descanso com o celular bloqueado, com botões de −15, +15 e pular, e avisar na hora da próxima série. Pra isso o Android precisa da sua permissão.'),
+      h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:()=>{ UI.fechaFolha(); NATIVO.pedeAvisos(); }},'Permitir'),
+      h('button',{class:'btn',onclick:()=>UI.fechaFolha()},'Agora não')]);
+  },
+  // cartao dos Ajustes (so aparece dentro do app Android)
+  cartao(){
+    if(!NATIVO.on()) return null;
+    const i=NATIVO.info, semAviso=i.notif===false, liga=NATIVO.quer();
+    const c=h('div',{class:'card',id:'cfg-android'},
+      h('div',{class:'secao',style:'margin:0 0 8px'},'No seu Android'),
+      h('button',{class:'menu-op',onclick:()=>{
+          if(semAviso){ NATIVO.pedeAvisos(); return; }
+          LS.set('natDesc', liga? 0 : 1); if(liga && DESC.nat){ NATIVO.vai({t:'desc-x'}); DESC.nat=false; if(DESC.fim) DESC.agenda(); }
+          UI.refaz(); }},
+        h('div',{class:'esp',style:'text-align:left'},'Descanso na tela bloqueada', h('div',{class:'f12 mut2',style:'margin-top:2px;line-height:1.5'}, semAviso? 'Falta permitir as notificações do ForgeX.' : 'Contagem com −15, +15 e pular, e aviso na hora da próxima série.')),
+        h('span',{class:'chip'+(!semAviso && liga?' on':'')}, semAviso? 'Permitir' : (liga?'Ligado':'Desligado'))));
+    if(i.fixa || i.widget>0) c.append(h('button',{class:'menu-op',onclick:()=>NATIVO.poeWidget()},
+      h('div',{class:'esp',style:'text-align:left'},'Widget na tela inicial', h('div',{class:'f12 mut2',style:'margin-top:2px;line-height:1.5'},'Seus dias da semana, a sequência e o próximo treino a um toque.')),
+      h('span',{class:'chip'+(i.widget>0?' on':'')}, i.widget>0? 'Na tela' : 'Adicionar')));
+    const sd=SAUDE.linha(); if(sd) c.append(sd);
+    c.append(h('div',{class:'f12 mut2',style:'margin-top:6px;padding:0 4px'}, 'App '+(i.app||'')));
+    return c;
+  }
+};
+window.addEventListener('message', ev=>{
+  const porta=ev.ports && ev.ports[0];
+  // so o app verificado: o Chrome carimba a origem com o endereco que ele conferiu no assetlinks
+  if(!porta || !/^android-app:\/\/chrismello0211\.github\.io(\/io\.github\.chrismello0211\.forgex)?$/.test(ev.origin)) return;
+  NATIVO.liga(porta);
+});
+document.addEventListener('visibilitychange', ()=>{ if(NATIVO.on()){ NATIVO.vai({t:'vis', on:!document.hidden}); if(!document.hidden) SAUDE.volta(); } });
+
+/* ---------- Saude do Android (Health Connect), so dentro do app da loja ----------
+   Vai: treino terminado, peso e gordura corporal. Vem: peso e gordura de outro app (balanca), que viram a medicao do dia, e,
+   no horario de um treino, batimentos e calorias do relogio, que ficam so neste aparelho. O que pode ou nao, a pessoa escolhe
+   na tela do proprio Android. O que ja foi mandado fica anotado aqui (l.env): mandar de novo atualiza la, nunca duplica. */
+const SAUDE = {
+  st:'', p:{}, _id:Date.now(), _esp:{}, _t:0, _ocup:false, _denovo:false, _pediu:0, _falhas:0,
+  APPS:{'com.sec.android.app.shealth':'Samsung Health','com.google.android.apps.fitness':'Google Fit','com.fitbit.FitbitMobile':'Fitbit','com.garmin.android.apps.connectmobile':'Garmin Connect',
+    'com.xiaomi.wearable':'Mi Fitness','com.mi.health':'Mi Fitness','com.xiaomi.hm.health':'Zepp Life','com.huami.watch.hmwatchmanager':'Zepp','com.huawei.health':'Huawei Saúde','fi.polar.polarflow':'Polar Flow',
+    'com.strava':'Strava','com.withings.wiscale2':'Withings','com.renpho.health':'RENPHO','com.hevy':'Hevy'},
+  nome(pk){ return SAUDE.APPS[pk]||'Conexão Saúde'; },
+  l(){ return LS.get('saude', null)||{}; },                        // deste aparelho e desta conta: {on, de, antigos, lido, env:{'t:id':versao}}
+  tem(){ return NATIVO.on() && (SAUDE.st==='ok' || SAUDE.st==='instalar'); },
+  algo(){ return Object.values(SAUDE.p).some(Boolean); },
+  ligada(){ return NATIVO.on() && SAUDE.st==='ok' && !!SAUDE.l().on && SAUDE.algo(); },
+  // ---- conversa com o app
+  oi(m){ SAUDE.st=m.saude||''; if(SAUDE.st==='ok') NATIVO.vai({t:'saude?'}); },
+  volta(){ if(SAUDE.st==='ok' && (SAUDE._pediu || SAUDE.l().on)) NATIVO.vai({t:'saude?'}); },      // voltou pra tela: a pessoa pode ter mexido nas permissoes
+  recebe(m){
+    if(m.t!=='saude'){ const e=SAUDE._esp[m.id]; if(e){ delete SAUDE._esp[m.id]; clearTimeout(e.t); e.ok(m); } return; }
+    const cara=()=>SAUDE.st+JSON.stringify(SAUDE.p)+SAUDE.ligada(), antes=cara();
+    SAUDE.st=m.st||''; SAUDE.p=m.p||{};
+    if(SAUDE._pediu && m.st==='ok' && SAUDE.algo()){
+      SAUDE._pediu=0; const l=SAUDE.l();
+      if(!l.on){ LS.set('saude', Object.assign({env:{}, de:agora()}, l, {on:1, lido:0})); UI.toast('Conexão Saúde ligada ✓', true); }
+    }
+    else if(SAUDE._pediu && m.resposta && m.st==='ok'){ SAUDE._pediu=0; UI.toast('O Android não liberou nada. Dá pra tentar de novo quando quiser.', true); }
+    if(cara()!==antes && (UI.telaAtual==='config' || UI.telaAtual==='medidas') && !$('#folha').classList.contains('on')) UI.refaz();
+    if(SAUDE.ligada()) SAUDE.agenda(400);
+  },
+  pergunta(o){
+    return new Promise(ok=>{
+      const id=++SAUDE._id;
+      SAUDE._esp[id]={ok, t:setTimeout(()=>{ delete SAUDE._esp[id]; ok(null); }, 25000)};
+      if(!NATIVO.vai(Object.assign({id}, o))){ clearTimeout(SAUDE._esp[id].t); delete SAUDE._esp[id]; ok(null); }
+    });
+  },
+  // ---- do ForgeX pra la
+  resumo(t){
+    const ex=t.ex||[], n=ex.reduce((a,e)=>a+(e.series||[]).length, 0);
+    return ex.length+(ex.length===1?' exercício':' exercícios')+' · '+n+(n===1?' série':' séries')+(t.volume>0? ' · '+CORE.fmtKg(t.volume)+' kg' : '');
+  },
+  serve(t){ return !!(t && t.id && !t.apagado && t.inicio>0 && t.fim>t.inicio && t.fim-t.inicio<=864e5 && t.fim<=agora()+6e4); },
+  antigos(l){ return Object.values(S.treinos||{}).filter(t=>SAUDE.serve(t) && !(l.env||{})['t:'+t.id] && t.fim<l.de-864e5).length; },
+  pendente(l){
+    const env=l.env||{}, lote=[], apaga=[], p=SAUDE.p, novo=ts=>l.antigos || ts>=l.de-864e5;      // desde a vespera de quando ligou; os antigos, so se a pessoa pedir
+    if(p.t) Object.values(S.treinos||{}).forEach(t=>{
+      if(!t || !t.id) return; const k='t:'+t.id, v=t.atualizado||t.fim||1;
+      if(t.apagado){ if(env[k]) apaga.push({k:'t', id:t.id}); return; }
+      if(!SAUDE.serve(t) || env[k]===v || (!env[k] && !novo(t.fim))) return;
+      lote.push({k:'t', id:t.id, v, tit:String(t.titulo||'Treino').slice(0,80), ini:t.inicio, fim:t.fim, nota:SAUDE.resumo(t)});
+    });
+    Object.values(S.medidas||{}).forEach(x=>{
+      if(!x || !x.id || /^hc-/.test(x.id)) return;                  // veio de la: nao volta
+      [['p','peso',20,400],['g','gordura',2,75]].forEach(([q,c,mi,ma])=>{
+        if(!p[q]) return; const k=q+':'+x.id, v=x.atualizado||x.data||1, n=Number(x[c]);
+        if(x.apagada || !(n>0)){ if(env[k]) apaga.push({k:q, id:x.id}); return; }
+        if(n<mi || n>ma || env[k]===v || (!env[k] && !novo(x.data))) return;
+        lote.push({k:q, id:x.id, v, em:Math.min(x.data, agora()), n});
+      });
+    });
+    return {lote, apaga};
+  },
+  agenda(ms){ clearTimeout(SAUDE._t); SAUDE._t=setTimeout(()=>{ SAUDE.sincroniza().catch(e=>errAnota(e,'saude-sinc')); }, ms||2500); },
+  async sincroniza(){
+    if(!SAUDE.ligada()) return;
+    if(SAUDE._ocup){ SAUDE._denovo=true; return; }
+    SAUDE._ocup=true;
+    try{
+      for(let i=0; i<60 && SAUDE.ligada(); i++){
+        const q=SAUDE.pendente(SAUDE.l()); if(!q.lote.length && !q.apaga.length) break;
+        const lote=q.lote.slice(0,40), apaga=q.apaga.slice(0,80), r=await SAUDE.pergunta({t:'saude-g', lote, apaga});
+        if(!r || r.erro){
+          if(r && r.erro==='perm') NATIVO.vai({t:'saude?'});
+          else if(++SAUDE._falhas<=3) SAUDE.agenda(20000*SAUDE._falhas);        // tropeco passageiro do Android: tenta de novo daqui a pouco
+          break;
+        }
+        SAUDE._falhas=0;
+        const l=SAUDE.l(), vs={}, feitos=(r.ok||[]).concat(r.ruim||[]); if(!l.on || !feitos.length) break;
+        lote.forEach(o=>{ vs[o.k+':'+o.id]=o.v; }); l.env=l.env||{};
+        // o que la recusou (dado torto) tambem conta como resolvido: so tenta de novo se a pessoa editar
+        feitos.forEach(k=>{ if(vs[k]!=null) l.env[k]=vs[k]; else delete l.env[k]; });
+        LS.set('saude', l);
+      }
+      await SAUDE.medidas();
+    }finally{ SAUDE._ocup=false; if(SAUDE._denovo){ SAUDE._denovo=false; SAUDE.agenda(600); } }
+  },
+  // ---- de la pro ForgeX: peso e gordura, um registro por dia
+  async medidas(){
+    let l=SAUDE.l(); if(!SAUDE.ligada() || !(SAUDE.p.lp || SAUDE.p.lg) || (l.lido && agora()-l.lido<3*60e3)) return;
+    const primeira=!l.lido, r=await SAUDE.pergunta({t:'saude-m', desde:primeira? l.de-30*864e5 : Math.min(l.lido-7*864e5, agora()-864e5)});
+    if(!r || r.erro) return;
+    l=SAUDE.l(); if(!l.on) return; l.lido=agora(); LS.set('saude', l);
+    const n=SAUDE.mescla(r); if(!n.length) return;
+    salva('medidas'); if(UI.telaAtual==='medidas' && !$('#folha').classList.contains('on')) UI.refaz();
+    const u=n.sort((a,b)=>b.data-a.data)[0];
+    UI.toast(n.length>1? n.length+' medições vieram da Conexão Saúde' : [u.peso? u.peso.toLocaleString('pt-BR')+' kg' : '', u.gordura? u.gordura.toLocaleString('pt-BR')+'% de gordura' : ''].filter(Boolean).join(' e ')+' nas suas Medições'+(SAUDE.APPS[u.de]? ' (de '+SAUDE.APPS[u.de]+')' : ''), true);
+  },
+  dia(ts){ const d=new Date(ts), z=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate()); },
+  mescla(r){
+    const dias={}, mao={}, mudou=[];
+    [['p','peso',20,400],['g','gordura',2,75]].forEach(([k,c,mi,ma])=>(r[k]||[]).forEach(([em,v,de])=>{
+      v=Math.round(Number(v)*10)/10; if(!(v>=mi && v<=ma) || !(em>0) || em>agora()+6e4) return;
+      const d=dias[SAUDE.dia(em)]=dias[SAUDE.dia(em)]||{}; if(!d[c] || em>=d[c].em) d[c]={em, v, de};      // pesou mais de uma vez no dia: vale a ultima
+    }));
+    medLista().forEach(x=>{ if(/^hc-/.test(x.id)) return; const o=mao[SAUDE.dia(x.data)]=mao[SAUDE.dia(x.data)]||{}; ['peso','gordura'].forEach(c=>{ if(x[c]!=null) o[c]=1; }); });
+    Object.entries(dias).forEach(([k,o])=>{
+      const id='hc-'+k, ja=S.medidas[id]; if(ja && ja.apagada) return;                    // apagou aqui: nao volta
+      const hc=Object.assign({}, ja && ja.hc), muda={};
+      ['peso','gordura'].forEach(c=>{
+        if(!o[c] || (mao[k]||{})[c]) return;                                              // ja registrou na mao nesse dia: vale o da pessoa
+        if(ja && ja[c]!==hc[c]) return;                                                   // corrigiu ou tirou o que veio: idem
+        if(!ja || ja[c]!==o[c].v) muda[c]=o[c].v;
+      });
+      if(!Object.keys(muda).length) return;
+      const x=Object.assign(ja || {id, data:new Date(k+'T12:00:00').getTime()}, muda, {hc:Object.assign(hc, muda), de:(o.peso||o.gordura).de||'', atualizado:agora()});
+      S.medidas[id]=x; NET.agenda('medidas/'+id, x); mudou.push(x);
+    });
+    return mudou;
+  },
+  // ---- batimentos e calorias do relogio no horario do treino. Ficam so neste aparelho: nao vao pra conta, pro feed nem pra imagem de compartilhar
+  async doTreino(t){
+    const p=SAUDE.p; if(!SAUDE.ligada() || !(p.fc || p.ka || p.kt) || !(t.fim>t.inicio) || t.fim<SAUDE.l().de-30*864e5) return null;
+    const r=await SAUDE.pergunta({t:'saude-t', ini:t.inicio, fim:t.fim}); if(!r || r.erro || !(r.fc || r.ka || r.kt)) return null;
+    const g={q:t.inicio+'-'+t.fim, fc:r.fc||null, k:r.ka||r.kt||0, de:(r.de||[])[0]||''}, c=LS.get('saudeT', null)||{};
+    delete c[t.id]; c[t.id]=g; Object.keys(c).slice(0,-40).forEach(k=>{ delete c[k]; }); LS.set('saudeT', c);
+    return g;
+  },
+  cartaoTreino(t){
+    const lugar=h('div',{id:'sd-treino'}), g=(LS.get('saudeT', null)||{})[t.id], bom=g && g.q===t.inicio+'-'+t.fim? g : null;
+    if(bom && NATIVO.on()) lugar.append(SAUDE.desenha(bom));
+    SAUDE.doTreino(t).then(r=>{ if(r && lugar.isConnected && JSON.stringify(r)!==JSON.stringify(bom)){ lugar.innerHTML=''; lugar.append(SAUDE.desenha(r)); } }).catch(e=>errAnota(e,'saude-treino'));
+    return lugar;
+  },
+  desenha(g){
+    const fc=g.fc, dado=(k,v,u)=>h('div',{}, h('div',{class:'k'},k), h('div',{class:'v'}, v, h('small',{style:'font-size:12px;font-weight:700;color:var(--tx2)'},' '+u)));
+    const c=h('div',{class:'card',id:'sd-cartao'}, h('div',{class:'secao',style:'margin:0 0 8px'}, !fc? 'Calorias' : g.k? 'Batimentos e calorias' : 'Batimentos'),
+      h('div',{class:'stats3'}, fc? dado('Média', String(fc.med), 'bpm') : null, fc? dado('Máxima', String(fc.max), 'bpm') : null, g.k? dado('Calorias', g.k.toLocaleString('pt-BR'), 'kcal') : null));
+    if(fc && (fc.pts||[]).length>=4){
+      const cv=h('canvas',{class:'graf',role:'img','aria-label':'Batimentos durante o treino: média '+fc.med+', máxima '+fc.max}); c.append(cv);
+      requestAnimationFrame(()=>grafLinha(cv, fc.pts.map(([s,v])=>({v, rot:Math.round(s/60)+' min', dica:Math.round(s/60)+' min de treino'})), v=>Math.round(v)+' bpm'));
+    }
+    c.append(h('div',{class:'f12 mut2',style:'margin-top:8px'}, 'Fonte: '+SAUDE.nome(g.de)+' · só neste aparelho'));
+    return c;
+  },
+  // ---- telas
+  linha(){
+    if(!SAUDE.tem()) return null;
+    const on=SAUDE.ligada();
+    return h('button',{class:'menu-op',id:'cfg-saude',onclick:()=>SAUDE.folha()},
+      h('div',{class:'esp',style:'text-align:left'},'Conexão Saúde', h('div',{class:'f12 mut2',style:'margin-top:2px;line-height:1.5'},'Seus treinos nos outros apps de saúde, o peso da balança e os batimentos do relógio aqui.')),
+      h('span',{class:'chip'+(on?' on':'')}, on? 'Ligada' : 'Ligar'));
+  },
+  convite(){      // nas Medicoes, enquanto nao ligou
+    if(!SAUDE.tem() || SAUDE.ligada()) return null;
+    return h('button',{class:'menu-op',id:'med-saude',style:'margin-bottom:12px',onclick:()=>SAUDE.folha()},
+      h('div',{class:'esp',style:'text-align:left'},'Trazer o peso da balança', h('div',{class:'f12 mut2',style:'margin-top:2px'},'Pela Conexão Saúde do Android')), h('span',{class:'chip'},'Ligar'));
+  },
+  folha(){
+    const l=SAUDE.l(), on=SAUDE.ligada(), p=SAUDE.p;
+    const item=(tit, txt, ok)=>h('div',{style:'display:flex;gap:12px;align-items:flex-start;padding:10px 2px'},
+      h('div',{class:'esp'}, h('div',{class:'b700',style:'font-size:15px'},tit), h('div',{class:'f13 mut',style:'margin-top:2px;line-height:1.55'},txt)),
+      on? h('span',{class:'chip'+(ok?' on':'')}, ok? 'Ligado' : 'Não liberado') : null);
+    const itens=[
+      item('Treinos','Cada treino que você termina aparece nos seus outros apps de saúde.', p.t),
+      item('Peso e gordura corporal','O que a balança mede entra nas suas Medições, e o que você registra aqui vai pra lá.', p.p||p.g||p.lp||p.lg),
+      item('Batimentos e calorias','O que o relógio mediu durante o treino aparece no detalhe dele. Fica só neste celular.', p.fc||p.ka||p.kt)];
+    const politica=h('a',{href:'privacidade.html#saude-android',target:'_blank',class:'legal-link',style:'display:block;text-align:center;color:var(--brand2);padding:12px 0 2px;font-size:13px'},'Como o ForgeX usa esses dados');
+    if(!on){
+      const instala=SAUDE.st==='instalar';
+      UI.folha('Conexão Saúde',[
+        h('div',{class:'f14 mut',style:'padding:2px 2px 6px;line-height:1.65'},'É por ela que os apps de saúde do Android conversam, como Samsung Health, Google Fit e o app da sua balança ou do seu relógio.'),
+        ...itens,
+        h('div',{class:'f13 mut2',style:'padding:8px 2px 14px;line-height:1.6'}, instala? 'Neste Android ela é um app à parte, do Google. Instale e volte aqui pra ligar.' : 'Na próxima tela o Android pergunta o que você quer liberar. Dá pra mudar quando quiser.'),
+        h('button',{class:'btn btn-p',onclick:()=>{ UI.fechaFolha(); SAUDE._pediu=agora(); NATIVO.pede('saude'); }}, instala? 'Instalar' : 'Continuar'),
+        politica]);
+      return;
+    }
+    const n=l.antigos? 0 : SAUDE.antigos(l);
+    UI.folha('Conexão Saúde',[...itens, h('div',{style:'height:8px'}),
+      n && p.t? h('button',{class:'btn',style:'margin-bottom:8px',onclick:()=>{ const q=SAUDE.l(); q.antigos=1; LS.set('saude', q); UI.fechaFolha(); UI.toast(n===1? 'Enviando 1 treino antigo' : 'Enviando '+n+' treinos antigos', true); SAUDE.agenda(200); }}, n===1? 'Enviar também 1 treino antigo' : 'Enviar também os '+n+' treinos antigos') : null,
+      h('button',{class:'btn',style:'margin-bottom:8px',onclick:()=>{ UI.fechaFolha(); NATIVO.pede('saude-ajustes'); }},'Mudar o que está liberado'),
+      h('button',{class:'btn btn-err',onclick:()=>{ const q=SAUDE.l(); q.on=0; LS.set('saude', q); SAUDE.pergunta({t:'saude-sai'}); UI.fechaFolha(); UI.refaz(); UI.toast('Conexão Saúde desligada. O que já foi enviado continua lá.', true); }},'Desligar'),
+      politica]);
+  }
+};
+
 const DESC = {
   fim:0, total:0, intervalo:null, exNome:'', prox:null,
+  // ---- app Android: a contagem na tela bloqueada e o aviso do fim sao da parte nativa ----
+  // nid: numero deste descanso; nat: o app confirmou que esta cuidando; _perg: voltou pra tela e espera o app contar o que houve
+  // _surdo: deixou de responder; _tocou: ja avisou por la; _la: mandou contagem pra la
+  nid:null, nat:false, _nt:0, _perg:0, _surdo:false, _tocou:false, _la:false, det:null,
   // ---- aviso pelo servidor (Function pushDescanso) ----
   // O iPhone congela o app quando ele sai da tela, e o cronometro para junto.
   // Por isso o fim do descanso e' entregue ao servidor, que manda a
@@ -2655,6 +2957,64 @@ const DESC = {
   async checaServidor(){
     const v = await NET.get('/config/pushDescanso');
     DESC.remotoOn = (v===true);
+  },
+  // quem avisa o fim com o app fora da tela: a parte nativa (Android), o servidor ou o aviso local, nesta ordem
+  avisa(){
+    if(!NATIVO.podeDesc()){ DESC.nat=false; DESC.nid=null; DESC.agenda(); return; }
+    const novo=!DESC.nid; if(novo){ DESC.nid=uid(); DESC.nat=false; }
+    const id=DESC.nid;
+    if(!NATIVO.vai(DESC.recado())){ DESC.nid=null; DESC.agenda(); return; }
+    DESC._la=true;                                             // pode haver contagem la: cancelar aqui cancela la tambem
+    if(DESC.nat && !DESC._surdo) return;                       // ja estava com ele: foi so um ajuste de tempo
+    clearTimeout(DESC._nt); DESC._nt=setTimeout(()=>{ if(DESC.nid===id && DESC.fim && (!DESC.nat || DESC._surdo)){ DESC.nat=false; DESC.nid=null; DESC.agenda(); NATIVO.vai({t:'surdo'}); } }, 500);
+  },
+  recado(){
+    const d=DESC.det||{}, outro=!!(DESC.prox && DESC.prox.tipo==='exercicio'), nome=d.nome || (outro? DESC.prox.nome : DESC.exNome) || '';
+    const junta=(...q)=>q.filter(Boolean).join(' · ');
+    return {t:'desc', id:DESC.nid, resta:Math.round(DESC.fim-agora()), total:Math.round(DESC.total),
+      tit: outro || !nome? 'Descanso' : 'Descanso · '+nome,
+      sub: outro? junta('Próximo: '+(nome||'outro exercício'), d.alvo) : (junta(d.serie && 'Série '+d.serie, d.alvo) || 'Bora pra próxima série'),
+      av: outro? junta('Próximo: '+(nome||'outro exercício'), d.alvo) : (junta(nome, d.serie && 'série '+d.serie, d.alvo) || DESC.msg()),
+      ex: nome, m: [d.serie && [d.serie,'Série'], d.carga? [d.carga,'Carga'] : (d.reps && [d.reps,'Reps'])].filter(Boolean),
+      som:S.cfg.som!==false, vibra:S.cfg.vibra!==false, x:{ex:DESC.exNome, prox:DESC.prox, det:DESC.det}};
+  },
+  // a proxima serie em numeros, pro recado do app: "3 de 4", "80 kg", "8"
+  detalhe(prox){
+    try{
+      const e=prox && prox.ex; if(!e) return null;
+      const x=BIB.ex(e.exId), si=(e.series||[]).findIndex(q=>q && !q.ok); if(si<0) return {nome:x.n};
+      const q=e.series[si], valem=e.series.filter(z=>z.tipo!=='W'), R=ATIVO.ref(e, si);
+      const kg=(q.kg!=='' && q.kg!=null)? q.kg : R.kg, reps=(q.reps!=='' && q.reps!=null)? q.reps : R.reps;
+      const carga=(x.t==='peso_reps' && Number(kg)>0)? String(fmtPeso(kg, unEx(e))).replace('.',',')+' '+unEx(e) : '';
+      const rp=!Number(reps)? '' : (x.t==='tempo'? fmtTempoCampo(reps) : String(reps));
+      return {nome:x.n, serie:q.tipo==='W'? 'de aquecimento' : (valem.indexOf(q)+1)+' de '+valem.length, carga, reps:rp,
+        alvo: carga? carga+(rp? ' × '+rp : '') : (rp? rp+(x.t==='tempo'? '' : ' reps') : '')};
+    }catch(e){ errAnota(e,'desc-detalhe'); return null; }
+  },
+  nativoOk(m){
+    if(!m || m.id!==DESC.nid) return;
+    clearTimeout(DESC._nt); DESC._surdo=false;
+    if(m.ok){ const tarde=!!DESC.rid; DESC.nat=true; if(tarde) DESC.desagenda(); }       // confirmou depois da espera: o servidor nao precisa mais
+    else { DESC.nat=false; DESC.nid=null; if(DESC.fim && !DESC.rid) DESC.agenda(); }
+  },
+  // o app contou o que aconteceu com o descanso fora daqui (botoes da tela bloqueada, fim, notificacao dispensada)
+  doNativo(e){
+    const esperava=DESC._perg; clearTimeout(DESC._perg); DESC._perg=0; DESC._surdo=false;
+    if(!DESC.fim) return;
+    if(e && e.id===DESC.nid){
+      if(e.estado==='pulado'){ DESC.para(false); return; }
+      if(e.estado==='oculto'){ DESC.nat=false; DESC.nid=null; if(DESC.fim-agora()>3000) DESC.agenda(); }
+      else if(Math.abs((Number(e.fim)||0)-DESC.fim)>300 && e.fim){ DESC.fim=Number(e.fim); DESC.total=Math.max(1, Number(e.total)||DESC.total); }
+      if(e.estado==='fim') DESC._tocou=true;                  // o celular ja avisou: aqui so o recado escrito
+    }
+    if(esperava || !document.hidden) DESC.tic();
+  },
+  retoma(e){
+    const x=e.x||{};
+    DESC.nid=e.id; DESC.nat=true; DESC._tocou=false; DESC.total=Math.max(1, Number(e.total)||1); DESC.fim=Number(e.fim);
+    DESC.exNome=x.ex||''; DESC.prox=x.prox||null; DESC.det=x.det||null;
+    $('#timerbar').classList.add('on'); DESC.tic();
+    clearInterval(DESC.intervalo); DESC.intervalo=setInterval(DESC.tic, 250);
   },
   agenda(){
     DESC.agendado=false;
@@ -2691,17 +3051,19 @@ const DESC = {
     if(seg<=0) return;
     DESC.total=seg; DESC.fim=agora()+seg*1000; DESC.exNome=exNome||'';
     DESC.prox = prox? {tipo:prox.tipo, nome:((prox.ex && BIB.porId[prox.ex.exId])||{}).n || ''} : null;
+    DESC.det = DESC.detalhe(prox); DESC.nid=null; DESC.nat=false; DESC._tocou=false;
     $('#timerbar').classList.add('on'); DESC.tic();
     clearInterval(DESC.intervalo); DESC.intervalo=setInterval(DESC.tic, 250);
-    clearTimeout(DESC._deb); DESC.agenda();
+    clearTimeout(DESC._deb); DESC.avisa();
   },
   ajusta(d){
     DESC.fim+=d*1000; DESC.total=Math.max(1,DESC.total+d); DESC.tic();
+    if(DESC.nat && DESC.fim){ DESC.avisa(); return; }           // a contagem da tela bloqueada anda junto
     // varios toques seguidos no +15 viram UMA escrita so
     if(DESC.rid){ clearTimeout(DESC._deb); DESC._deb=setTimeout(()=>DESC.agenda(), 700); }
   },
   async notifica(){
-    if(DESC.agendado) return;          // o servidor ja vai mandar (e vibrar)
+    if(DESC.agendado || DESC.nat) return;          // o servidor (ou o app Android) ja vai mandar, e vibrar
     const visivel = document.visibilityState==='visible';
     const temVibra = (typeof navigator.vibrate==='function');
     // Android vibra de verdade, entao com o app na tela o banner sobra.
@@ -2717,7 +3079,7 @@ const DESC = {
       antigas.forEach(n=>n.close());
       reg.showNotification('Descanso concluído 💪', {
         body: DESC.msg(),
-        icon:'icon-192.png', badge:'icon-192.png', tag:'forgex-descanso',
+        icon:'icon-192.png', badge:'badge-96.png', tag:'forgex-descanso',
         vibrate:[160,90,160,90,300], renotify:true, silent:false, data:{ url:'./' }
       });
       if(visivel){
@@ -2733,12 +3095,24 @@ const DESC = {
     // Pular, concluir ou descartar: cancela no servidor. No fim natural o
     // aviso ja esta a caminho, entao nao mexe.
     if(cancela!==false) DESC.desagenda();
+    if(cancela!==false && DESC._la) NATIVO.vai({t:'desc-x'});
+    if(cancela!==false) DESC._la=false;
+    clearTimeout(DESC._nt);
+  },
+  // voltou pra tela: antes de decidir qualquer coisa, pergunta ao app Android (a pessoa pode ter mexido no tempo por la)
+  pergunta(){
+    if(!DESC.fim || !DESC.nat || !NATIVO.vai({t:'desc?'})) return false;
+    clearTimeout(DESC._perg); DESC._perg=setTimeout(()=>{ DESC._perg=0; DESC._surdo=true; NATIVO.vai({t:'surdo'}); DESC.tic(); }, 700);   // nao respondeu: segue por aqui
+    return true;
   },
   tic(){
+    if(!DESC.fim) return;
     const resta=(DESC.fim-agora())/1000;
     if(resta<=0){
-      const atraso=-resta; DESC.para(false);
-      if(atraso<=5){ SOM.fimDescanso();
+      if(DESC.nat && (document.hidden || DESC._perg)) return;   // fora da tela quem encerra e' o app Android
+      const atraso=-resta, tocou=DESC._tocou, tinha=DESC.nat; DESC.para(false);
+      if(tinha) NATIVO.vai({t:'desc-x'});                       // acabou com o app aberto: some com a contagem e com o aviso de la
+      if(atraso<=5 && !tocou){ SOM.fimDescanso();
         const p=DESC.prox;
         UI.toast(p && p.tipo==='exercicio' && p.nome? 'Descanso concluído · próximo: '+p.nome : 'Descanso concluído · bora pra próxima série'); }
       else UI.toast('Seu descanso acabou há '+(atraso<90? Math.round(atraso)+'s' : Math.round(atraso/60)+' min'));
@@ -2752,7 +3126,7 @@ $('#tb-m15').addEventListener('click',()=>DESC.ajusta(-15));
 $('#tb-p15').addEventListener('click',()=>DESC.ajusta(15));
 $('#tb-pular').addEventListener('click',()=>DESC.para());
 document.addEventListener('visibilitychange', ()=>{
-  if(!document.hidden && DESC.fim) DESC.tic();
+  if(!document.hidden && DESC.fim && !DESC.pergunta()) DESC.tic();
   // saindo do app: garante que o que esta aqui subiu, sem esperar o atraso
   if(document.hidden && S.ativo){ try{ SYNCATIVO.sobeJa(); }catch(e){ errAnota(e,'L2407') } }
 });
@@ -3520,6 +3894,17 @@ const ATIVO = {
     CORE.marcaEstreias(S.ativo);
     salva('ativo'); try{ SYNCATIVO.sobeJa(); }catch(e){ errAnota(e,'L3171') }
     UI.pilha=[]; UI.vai('ativo',null,false);
+    setTimeout(()=>{ try{ if(S.ativo) NATIVO.convida(); }catch(e){ errAnota(e,'nativo-convite') } }, 900);
+  },
+  // toque em "Comecar" no widget do Android: o endereco chega com #comecar=<ficha>, com o app aberto ou nao
+  doWidget(){
+    const m=/^#comecar=([\w-]{1,80})$/.exec(location.hash); if(!m) return false;
+    history.replaceState(null, '', location.pathname+location.search);
+    if(!S.perfil || !S.perfil.nome || !TERMOS.aceitou()) return false;
+    UI.fechaFolha();
+    const r=S.rotinas[m[1]];
+    if(S.ativo || (r && !r.apagada)) ATIVO.comeca(r? r.id : null); else UI.vai('treino');
+    return true;
   },
   // Referencia de cada serie (o que a caixa sugere e o ✓ assume se ficar vazia):
   // 1) o que a pessoa fez nessa serie da ultima vez; 2) a carga-alvo da ficha, SE plausivel (ate 25% acima da
@@ -4991,6 +5376,16 @@ const NOVIDADES = {
   // historico (v11.48): cada versao com novidade entra no TOPO desta lista e fica empilhada no sino.
   // A folha que abre sozinha continua sendo so a do V acima (subir o V e' decisao a parte).
   HIST: [
+    {id:'11.51', ts:new Date(2026,11,27,9).getTime(), so:()=>SAUDE.tem(), tit:'Relógio e balança no ForgeX', itens:[
+      ['\u2764\ufe0f','Batimentos e calorias','O que o seu relógio mediu durante o treino aparece no detalhe dele. Fica só no seu celular.'],
+      ['\u2696\ufe0f','Peso da balança','O peso e a gordura medidos em outro app entram sozinhos nas suas Medições.'],
+      ['\ud83c\udfcb\ufe0f','Seus treinos nos outros apps','Cada treino terminado vai pra Conexão Saúde do Android, e de lá pro Samsung Health, Google Fit e outros.']],
+     acao:{txt:'Ligar a Conexão Saúde', fn:()=>SAUDE.folha()}},
+    {id:'11.50', ts:new Date(2026,11,25,9).getTime(), so:()=>NATIVO.on(), tit:'Descanso na tela bloqueada, widget e Google', itens:[
+      ['\u23f1\ufe0f','Descanso na tela bloqueada','A contagem aparece com o celular bloqueado, com −15, +15 e pular, e ele avisa na hora da próxima série.'],
+      ['\ud83d\udcc5','Widget da semana','Os dias que você treinou, sua sequência e o próximo treino, direto na tela inicial. Pra colocar: Ajustes, No seu Android.'],
+      ['\ud83d\udd11','Entrar com o Google','Um toque, sem senha pra lembrar. Já tem conta? Ligue o seu Google em Ajustes, Conta: seus treinos continuam no lugar.']],
+     acao:{txt:'Abrir os Ajustes', fn:()=>UI.vai('config')}},
     {id:'11.49', ts:new Date(2026,11,21,20).getTime(), tit:'Comentários de cara nova', itens:[
       ['\ud83d\udcac','Comentários mais vivos','Balões com a foto de quem comentou, selo de autor, respostas e reações rápidas. O que a galera escreve aparece na hora.'],
       ['\ud83d\udd14','Siga a conversa','Comentou num treino? Você recebe aviso quando alguém comentar depois. Pra silenciar uma conversa, toque no sininho dela.'],
@@ -5093,6 +5488,7 @@ function diagnostico(){
       +(window.visualViewport? (' · visivel '+Math.round(visualViewport.width)+'x'+Math.round(visualViewport.height)
         +' · sobra '+Math.round(Math.max(0,window.innerHeight-visualViewport.height-visualViewport.offsetTop))+'px'
         +(PRESO.sinal()? ' <<< TELA PRESA NO TECLADO':'')) : ''),
+    'App Android: '+(NATIVO.on()? (NATIVO.info.app||'?')+' · api '+NATIVO.info.api+' · avisos '+NATIVO.info.notif+' · widget '+NATIVO.info.widget+' · descanso '+(DESC.nat?'nativo':'site')+' · saude '+(SAUDE.st||'nao')+(SAUDE.l().on?' ligada ':' ')+Object.keys(SAUDE.p).filter(k=>SAUDE.p[k]).join(',') : 'sem ponte'),
     'Tela presa: '+(ROLA.alvo? 'contida agora · ' : '')+(()=>{ try{ return JSON.parse(localStorage.getItem('tg_preso')||'[]').join(' | ')||'nunca'; }catch(_x){ return 'nunca'; } })(),
     'Fila: '+(S.fila||[]).length+' pendente(s)'+((S.fila||[]).length? ' · 1º: '+S.fila[0].path : ''),
     'Treino ativo: '+(S.ativo? (S.ativo.titulo+' · estreias: '+JSON.stringify(S.ativo._estr||{})) : 'nenhum'),
@@ -5410,11 +5806,12 @@ TELAS.treinoDet = function({id}){
     h('button',{class:'btn btn-mini',style:'width:38px','aria-label':'Mais opções do treino '+t.titulo,onclick:menu},'⋯'));
   const m=$('#main'); m.innerHTML='';
   m.appendChild(h('div',{class:'card'},h('div',{class:'linha'},
-    h('div',{class:'stats3',style:'flex:1'},
+    h('div',{class:'stats3 td-stats',style:'flex:1'},
       h('button',{style:'background:none;border:none;text-align:left;padding:0;overflow:hidden',onclick:()=>editaTempoTreino(t)},h('div',{class:'k'},'Tempo ✎'),h('div',{class:'v'},CORE.fmtDur((t.fim-t.inicio)/1000))),
       h('div',{},h('div',{class:'k'},'Volume'),h('div',{class:'v'},CORE.fmtKg(t.volume)+' kg')),
       h('div',{},h('div',{class:'k'},'Recordes'),h('div',{class:'v'},(t.recordes||0)+' 🥇'))),
     h('span',{style:'cursor:pointer','aria-label':'Ver distribuição muscular',onclick:()=>distMuscularFolha(t)}, corpoSVG(gruposDoTreino(t), 92)))));
+  if(NATIVO.on()) m.appendChild(SAUDE.cartaoTreino(t));
   const trocaAcad=()=>{
     ACAD.folha(t.academia||null, a=>{
       if(a && a.n) t.academia=a; else delete t.academia;
@@ -7284,6 +7681,7 @@ TELAS.config = function(){
       S.perfil.user
         ? h('button',{class:'menu-op',onclick:()=>USERNAME.folha()},'Nome de usuário', h('span',{class:'esp'}), h('span',{class:'f13 mut2'},'@'+S.perfil.user))
         : h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:()=>USERNAME.folha(()=>UI.refaz())},'Definir nome de usuário (para o feed)'),
+      ...GOOGLE.linhas(),
       h('button',{class:'menu-op',onclick:function(){ const ligado=S.cfg.feedPub!==false; S.cfg.feedPub=!ligado; salvaCfg(); this.querySelector('.chip').textContent=S.cfg.feedPub?'Ligado':'Desligado'; this.querySelector('.chip').classList.toggle('on',!!S.cfg.feedPub); }},
         'Publicar novos treinos no feed', h('span',{class:'esp'}), h('span',{class:'chip'+(S.cfg.feedPub!==false?' on':'')},S.cfg.feedPub!==false?'Ligado':'Desligado')),
       h('div',{class:'f12 mut2',style:'margin:-2px 2px 6px;line-height:1.5'},'Isso define o padrão dos próximos treinos. No histórico, use Mais opções para publicar ou remover um treino específico.'),
@@ -7323,6 +7721,7 @@ TELAS.config = function(){
   } else {
     cardConta.append(
       h('div',{class:'f13 mut',style:'line-height:1.6;margin-bottom:10px'},'Sua conta anônima vive só neste aparelho. Com e-mail, você entra de qualquer lugar, não perde nada se trocar de celular e libera o feed com amigos.'),
+      GOOGLE.pode()? h('div',{style:'margin-bottom:8px'}, GOOGLE.botao('Continuar com o Google', ()=>GOOGLE.vai('entrar'))) : null,
       h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:CONTA.folhaCriar},'Criar conta com e-mail'),
       h('button',{class:'btn',style:'margin-bottom:8px',onclick:CONTA.folhaEntrar},'Entrar em uma conta'),
       h('button',{class:'menu-op perigo',onclick:()=>CONTA.apagar()},'Apagar meus dados e esta conta'));
@@ -7344,8 +7743,9 @@ TELAS.config = function(){
       if(on) TELA.pega(); else TELA.solta();
     }}, 'Manter tela acesa no treino', h('span',{class:'esp'}),
     h('span',{class:'chip'+(S.cfg.telaAcesa!==false?' on':'')}, S.cfg.telaAcesa!==false?'Ligado':'Desligado'));
+  const cAnd=NATIVO.cartao(); if(cAnd) m.appendChild(cAnd);
   m.appendChild(h('div',{class:'card'}, sw('Som do timer','som'), sw('Vibração','vibra'), swTela,
-    h('div',{class:'f12 mut2',style:'line-height:1.5;margin-top:6px;padding:0 4px'},
+    NATIVO.podeDesc()? null : h('div',{class:'f12 mut2',style:'line-height:1.5;margin-top:6px;padding:0 4px'},
       'Se a tela apagar ou você sair do app, o iPhone pausa o ForgeX e o aviso do descanso não chega na hora. Com a tela acesa ele continua contando.')));
 
   m.appendChild(h('div',{class:'card'},
@@ -9209,6 +9609,7 @@ TELAS.medidas = function(){
     }
     m.appendChild(card);
   })();
+  const cSaude=SAUDE.convite(); if(cSaude) m.appendChild(cSaude);
   const lst=medLista();
   const pesos=lst.filter(x=>x.peso!=null);
   if(pesos.length){
@@ -9284,6 +9685,7 @@ const MED = {
       h('div',{class:'f13 mut',style:'margin-bottom:6px'},'Data'), dataInp,
       outros.length? h('div',{class:'f12 mut2',style:'margin-top:6px;line-height:1.5'},
         'A data vale para as '+(outros.length+1)+' medidas desse registro.') : null,
+      x.de? h('div',{class:'f12 mut2',style:'margin-top:6px;line-height:1.5'},'Veio de: '+SAUDE.nome(x.de)+'. Se você corrigir ou apagar, vale o seu.') : null,
       h('div',{style:'height:14px'}),
       h('button',{class:'btn btn-p',onclick:()=>{
         const bruto=String(valInp.value).trim().replace(',','.');
@@ -13447,6 +13849,202 @@ TELAS.explorar = function(){
 };
 
 /* ---------- CONTA (e-mail) ---------- */
+/* ---------- entrar com o Google ----------
+   Vai pra pagina do Google e volta pro app com um bilhete assinado (id_token), que o Firebase confere. Nada de script do
+   Google dentro do app. A conta e' a mesma de antes: ligar o Google numa conta que ja existe nao muda o numero dela, entao
+   treinos, amigos e nome de usuario continuam no lugar. */
+const GOOGLE = {
+  CLI:'614727735456-dd5b59p5235nv0dc14tp72m5bkor1f0n.apps.googleusercontent.com',
+  LOGO:'<svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="flex-shrink:0"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+  volta(){ return location.origin+location.pathname.replace(/index\.html$/,''); },     // tem que bater com o cadastro no Google
+  // so no endereco cadastrado. No iPhone instalado, por enquanto, so pro dono do app testar (a volta do Google pro app
+  // instalado depende do iOS); as outras pessoas do iPhone entram com e-mail e senha
+  pode(){
+    if(!window.__gooTeste && GOOGLE.volta()!=='https://chrismello0211.github.io/treino-gym/') return false;
+    return !IOS_APP || !!(S.perfil && S.perfil.user==='chris_mello');
+  },
+  botao(txt, fn){ return h('button',{class:'btn bt-goo',onclick:fn, html:GOOGLE.LOGO+'<span>'+txt+'</span>'}); },
+  // ---- ida. O Google recebe o resumo (SHA-256) do numero sorteado e devolve dentro do bilhete; o numero original so vai pro
+  // Firebase, que confere os dois. "alvo" = {sub, email}: segunda ida pra mesma conta (cada bilhete so vale uma vez)
+  async vai(modo, alvo){
+    if(!navigator.onLine){ UI.toast('Sem conexão agora'); return; }
+    const hex=b=>Array.from(b, x=>('0'+x.toString(16)).slice(-2)).join(''), sorteia=()=>hex(crypto.getRandomValues(new Uint8Array(20)));
+    const st=sorteia(), nonce=sorteia(); let resumo;
+    try{ resumo=hex(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)))); }
+    catch(e){ errAnota(e,'goo-resumo'); UI.toast('Este navegador não consegue entrar com o Google. Use e-mail e senha.'); return; }
+    if(!LS.set('goo', {st, nonce, resumo, modo, sub:(alvo&&alvo.sub)||'', ts:agora()})){ UI.toast('Sem espaço neste aparelho pra concluir a entrada'); return; }
+    GOOGLE._abre('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams(Object.assign({client_id:GOOGLE.CLI, redirect_uri:GOOGLE.volta(),
+      response_type:'id_token', scope:'openid email profile', nonce:resumo, state:st}, alvo&&alvo.email? {login_hint:alvo.email} : {prompt:'select_account'})));
+  },
+  _abre(u){ location.href=u; },
+  // ---- volta: o endereco chega com #state=...&id_token=... (ou #error=...). Le uma vez so e limpa.
+  chegou(){
+    const hh=location.hash;
+    if(!/(^#|&)state=/.test(hh) || !/(^#|&)(id_token|error)=/.test(hh)) return null;
+    history.replaceState(null, '', location.pathname+location.search);
+    const q=new URLSearchParams(hh.slice(1)), g=LS.get('goo', null);
+    try{ localStorage.removeItem('tg_goo'); }catch(e){ errAnota(e,'goo-limpa') }
+    if(!g || q.get('state')!==g.st || agora()-g.ts>20*60e3) return {erro:'A entrada com o Google expirou. Tente de novo.'};
+    if(q.get('error')) return {erro: q.get('error')==='access_denied'? 'Entrada com o Google cancelada.' : 'O Google não concluiu a entrada. Tente de novo.', modo:g.modo};
+    const tok=q.get('id_token'), c=GOOGLE.le(tok);
+    if(!c || !g.resumo || c.nonce!==g.resumo || c.aud!==GOOGLE.CLI) return {erro:'Não foi possível conferir a resposta do Google. Tente de novo.'};
+    // a troca de conta foi confirmada pra um Google; se voltou outro, comeca do comeco (e pergunta de novo)
+    return {tok, nonce:g.nonce, sub:c.sub||'', modo:g.modo==='trocar' && c.sub!==g.sub? 'entrar' : g.modo, email:c.email||'', nome:String(c.given_name||c.name||'').trim().slice(0,40)};
+  },
+  le(t){ try{ const b=String(t).split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return JSON.parse(decodeURIComponent(Array.from(atob(b), x=>'%'+('0'+x.charCodeAt(0).toString(16)).slice(-2)).join(''))); }catch(e){ return null; } },
+  // ---- Firebase confere o bilhete. Com "ligarEm" ele liga o Google a conta aberta; sem, entra na conta dona desse Google
+  async firebase(b, ligarEm){
+    const r=await NET.fetchT('https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key='+FB.key,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({postBody:'id_token='+b.tok+'&providerId=google.com&nonce='+b.nonce, requestUri:GOOGLE.volta(), returnSecureToken:true, returnIdpCredential:true}, ligarEm? {idToken:ligarEm} : {}))}, 20000);
+    const d=await r.json().catch(()=>({}));
+    const c=(d.error&&d.error.message)||d.errorMessage||'';
+    if(r.ok && !c && d.needConfirmation) return {confirma:true};
+    if(!r.ok || c || !d.localId || !d.idToken){
+      if(/FEDERATED_USER_ID_ALREADY_LINKED|EMAIL_EXISTS/.test(c)) return {outra:true};       // esse Google (ou esse e-mail) ja e' de outra conta
+      throw new Error(/OPERATION_NOT_ALLOWED/.test(c)? 'A entrada com o Google está desligada no momento.' : /NONCE/.test(c)? 'A entrada com o Google expirou. Tente de novo.' : /TOKEN_EXPIRED|INVALID_ID_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(c)? 'Sessão expirada. Feche e reabra o app e tente de novo.' : 'Não foi possível entrar com o Google agora. Tente de novo.');
+    }
+    return {uid:d.localId, novo:!!d.isNewUser, email:d.email||'', auth:{uid:d.localId, refreshToken:d.refreshToken, idToken:d.idToken, exp:Date.now()+((+d.expiresIn||3600)-300)*1000, email:d.email||''}};
+  },
+  // de que jeitos esta conta entra: ['password','google.com']
+  async jeitos(){
+    const tk=await NET.token(); if(!tk) return null;
+    try{
+      const r=await NET.fetchT('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:tk})},12000);
+      if(!r.ok) return null;
+      const u=((await r.json()).users||[])[0]; if(!u) return null;
+      const l=(u.providerUserInfo||[]).map(p=>p.providerId).filter(Boolean);
+      if(S.auth){ S.auth.prov=l; salva('auth'); }
+      return l;
+    }catch(e){ return null; }
+  },
+  soGoogle(){ const l=S.auth && S.auth.prov; return Array.isArray(l)? (l.includes('google.com') && !l.includes('password')) : !!(S.perfil && S.perfil.prov==='google'); },
+  temGoogle(){ const l=S.auth && S.auth.prov; return Array.isArray(l)? l.includes('google.com') : !!(S.perfil && S.perfil.prov==='google'); },
+  // ---- o que fazer com o bilhete
+  async termina(r){
+    if(r.erro){ setTimeout(()=>UI.toast(r.erro, true), 600); return; }
+    if(r.modo==='apagar' || r.modo==='senha') return GOOGLE.confirmou(r);
+    GOOGLE.espera('Entrando com o Google…');
+    try{
+      const usando=!!(S.perfil && S.perfil.nome);
+      if(usando && r.modo!=='trocar'){
+        if(!S.auth) await NET.signup().catch(()=>{ throw new Error('Sem conexão. Tente de novo.'); });      // tem treino aqui mas a conta de fundo ainda nao nasceu
+        const tk=await NET.token(); if(!tk) throw new Error('Sem conexão. Tente de novo.');
+        const tinhaEmail=!!S.perfil.email, d=await GOOGLE.firebase(r, tk);
+        if(!d.outra && !d.confirma){ await GOOGLE.ligou(d, tinhaEmail); return; }
+        if(tinhaEmail) throw new Error('Esse Google já está em outra conta do ForgeX. Saia desta conta pra entrar com ele.');
+        // aparelho com conta sem login: entrar na conta do Google troca os dados daqui
+        const n=Object.values(S.treinos||{}).filter(t=>t && !t.apagado).length;
+        GOOGLE.pergunta(r, n); return;
+      }
+      await GOOGLE.entra(r);
+    }catch(e){ GOOGLE.falhou(e); }
+  },
+  espera(txt){ UI.folha(txt,[h('div',{style:'display:flex;justify-content:center;padding:22px 0 30px'}, h('div',{class:'goo-gira',role:'status','aria-label':txt}))],null,null,{obrigatoria:true}); },
+  falhou(e){ UI.fechaFolha(true); if(!UI.telaAtual) UI.vai(S.perfil&&S.perfil.nome? (S.ativo?'ativo':'inicio') : 'boasVindas',null,false); UI.toast((e&&e.message)||'Não foi possível entrar com o Google agora.', true); },
+  // a conta daqui (com ou sem e-mail) ganhou o Google: mesmo numero de conta, nada sai do lugar
+  async ligou(d, tinhaEmail){
+    if(d.uid!==S.auth.uid) throw new Error('Não foi possível confirmar esta conta.');
+    S.auth=d.auth; salva('auth');
+    if(!tinhaEmail){ S.perfil.email=d.email; S.perfil.prov='google'; S.perfil.atualizado=agora(); salva('perfil'); NET.agenda('app/perfil',S.perfil); }
+    await GOOGLE.jeitos();
+    UI.fechaFolha(true); UI.refaz();
+    UI.toast(tinhaEmail? 'Google ligado à sua conta ✓' : 'Conta criada com o Google ✓', true);
+    if(!tinhaEmail && !S.perfil.user) setTimeout(()=>GOOGLE.pedeUsuario(d.email), 900);
+  },
+  pergunta(r, n){
+    UI.folha('Esse Google já tem conta',[
+      h('div',{class:'f14 mut',style:'padding:4px 2px 14px;line-height:1.7'}, 'Já existe uma conta no ForgeX com '+(r.email||'esse Google')+'. Ao entrar nela, este aparelho passa a mostrar os treinos de lá.'
+        +(n? ' '+(n===1? 'O treino registrado aqui sem login não vai' : 'Os '+n+' treinos registrados aqui sem login não vão')+' junto.' : '')),
+      h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:()=>GOOGLE.vai('trocar', r)},'Entrar nessa conta'),
+      h('button',{class:'btn',onclick:()=>UI.fechaFolha(true)},'Continuar como estou')],null,null,{obrigatoria:true});
+  },
+  // entra na conta dona do Google (ou cria uma)
+  async entra(r){
+    const d=await GOOGLE.firebase(r);
+    if(d.confirma) throw new Error('Esse e-mail já tem conta com senha. Entre com a senha e ligue o Google em Ajustes, Conta.');
+    if(d.outra) throw new Error('Não foi possível entrar com o Google agora. Tente de novo.');
+    const snap=CONTA.snapshotLocal(); let mexeu=false;
+    try{
+      const troca=!S.auth || S.auth.uid!==d.uid;
+      if(S.auth && S.auth.uid && troca && PUSHDEV.tok()){ try{ await NET.putD('/usuarios/'+S.auth.uid+'/fcm/'+PUSHDEV.tok(), null); }catch(e){ errAnota(e,'goo-fcm') } }
+      if(troca){ mexeu=true; CONTA.wipeLocal(); }
+      S.auth=d.auth; salva('auth'); mexeu=true;
+      if(d.novo){
+        S.perfil={nome:r.nome||'Atleta', criado:agora(), atualizado:agora(), email:d.email, prov:'google'}; salva('perfil');
+        TERMOS.marca(); NET.agenda('app/perfil',S.perfil);
+        await GOOGLE.jeitos();
+        UI.fechaFolha(true); UI.pilha=[]; UI.vai('inicio',null,false);
+        UI.toast('Conta criada com o Google ✓', true);
+        setTimeout(()=>GOOGLE.pedeUsuario(d.email), 900);
+        return;
+      }
+      await NET.puxa({estrito:true});
+      if(!S.perfil) S.perfil={nome:r.nome||'Atleta', criado:agora()};
+      const l=await GOOGLE.jeitos();
+      // conta de e-mail e senha nunca confirmada: por seguranca o Firebase troca a senha pelo Google. Avisa, e da pra criar outra.
+      const perdeuSenha=!!(l && !l.includes('password') && S.perfil.prov!=='google' && S.perfil.email);
+      S.perfil.email=d.email||S.perfil.email; if(l && !l.includes('password')) S.perfil.prov='google';
+      S.perfil.atualizado=agora(); salva('perfil'); NET.agenda('app/perfil',S.perfil);
+      if(!TERMOS.aceitou()) TERMOS.marca();
+      if(perdeuSenha) LS.set('gooAviso', 1);
+      return GOOGLE.recarrega();
+    }catch(e){
+      if(mexeu){ CONTA.restoreLocal(snap); try{ sessionStorage.setItem('tg_login_erro', (e&&e.message)||'Não foi possível baixar a conta. Seus dados locais foram preservados.'); }catch(_){ errAnota(_,'goo-erro') } return GOOGLE.recarrega(); }
+      throw e;
+    }
+  },
+  recarrega(){ location.reload(); return new Promise(()=>{}); },      // nao termina: segura quem esta esperando ate a pagina nova abrir
+  pedeUsuario(email){
+    if(!S.auth || !S.perfil || S.perfil.user || $('#folha').classList.contains('on')) return;
+    USERNAME.folha();
+    const inp=$('#folha-corpo input'), sug=String(email||'').split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'_').replace(/_+/g,'_').replace(/^_|_$/g,'').slice(0,20);
+    if(inp && !inp.value && sug.length>=3) inp.placeholder='ex.: '+sug;
+  },
+  // aviso guardado de antes do recarregar
+  avisoSenha(){
+    if(!LS.get('gooAviso',0)) return; LS.set('gooAviso',0);
+    UI.folha('Agora você entra com o Google',[
+      h('div',{class:'f14 mut',style:'padding:4px 2px 14px;line-height:1.7'},'Está tudo aqui: seus treinos, fichas e amigos. Só a senha antiga deixou de valer, porque o Google passou a confirmar que o e-mail é seu. Se quiser entrar com e-mail e senha em outro aparelho (um iPhone, por exemplo), crie uma senha nova.'),
+      h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:()=>{ UI.fechaFolha(); GOOGLE.vai('senha'); }},'Criar senha nova'),
+      h('button',{class:'btn',onclick:()=>UI.fechaFolha()},'Agora não')]);
+  },
+  // confirmou que e' a mesma pessoa: pra criar senha ou apagar a conta o Firebase exige entrada recente
+  async confirmou(r){
+    GOOGLE.espera('Confirmando…');
+    try{
+      const d=await GOOGLE.firebase(r);
+      if(d.confirma || d.outra || !S.auth || d.uid!==S.auth.uid) throw new Error('Esse Google não é o desta conta.');
+      S.auth=d.auth; salva('auth'); await GOOGLE.jeitos();
+      UI.fechaFolha(true);
+      if(r.modo==='senha') GOOGLE.folhaSenha(); else CONTA.apagar(true);
+    }catch(e){ GOOGLE.falhou(e); }
+  },
+  folhaSenha(){
+    const se=h('input',{type:'password',placeholder:'Mínimo 6 caracteres',autocomplete:'new-password'});
+    UI.folha('Criar senha',[
+      h('div',{class:'f13 mut',style:'margin-bottom:12px;line-height:1.6'},'Com ela você também entra com '+((S.perfil&&S.perfil.email)||'o seu e-mail')+' e senha. O Google continua valendo.'),
+      se, h('div',{style:'height:14px'}),
+      h('button',{class:'btn btn-p',onclick:async function(){
+        if(se.value.length<6){ UI.toast('Mínimo 6 caracteres'); return; }
+        this.disabled=true; this.textContent='Salvando…';
+        try{ await NET.criarConta(S.perfil.email, se.value); delete S.perfil.prov; S.perfil.atualizado=agora(); salva('perfil'); NET.agenda('app/perfil',S.perfil); await GOOGLE.jeitos(); UI.fechaFolha(); UI.refaz(); UI.toast('Senha criada ✓', true); }
+        catch(e){ UI.toast(e.message||'Não foi possível criar a senha'); this.disabled=false; this.textContent='Salvar senha'; }
+      }},'Salvar senha')]);
+  },
+  // linhas do cartao Conta, nos Ajustes
+  linhas(){
+    if(!GOOGLE.pode()) return [];
+    const tem=GOOGLE.temGoogle(), so=GOOGLE.soGoogle();
+    // so redesenha se a resposta mudar o que esta escrito (senao a tela pula embaixo do dedo)
+    if(S.auth && !Array.isArray(S.auth.prov) && !GOOGLE._viu){ GOOGLE._viu=true; GOOGLE.jeitos().then(l=>{ if(l && UI.telaAtual==='config' && (GOOGLE.temGoogle()!==tem || GOOGLE.soGoogle()!==so)) UI.refaz(); }); }
+    return [
+      h('button',{class:'menu-op',id:'cfg-goo',onclick:()=>{ if(tem) UI.toast('Essa conta já entra com o Google'); else GOOGLE.vai('entrar'); }},
+        h('span',{style:'display:inline-flex;align-items:center;gap:9px', html:GOOGLE.LOGO+'<span>Entrar com o Google</span>'}), h('span',{class:'esp'}), h('span',{class:'chip'+(tem?' on':'')}, tem? 'Ligado' : 'Ligar')),
+      so? h('button',{class:'menu-op',id:'cfg-senha',onclick:()=>GOOGLE.vai('senha')}, h('div',{class:'esp',style:'text-align:left'},'Criar senha', h('div',{class:'f12 mut2',style:'margin-top:2px'},'Pra entrar também com e-mail e senha, em qualquer aparelho.'))) : null].filter(Boolean);
+  }
+};
+
 const CONTA = {
   snapshotLocal(){
     const out={};
@@ -13458,6 +14056,7 @@ const CONTA = {
     Object.entries(snap||{}).forEach(([k,v])=>{ if(v!=null) localStorage.setItem(k,v); });
   },
   wipeLocal(){
+    NET._gen++; NET.sincronizando=false; NET._desde=0;      // um envio da conta antiga no meio do caminho para aqui: a fila nova sai com o login novo
     // Dados da conta nunca atravessam uma troca de usuário. Mantemos apenas
     // identidade deste aparelho, preferências locais de push e o catálogo-base.
     const manter=new Set(['tg_dev','tg_pushDev','tg_bib','tg_bibv','tg_debug','tg_errlog','tg_errpego','tg_novidV','tg_resumoVisto','tg_unifV','tg_unifPend','tg_unifIni','tg_unifN']);
@@ -13474,6 +14073,7 @@ const CONTA = {
     const se=h('input',{type:'password',placeholder:'Mínimo 6 caracteres',autocomplete:'new-password'});
     const us=h('input',{placeholder:'ex.: chris_mello',autocapitalize:'off'});
     UI.folha('Criar conta',[
+      GOOGLE.pode()? h('div',{style:'margin-bottom:14px'}, GOOGLE.botao('Continuar com o Google', ()=>GOOGLE.vai('entrar')), h('div',{class:'f12 mut2',style:'text-align:center;margin-top:12px'},'ou com e-mail')) : null,
       h('div',{class:'f13 mut',style:'margin-bottom:12px;line-height:1.6'},'Tudo que já está neste aparelho continua na conta. Com e-mail você entra de qualquer lugar e libera o feed com amigos.'),
       h('div',{class:'f13 mut',style:'margin-bottom:4px'},'E-mail'), em, h('div',{style:'height:10px'}),
       h('div',{class:'f13 mut',style:'margin-bottom:4px'},'Senha'), se, h('div',{style:'height:10px'}),
@@ -13503,6 +14103,7 @@ const CONTA = {
     const em=h('input',{type:'email',placeholder:'seu@email.com',autocapitalize:'off',autocomplete:'email'});
     const se=h('input',{type:'password',placeholder:'Senha',autocomplete:'current-password'});
     UI.folha('Entrar',[
+      GOOGLE.pode()? h('div',{style:'margin-bottom:14px'}, GOOGLE.botao('Entrar com o Google', ()=>GOOGLE.vai('entrar')), h('div',{class:'f12 mut2',style:'text-align:center;margin-top:12px'},'ou com e-mail')) : null,
       h('div',{class:'f13',style:'margin-bottom:12px;line-height:1.6;color:var(--warn)'},'Atenção: entrar em uma conta substitui os dados locais deste aparelho pelos dados da conta.'),
       h('div',{class:'f13 mut',style:'margin-bottom:4px'},'E-mail'), em, h('div',{style:'height:10px'}),
       h('div',{class:'f13 mut',style:'margin-bottom:4px'},'Senha'), se, h('div',{style:'height:14px'}),
@@ -13538,7 +14139,8 @@ const CONTA = {
         if(!email.includes('@')){ UI.toast('Digite o e-mail acima primeiro'); return; }
         try{ await NET.resetSenha(email); UI.toast('Enviei o link de redefinição para '+email, true); }
         catch(err){ UI.toast(err.message); }
-      }},'Esqueci a senha')]);
+      }},'Esqueci a senha'),
+      GOOGLE.pode()? null : h('div',{class:'f12 mut2',style:'line-height:1.6;margin-top:10px;text-align:center'},'Criou a conta com o Google? No Android ou no site, vá em Ajustes, Conta, Criar senha, e entre aqui com ela.')]);
   },
   async apagaNuvem(){
     if(!S.auth||!S.auth.uid) throw new Error('Sessão inválida. Entre novamente antes de apagar a conta.');
@@ -13596,8 +14198,16 @@ const CONTA = {
     }
     return true;
   },
-  apagar(){
-    const email=(S.perfil&&S.perfil.email)||(S.auth&&S.auth.email)||'';
+  // confirmado: acabou de entrar com o Google pra provar que e' a pessoa (conta sem senha)
+  apagar(confirmado){
+    confirmado=confirmado===true;
+    if(!confirmado && GOOGLE.soGoogle()){
+      UI.folha('Apagar minha conta',[
+        h('div',{class:'f14',style:'padding:2px 2px 14px;line-height:1.7'},'Primeiro confirme que é você entrando com o Google desta conta. Nada é apagado nesta etapa.'),
+        GOOGLE.pode()? GOOGLE.botao('Confirmar com o Google', ()=>GOOGLE.vai('apagar')) : h('div',{class:'f13 mut',style:'line-height:1.6'},'Esta conta entra com o Google. Pra apagar, abra o ForgeX no Android ou pelo site, ou peça em ', h('a',{href:'excluir-conta.html',target:'_blank',class:'legal-link',style:'color:var(--brand2)'},'excluir minha conta'), '.')]);
+      return;
+    }
+    const email=confirmado? '' : ((S.perfil&&S.perfil.email)||(S.auth&&S.auth.email)||'');
     const conf=h('input',{placeholder:'APAGAR',autocapitalize:'characters'});
     const senha=h('input',{type:'password',placeholder:'Sua senha atual',autocomplete:'current-password'});
     UI.folha('Apagar minha conta',[
@@ -14355,7 +14965,7 @@ const NOTIF = {
       (c.duelos||[]).forEach(d=>{ if(d && d.k && agora()-d.ts<60*864e5) ev.push(Object.assign({}, d)); });
     }
     // novidades de cada versao (empilhadas), avisos gerais, retrospectiva: contam como novas ate serem vistas
-    (NOVIDADES.HIST||[]).forEach(hh=>ev.push({k:'nov:'+hh.id, tipo:'novidade', ts:Math.min(hh.ts, agora()), porId:true, h:hh, velha: criado && hh.ts < criado-864e5}));
+    (NOVIDADES.HIST||[]).filter(hh=>!hh.so || hh.so()).forEach(hh=>ev.push({k:'nov:'+hh.id, tipo:'novidade', ts:Math.min(hh.ts, agora()), porId:true, h:hh, velha: criado && hh.ts < criado-864e5}));
     Object.entries(c.avisos||{}).forEach(([id,a])=>{ if(a && a.title) ev.push({k:'avi:'+id, tipo:'aviso', ts:Math.min(Number(a.ts)||0, agora()), porId:true, a, velha: criado && (Number(a.ts)||0) < criado}); });
     try{ const ano=RETRO.anoDestaque(); if(ano && RETRO.elegivel(ano)) ev.push({k:'retro:'+ano, tipo:'retro', ts:Math.min(RETRO.liberadaEm(ano), agora()), porId:true, ano, velha:RETRO.jaViu(ano)}); }catch(e){ errAnota(e,'notif-retro') }
     // os seus numeros: resumo das ultimas semanas fechadas, relatorio dos ultimos meses e recordes do mes
@@ -14759,6 +15369,7 @@ TELAS.boasVindas = function(){
         h('div',{},'📶  Funciona offline, direto da academia'),
         h('div',{},'👥  Feed com amigos, curtidas e comparações'),
         h('div',{},'☁️  Com conta: seus dados em qualquer aparelho')))),
+    GOOGLE.pode()? h('div',{style:'margin-top:16px'}, GOOGLE.botao('Continuar com o Google', ()=>GOOGLE.vai('entrar')), h('div',{class:'f12 mut2',style:'margin:14px 0 12px'},'ou escolha um nome')) : null,
     inp, h('div',{style:'height:12px'}),
     h('button',{class:'btn btn-p',style:'margin-bottom:8px',onclick:async function(){
       const n=(inp.value||'').trim(); if(!n){ UI.toast('Informe um nome'); return; }
@@ -14786,6 +15397,7 @@ TELAS.boasVindas = function(){
 (async function boot(){
   try{ await BIB.carrega(); }catch(e){ errAnota(e,'L10888') }
   $('#fantasma').remove();
+  let doGoogle=null; try{ doGoogle=GOOGLE.chegou(); }catch(e){ errAnota(e,'google-volta') }
   if(!S.perfil || !S.perfil.nome){ UI.vai('boasVindas',null,false); }
   else if(!TERMOS.aceitou()){ setTimeout(()=>{ try{ TERMOS.folhaObrigatoria(); }catch(e){ errAnota(e,'L10891') } }, 700); }
   else if(S.ativo){ UI.vai('ativo',null,false); }
@@ -14794,12 +15406,17 @@ TELAS.boasVindas = function(){
     const erroLogin=sessionStorage.getItem('tg_login_erro');
     if(erroLogin){ sessionStorage.removeItem('tg_login_erro'); setTimeout(()=>UI.toast(erroLogin,true),500); }
   }catch(e){ errAnota(e,'L10897') }
+  const googlePronto=doGoogle? GOOGLE.termina(doGoogle).catch(e=>errAnota(e,'google-termina')) : null;
+  setTimeout(()=>{ try{ if(!$('#folha').classList.contains('on')) GOOGLE.avisoSenha(); }catch(e){ errAnota(e,'google-aviso') } }, 1500);
   // novidades: depois que a nuvem desceu, e nunca por cima dos termos
   setTimeout(()=>{ try{
+    if(doGoogle || $('#folha').classList.contains('on')) return;
     if(TERMOS.aceitou() && NOVIDADES.deveMostrar()) NOVIDADES.folha();
   }catch(e){ errAnota(e,'L10901') } }, 2600);
   // o endereco virou #resumo com o app aberto (ex.: notificacao abrindo esta mesma janela): abre o resumo
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#resumo'){ history.replaceState(null, '', location.pathname+location.search); try{ UI.fechaFolha(); RESUMO.folha(); }catch(e){ errAnota(e,'resumo-hash') } } });
+  window.addEventListener('hashchange', ()=>{ try{ ATIVO.doWidget(); }catch(e){ errAnota(e,'widget-hash') } });
+  try{ ATIVO.doWidget(); }catch(e){ errAnota(e,'widget-abertura') }
   // central de notificacoes: o toque numa curtida/comentario/seguidor/aviso abre o app em #notif
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#notif'){ history.replaceState(null, '', location.pathname+location.search); try{ if(!S.ativo){ UI.fechaFolha(); UI.vai('notificacoes'); } }catch(e){ errAnota(e,'notif-hash') } } });
   if(location.hash==='#notif'){ history.replaceState(null, '', location.pathname+location.search); setTimeout(()=>{ try{ if(TERMOS.aceitou() && !S.ativo && UI.telaAtual==='inicio') UI.vai('notificacoes'); }catch(e){ errAnota(e,'notif-abertura') } }, 900); }
@@ -14813,7 +15430,7 @@ TELAS.boasVindas = function(){
     if(RESUMO.deveMostrar()) RESUMO.folha();
   }catch(e){ errAnota(e,'resumo-abertura') } }, 3600);
   // rede em segundo plano
-  (async()=>{ try{ if(!S.auth && S.perfil) await NET.signup(); await NET.puxa(); try{ PRSPUB.publica(); }catch(e){ errAnota(e,'L10903') } await migraVisibilidadeFeed(); passo('migraAlias', ()=>migraAlias()); setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-tenta') } }, 1500); passo('migraCorrecoes', ()=>migraCorrecoes()); passo('migraZerarNoTreino', ()=>migraZerarNoTreino()); passo('despacha', ()=>NET.despacha()); passo('DUELO.boot', ()=>DUELO.boot()); passo('ROTPUB.syncTudo', ()=>ROTPUB.syncTudo()); passo('hidrataSocial', ()=>hidrataSocial()); passo('limpaCustomsDuplicados', ()=>limpaCustomsDuplicados()); passo('corrigeTiposCustoms', ()=>corrigeTiposCustoms()); passo('vinculaRidPorTitulo', ()=>vinculaRidPorTitulo()); passo('publicaCustomsIniciais', ()=>publicaCustomsIniciais()); passo('corrigePastasOrfas', ()=>corrigePastasOrfas()); passo('recuperaExsOrfaos', ()=>recuperaExsOrfaos()); passo('reconciliaRecordes', ()=>reconciliaRecordes()); passo('reparaPRsFantasma', ()=>reparaPRsFantasma()); passo('migraRecordeCarga', ()=>migraRecordeCarga()); passo('FOTOFIT.reparaFila', ()=>FOTOFIT.reparaFila()); passo('LEMB.agenda', ()=>LEMB.agenda()); setTimeout(()=>PUSH.renova(), 2500); setTimeout(()=>DESC.checaServidor(), 3000);
+  (async()=>{ try{ if(googlePronto) await googlePronto; if(!S.auth && S.perfil) await NET.signup(); await NET.puxa(); try{ PRSPUB.publica(); }catch(e){ errAnota(e,'L10903') } await migraVisibilidadeFeed(); passo('migraAlias', ()=>migraAlias()); setTimeout(()=>{ try{ UNIFICA.tenta(); }catch(e){ errAnota(e,'unifica-tenta') } }, 1500); passo('migraCorrecoes', ()=>migraCorrecoes()); passo('migraZerarNoTreino', ()=>migraZerarNoTreino()); passo('despacha', ()=>NET.despacha()); passo('DUELO.boot', ()=>DUELO.boot()); passo('ROTPUB.syncTudo', ()=>ROTPUB.syncTudo()); passo('hidrataSocial', ()=>hidrataSocial()); passo('limpaCustomsDuplicados', ()=>limpaCustomsDuplicados()); passo('corrigeTiposCustoms', ()=>corrigeTiposCustoms()); passo('vinculaRidPorTitulo', ()=>vinculaRidPorTitulo()); passo('publicaCustomsIniciais', ()=>publicaCustomsIniciais()); passo('corrigePastasOrfas', ()=>corrigePastasOrfas()); passo('recuperaExsOrfaos', ()=>recuperaExsOrfaos()); passo('reconciliaRecordes', ()=>reconciliaRecordes()); passo('reparaPRsFantasma', ()=>reparaPRsFantasma()); passo('migraRecordeCarga', ()=>migraRecordeCarga()); passo('FOTOFIT.reparaFila', ()=>FOTOFIT.reparaFila()); passo('LEMB.agenda', ()=>LEMB.agenda()); setTimeout(()=>PUSH.renova(), 2500); setTimeout(()=>DESC.checaServidor(), 3000);
 setTimeout(()=>{ try{ FPROG.migra(); }catch(e){ errAnota(e,'L10904') } }, 6000); setTimeout(()=>autocuraNuvem(), 4000); }catch(e){ errAnota(e,'L10904') } })();
   if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('sw.js'); }catch(e){ errAnota(e,'L10905') } }
 })();
